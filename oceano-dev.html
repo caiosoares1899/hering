@@ -989,7 +989,7 @@ window.dispatchEvent(new Event('fb-ready'));
 <script>
 (function(){
 'use strict';
-const VERSION = 'v2.10 · oceano-dev', VERSION_KEY = 'oceano_dev';
+const VERSION = 'v2.11 · oceano-dev', VERSION_KEY = 'oceano_dev';
 const IS_DEV = /-dev\.html/.test(location.pathname);
 const SO_HERING = window.MARE_SO_HERING !== false;
 const CONTATO = {email:'caio.soares@ciahering.com.br', nome:'o time Digital'};
@@ -1022,7 +1022,7 @@ const APPS = [
   {id:'travessia', nome:'Travessia', sub:'Performance e gente', href:'', g:['#3fd3c5','#1b7f8f'], glifo:SVG_TRAV, futuro:true, pt:'O próximo trecho da viagem'},
 ];
 // 🧭 Menu lateral — ordem pedida pelo Caio/Rafa (26/11/2026): o ícone do Oceano (início) e Maré, Concha, Radar, A Bordo, Painel (só para quem o vê).
-const RAIL_ON = IS_DEV;   // fase 1: só no dev
+const RAIL_ON = true;   // menu lateral no dev e no prod desde 28/11/2026 (fase 1 validada)
 const RAIL_ORDEM = ['kanban','cardume','okr','onboarding','painel'];
 const EXTRA = [];   // documentos abertos dentro do Oceano (maredigital.html, guia-okr.html): têm aba no host, mas não aparecem nas listas de produtos
 const APP = id => APPS.find(a=>a.id===id) || EXTRA.find(a=>a.id===id);
