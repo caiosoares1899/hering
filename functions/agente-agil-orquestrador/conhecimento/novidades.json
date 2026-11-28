@@ -1,5 +1,50 @@
 [
  {
+  "data": "2026-11-27",
+  "titulo": "🧭 Oceano: ícone do Painel no menu lateral só para ADM (oceano v2.08) — 2026-11-27 — PROD 28/11 (okr v2.154 · oceano v2.09 · painel v5.135 · kanban v8.30.1021 · mare-notif ?v=54 · mare-perfil v1)",
+  "texto": "- (SÓ DEV) Pedido do Caio: o ícone do Painel no menu lateral aparece só para ADM. Antes aparecia também para quem já tinha aberto o Painel alguma vez (usoApps.painel). Quem não é ADM e usa o Painel continua abrindo pelo endereço. docs/arezzo/testes/test_oceano_menu_lateral.js (26)."
+ },
+ {
+  "data": "2026-11-26",
+  "titulo": "🔢 Oceano: número de notificações não lidas em cada app do menu lateral (oceano v2.07) — 2026-11-26 — PROD 28/11 (okr v2.154 · oceano v2.09 · painel v5.135 · kanban v8.30.1021 · mare-notif ?v=54 · mare-perfil v1)",
+  "texto": "- (SÓ DEV) Pedido do Caio: no menu lateral, o numerozinho de notificações em cada app. Conta as não lidas do sino unificado (o mesmo do 🔔) por app. Cada notificação já sabe para onde leva (urlPessoal/urlFeed do mare-notif), e o nome da página diz o app: Maré, Concha, Radar ou Painel. Nenhuma leitura nova no banco (usa o aoMudar do sino que o Oceano já tem). Lida em qualquer app, o número cai na hora. O número entra no nome acessível (\"Concha, 2 notificações não lidas\") e tem prioridade sobre a bolinha de \"aberto\". Funciona no computador (recolhido e expandido) e na barra do celular. docs/arezzo/testes/test_oceano_menu_lateral.js (26)."
+ },
+ {
+  "data": "2026-11-26",
+  "titulo": "🧭 Oceano: menu com 🏠 Início em ícone de traço e sem os cartões de apps no Início (oceano v2.02) — 2026-11-26 — PROD 28/11 (okr v2.154 · oceano v2.09 · painel v5.135 · kanban v8.30.1021 · mare-notif ?v=54 · mare-perfil v1)",
+  "texto": "- (SÓ DEV) Pedido do Rafa/Caio depois da fase 1 : no lugar do ícone do Oceano, uma casinha de traço fino (SVG, sem emoji), com o nome \"Início\". Sonar, Recarregar, Nova aba e Fechar também viraram ícones de traço. Com o menu ligado, os cartões de apps saem do Início (o menu já mostra todos), e o atalho \"🐚 Concha ↗\" sai também. test_oceano_menu_lateral.js (21)."
+ },
+ {
+  "data": "2026-11-26",
+  "titulo": "🧭 Oceano: menu lateral para trocar entre os apps, como um app só (oceano v2.01 — fase 1) — 2026-11-26 — PROD 28/11 (okr v2.154 · oceano v2.09 · painel v5.135 · kanban v8.30.1021 · mare-notif ?v=54 · mare-perfil v1)",
+  "texto": "- (SÓ DEV) Pedido do Rafa (via Caio, 26/11): o Oceano vira a moldura com um menu de ícones, e cada app abre ao lado, integrado. Fase 1 (só no oceano-dev, RAIL_ON = IS_DEV):\n  - Menu: 🌊 ícone do Oceano (o início) · Maré · Concha · Radar · A Bordo · Painel (só para quem vê o Painel). Embaixo: 🔍 Sonar, ↻ Recarregar, ↗ Nova aba, ✕ Fechar (com app aberto) e o avatar (⚙ Meu perfil). O app atual fica marcado, e a bolinha mostra os apps que continuam abertos.\n  - Expande/recolhe no computador (» / «), com a escolha salva no aparelho (oceano_rail_larga). No celular vira uma barra embaixo.\n  - O app abre dentro do Oceano. A barra de abas antiga do host sai quando o menu está ligado. No modo Automático (o padrão), os cartões do Início e o Sonar também abrem dentro; quem escolheu \"aba nova\" segue igual.\n  - A Concha entrou na lista de produtos do dev (cardume-dev.html). No prod ela aparece como \"em breve\" e nasce como concha.html. Os cartões do Início seguem a ordem do menu.\n  - Próximas fases: cada app em \"modo dentro do Oceano\" (sem a barra repetida), contadores nos ícones, links/push abrindo dentro e regra de memória.\n  - test_oceano_menu_lateral.js (19, com fotos em docs/capturas/oceano-menu/). Os testes antigos test_oceano.js (5 produtos no dev) e test_oceano_leve.js (voltar pelo menu) foram atualizados."
+ },
+ {
+  "data": "2026-11-26",
+  "titulo": "👤 Meu cartão: botão 💾 Salvar cartão (oceano v2.00) — 2026-11-26 — PROD 28/11 (okr v2.154 · oceano v2.09 · painel v5.135 · kanban v8.30.1021 · mare-notif ?v=54 · mare-perfil v1)",
+  "texto": "- (SÓ DEV) Pedido do Caio depois de testar: faltava um botão de salvar. Antes cada campo gravava sozinho ao sair dele (sem nada visível). Agora: digitar marca \"● Alterações não salvas\"; 💾 Salvar cartão (ou Enter num campo) grava os 4 campos num update só e mostra \"✓ Salvo\"; valor inválido não grava nada e põe o foco no campo; 👁 Ver meu cartão salva o pendente antes; fechar o ⚙ Meu perfil com alteração pendente pergunta \"Salvar agora?\" (OK salva e fecha; Cancelar descarta). Fronteira: sem mudança (mesmo nó e regra; só o jeito de gravar). test_perfil_cartao.js 48 verificações."
+ },
+ {
+  "data": "2026-11-26",
+  "titulo": "👤 Perfil da pessoa — cartão compartilhado (mare-perfil), Meu cartão no Oceano e convite para completar (oceano v1.99, cardume v0.52, regras perfis) — 2026-11-26 — PROD 28/11 (okr v2.154 · oceano v2.09 · painel v5.135 · kanban v8.30.1021 · mare-notif ?v=54 · mare-perfil v1) — parte da Concha segue só no dev",
+  "texto": "- (SÓ DEV) 👤 Perfil da pessoa — o cartão do Oceano inteiro (1º PR: Concha + Oceano). Pedido do Caio (26/11): cargo, telefone/WhatsApp, aniversário (dia/mês) e LinkedIn, preenchidos pela própria pessoa; toda a Hering vê; abre ao tocar na foto ou no nome.\n  - Módulo novo mare-perfil-dev.js (como o Sonar): MarePerfil.iniciar/abrir/ligar/lembrar. Mostra foto, nome, cargo, 🏢 diretoria, squads, 🎂 aniversário (e \"Hoje é aniversário!\"), ✉️ e-mail, 💬 WhatsApp, 📞 ligar e 🔗 LinkedIn. O próprio cartão tem \"✏️ Editar meu perfil\".\n  - Banco: nó novo kanban/perfis/{uid} = {cargo, tel, niver, li}, separado de usuarios_publicos de propósito: lá a leitura é qualquer conta logada (inclusive externas) e PO/ADM gravam o cadastro dos outros. Aqui só a Hering (Google) lê e só a dona grava; cada campo tem formato na regra (perfisRules.test.js). Entrou no backup diário (NOS_GLOBAIS).\n  - Oceano v1.99: ⚙ Meu perfil › 👤 Meu cartão (cargo, telefone, aniversário dd/mm, LinkedIn colando o endereço) + \"👁 Ver meu cartão\"; atalho oceano-dev.html#meu-cartao.\n  - Concha v0.52: o nome do autor das mensagens e dos membros vira botão; a foto também abre (nas sugestões de @ não).\n  - Convite (pedido do Caio): quem ainda não preencheu nada vê, ao entrar/recarregar, \"👤 Complete o seu cartão\" com Preencher agora / Depois (volta no dia seguinte) / Não mostrar mais (neste aparelho). Espera se houver outra janela"
+ },
+ {
+  "data": "2026-11-24",
+  "titulo": "🔔 Sino unificado — fase 3 no Radar — 2026-11-24 — PROD 28/11 (okr v2.154 · oceano v2.09 · painel v5.135 · kanban v8.30.1021 · mare-notif ?v=54 · mare-perfil v1)",
+  "texto": "O Radar usa o Sino compartilhado com layouts por família, deduplicação de feed e pessoais e rotas internas preservadas. No modo visualização, só o feed é carregado e a nota aparece no rodapé. Módulo ?v=51 nas cinco páginas dev."
+ },
+ {
+  "data": "2026-11-24",
+  "titulo": "🔔 Sino unificado — fase 2 no Oceano — 2026-11-24 — PROD 28/11 (okr v2.154 · oceano v2.09 · painel v5.135 · kanban v8.30.1021 · mare-notif ?v=54 · mare-perfil v1)",
+  "texto": "Oceano dev usa o mesmo painel da Concha, com famílias e rótulos por tipo, selo de não lidas, remoção individual e rodapé compartilhado. Preserva o roteamento de produtos, o filtro do Assistente Férias e o gatilho da dica ao abrir. Cache do mare-notif dev atualizado para ?v=50."
+ },
+ {
+  "data": "2026-11-24",
+  "titulo": "🔔 Sino unificado — fase 1: componente MareNotif.sino() e o Sino no Cardume (cardume v0.8, mare-notif ?v=48) — 2026-11-24 — PROD 28/11 (okr v2.154 · oceano v2.09 · painel v5.135 · kanban v8.30.1021 · mare-notif ?v=54 · mare-perfil v1) — parte da Concha segue só no dev",
+  "texto": "Um Sino só para todos os apps (docs/ideias/sino-unificado.md). O mare-notif-dev.js ganha MareNotif.sino(botão, opções): selo, painel com os layouts por família do Maré (👤 Pessoal · 📅 Calendário · 🎯 Radar · 🛡️ Sistema), notificações pessoais + feed da torre sem duplicar, marcar lida, ✕, marcar tudo, limpar antigas, som, Não Perturbe e insistente. Montado só com createElement/textContent (texto de terceiros). O Cardume é o primeiro a usar: Sino no topo; a menção clicada no Sino abre a conversa ali mesmo, e abrir uma menção (pelo Sino ou pela aba @ Menções) marca as duas como lidas. Próximas fases: Oceano, Radar, Painel e Maré. Teste: test_sino_cardume.js (27)."
+ },
+ {
   "data": "2026-11-23",
   "titulo": "Escala — 🎧 botão Atendimento CX para todo mundo — PROD 24/11 (escala v1.17) — 2026-11-23",
   "texto": "escala-dev v1.17 (pedido do Caio). Não há squad de CX no Maré, então o horário do atendimento humano deixou de depender de um squad: nas semanas com horário cadastrado aparece o botão 🎧 Atendimento CX na barra; ligado (lembrado por navegador), qualquer squad e Todas as squads ganham a linha 🎧 no topo da grade, o resumo do dia diz o horário, o 📊 Visão Gantt ganha a linha 0–24h com 🤖 Atendimento exclusivo Herica fora do horário humano, e os JPGs (semana e Gantt) acompanham. Desligado, nada muda. Link com o botão já ligado: ?visao=global&semana=2026-11-23&atend=1 (o atend acompanha a URL). Teste: test_escala_atendimento_cx.js. Dica: não — o botão está na barra, só nessa semana."
@@ -103,50 +148,5 @@
   "data": "2026-11-19",
   "titulo": "Apresentação do Radar — Bastidor em aba própria mostra o que está no ar e separa o que é perigoso — PROD 21/11 (no ar desde o merge) — 2026-11-19",
   "texto": "O Bastidor aberto em aba (okr-bastidor.html) era o bloco da janela flutuante pequena centralizado numa página larga: fonte do sistema, todos os botões iguais, Encerrar ao lado de Copiar link e o botão de iniciar no estilo cru do navegador. Agora usa a identidade dos slides em duas colunas: quem apresenta no topo, o slide ou Objetivo atual em destaque com o que vem a seguir, Próximo como ação principal e a tela para o público logo abaixo; anotação e controle ao lado. Encerrar fica sozinho no fim, em vermelho. Botões com 44 px, uma coluna no celular, linha de FPS fora da aba e aviso de início que fala da tela para o público. A janela flutuante não muda. Teste: docs/arezzo/testes/test_bastidor_ui.js (20 verificações em 1280 e 390 px; 20 falham na versão anterior)."
- },
- {
-  "data": "2026-11-19",
-  "titulo": "Radar — página do Bastidor para o Safari — PROD 21/11 (no ar desde o merge) — 2026-11-19",
-  "texto": "O ADM abre o Bastidor em uma aba normal usando okr-bastidor.html. A página reaproveita os controles da sala ao vivo sem depender de Picture-in-Picture."
- },
- {
-  "data": "2026-11-19",
-  "titulo": "Radar — Bastidor do ADM com retomada de controle — PROD 21/11 (no ar desde o merge) — 2026-11-19",
-  "texto": "O ADM mantém o Bastidor aberto durante a troca de apresentador e retoma o controle quando precisar. Quem recebe o controle pode usar o passador compacto."
- },
- {
-  "data": "2026-11-19",
-  "titulo": "Radar — controle flutuante enxuto e bastidor como opções separadas — PROD 21/11 (no ar desde o merge) — 2026-11-19",
-  "texto": "O painel ao vivo oferece a janelinha original de navegação e uma abertura separada para o bastidor completo."
- },
- {
-  "data": "2026-11-19",
-  "titulo": "Palco Limpo mantém laser e caneta disponíveis — PROD 21/11 (no ar desde o merge) — 2026-11-19",
-  "texto": "Na aba do apresentador, o microfone abre um painel reduzido com as ferramentas de marcação. A tela remota para o público continua limpa."
- },
- {
-  "data": "2026-11-19",
-  "titulo": "Apresentação do Radar — tela para o público em outro computador — PROD 21/11 (no ar desde o merge) — 2026-11-19",
-  "texto": "O apresentador copia um link para projetar uma tela limpa em outro computador. A tela segue a sala ao vivo sem disputar o controle, inclusive com a mesma conta."
- },
- {
-  "data": "2026-11-19",
-  "titulo": "Apresentação do Radar — bastidor com Palco Limpo — PROD 21/11 (no ar desde o merge) — 2026-11-19",
-  "texto": "O controle flutuante do Chrome reúne anotações, tempo restante, FPS, participantes e pedidos de controle. Palco Limpo oculta os controles de bastidor da aba dos slides enquanto a janela está aberta."
- },
- {
-  "data": "2026-11-19",
-  "titulo": "Apresentação do Radar — controle flutuante no Chrome — PROD 21/11 (no ar desde o merge) — 2026-11-19",
-  "texto": "Quem apresenta pode abrir uma janela flutuante com Anterior, Próximo e Fechar detalhe. A navegação continua sincronizada com a sala. A janela fecha quando o controle muda de pessoa ou a sessão termina."
- },
- {
-  "data": "2026-11-19",
-  "titulo": "Radar — abrir slides da pauta pelo Calendário (#1880) — PROD 21/11 (okr v2.142) — 2026-11-19",
-  "texto": "O detalhe da ocorrência abre os slides com os objetivos da pauta e o relógio local com o horário de São Paulo. O convite da sala conserva o mesmo recorte."
- },
- {
-  "data": "2026-11-19",
-  "titulo": "Apresentação do Radar — Evolução sincronizada na sala ao vivo — PROD 21/11 (no ar desde o merge) — 2026-11-19",
-  "texto": "Ao abrir ou fechar Evolução, as abas que acompanham a sala mostram o mesmo estado. A navegação preserva o gráfico para quem chega depois ou recebe o controle."
  }
 ]

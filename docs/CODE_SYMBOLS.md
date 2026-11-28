@@ -1,6 +1,6 @@
 # CODE_SYMBOLS.md — Índice Automático Completo de Símbolos, Blocos e `const`s
 
-> Gerado automaticamente do código-fonte por `node scripts/mare-cli.js map` (ou `symbols`) em 2026-11-27.
+> Gerado automaticamente do código-fonte por `node scripts/mare-cli.js map` (ou `symbols`) em 2026-11-28.
 > **Como usar (Zero Buscas Cegas):** leia este arquivo com `read_file` para obter a linha exata `Lxxxx` de qualquer `<style>`, `<script>`, `const` global ou função em todos os apps `-dev` e módulos `mare-*-dev.js`.
 > Em arquivos > 2,5 MB onde `read_file` acusa binário (`kanban-dev.html`, `kanban.html`, `guia-okr.html`), use `node scripts/mare-cli.js slice <arquivo> <inicio> <fim>` para ler o trecho exato e `"patches"` no `.mare-ship.json` para editar.
 
@@ -334,8 +334,8 @@
 - _okrDsCloseCfg:L10790 · _okrDsRenderCfgModal:L10796 · _okrDsSaveForm:L10869 · _okrDsDelete:L10925 · _okrDsMove:L10952 · _auGetCurrentVersion:L10997 · _auModalOpen:L11001 · _auTyping:L11006 · _auShowBanner:L11014 · _auTryIdleReload:L11025
 - _auCheckVersion:L11031
 
-## `oceano-dev.html` (3397 linhas · 148 funções)
-- **CSS:** L21–L686 | **JS:** L14–L20 (classic), L944–L980 (module), L989–L3394 (classic) | **Módulos:** mare-login-dev.js?v=3 (L943), mare-notif-dev.js?v=54 (L982), mare-plantao-dev.js?v=5 (L983), mare-dicas-dev.js?v=19 (L984), mare-metas-dev.js?v=19 (L985), mare-sonar-dev.js?v=8 (L986), mare-perfil-dev.js?v=1 (L987)
+## `oceano-dev.html` (3452 linhas · 152 funções)
+- **CSS:** L21–L686 | **JS:** L14–L20 (classic), L944–L980 (module), L989–L3449 (classic) | **Módulos:** mare-login-dev.js?v=3 (L943), mare-notif-dev.js?v=54 (L982), mare-plantao-dev.js?v=5 (L983), mare-dicas-dev.js?v=19 (L984), mare-metas-dev.js?v=19 (L985), mare-sonar-dev.js?v=8 (L986), mare-perfil-dev.js?v=1 (L987)
 - **Consts (72):** firebaseConfig:L949 · fbApp:L959 · db:L960 · auth:L961 · provider:L962 · VERSION:L992 · IS_DEV:L993 · SO_HERING:L994 · CONTATO:L995 · $:L996 · esc:L997 · _hrefOk:L999 · reduzMov:L1000 · standalone:L1001 · SVG_PAINEL:L1004 · SVG_BORDO:L1005 · SVG_CONCHA:L1006 · SVG_TRAV:L1007 · SVG_POLVO:L1008 · OCEANO_GENIE_URL:L1009 · P:L1010 · NEXT:L1015 · APPS:L1016 · RAIL_ON:L1025 · RAIL_ORDEM:L1026 · EXTRA:L1027 · APP:L1028 · logoPorthole:L1033 · logoQuad:L1034 · temaDoMare:L1037 · peixesDoMare:L1038 · PREFS_PADRAO:L1039 · PREFS_LS:L1043 · TEMAS:L1045 · PREFS_DE_FORA:L1057 · FISH_SVGS:L1070 · _fn:L1101 · nomeCurto:L1102 · iniciais:L1103 · AV_TIPOS:L1217 (+32)
 - _fcmGetToken:L970 · _fcmDeleteToken:L971 · _signIn:L974 · _signInIdToken:L976 · _signOut:L977 · logoInner:L1029 · lsLer:L1041 · lsSalvar:L1042 · aplicarPrefs:L1046 · semChavesDeFora:L1058
 - salvarPrefs:L1059 · toast:L1067 · criarPeixes:L1075 · atualizarAnimacao:L1088 · _animAtividade:L1089 · loginErr:L1109 · emailHering:L1111 · viaGoogle:L1112 · lerRamo:L1131 · garantirCadastro:L1133
@@ -350,8 +350,9 @@
 - feriasStatusMeta:L1911 · feriasAlertasAutor:L1917 · feriasBannerAlertaAutorHtml:L1921 · feriasRenderBanner:L1936 · feriasNorm:L2153 · feriasResponder:L2167 · feriasHtmlChat:L2220 · feriasHtmlSocorro:L2240 · feriasHtmlStatus:L2259 · feriasHtmlProximos:L2286
 - feriasBlocoGuiaDevtoolsHtml:L2299 · feriasHtmlGuia:L2326 · feriasHtmlMeusChamados:L2349 · feriasHtmlBugs:L2373 · feriasRenderEvidPreview:L2430 · feriasComprimirImagem:L2441 · feriasPreencherDadosTecnicos:L2476 · feriasRenderBugsLista:L2493 · feriasProcessarSnapshotBugs:L2506 · feriasRefBugs:L2526
 - feriasIniciarBugsListener:L2531 · feriasCarregarBugs:L2544 · feriasEnviarBug:L2560 · feriasRenderModal:L2642 · abrirFerias:L2656 · feriasEnviarPergunta:L2672 · instalar:L2743 · mostrarDocumento:L2760 · railLarga:L2776 · iniciarSonar:L2792
-- polvoLimparBlobs:L2898 · polvoMsgErro:L2904 · polvoSetErro:L2907 · polvoAtualizarUiEnviar:L2915 · abrirZoomPolvo:L2922 · fecharZoomPolvo:L2932 · polvoEhNum:L2937 · polvoToken:L2940 · polvoFetchJson:L2946 · polvoCarregarGrafico:L2958
-- polvoEl:L2992 · renderPolvoFeed:L2999 · polvoPararPoll:L3204 · polvoAgendarEstado:L3208 · polvoEnviarPergunta:L3264 · novaConversaPolvo:L3324 · abrirPolvo:L3337 · fecharPolvo:L3353
+- polvoLimparBlobs:L2898 · polvoMsgErro:L2904 · polvoSetErro:L2907 · polvoAtualizarUiEnviar:L2915 · abrirZoomPolvo:L2922 · fecharZoomPolvo:L2932 · polvoEhNum:L2937 · polvoToken:L2940 · polvoFetchJson:L2946 · polvoPertoDoFim:L2958
+- polvoCarregarGrafico:L2962 · polvoEl:L3011 · polvoCriarItemEl:L3018 · renderPolvoFeed:L3200 · polvoAtualizarStatusItem:L3238 · polvoFinalizarItem:L3245 · polvoPararPoll:L3259 · polvoAgendarEstado:L3263 · polvoEnviarPergunta:L3319 · novaConversaPolvo:L3379
+- abrirPolvo:L3392 · fecharPolvo:L3408
 
 ## `escala-dev.html` (1348 linhas · 80 funções)
 - **CSS:** L8–L204 | **JS:** L261–L1345 (module) | **Módulos:** mare-login-dev.js?v=3 (L260)

@@ -1,5 +1,10 @@
 [
  {
+  "id": "cartao",
+  "titulo": "O que é o cartão de perfil 👤 e quem vê o meu telefone?",
+  "texto": "Ao tocar na foto ou no nome de alguém (na Concha e, em breve, no Maré, no Radar e no Sonar) abre o cartão da pessoa: cargo, diretoria, squads, aniversário e os contatos (e-mail, WhatsApp, ligar e LinkedIn).\n\nVocê preenche o seu em ⚙ Meu perfil › 👤 Meu cartão e toca em 💾 Salvar cartão (ou Enter). Tudo é opcional, e o que você preencher toda a Hering vê (contas de fora não). Só você muda o seu cartão: nem PO nem ADM editam.\n\nPara tirar um dado, apague o campo e salve. Se aparecer o convite \"Complete o seu cartão\", Depois deixa para o dia seguinte e Não mostrar mais para de perguntar neste aparelho."
+ },
+ {
   "id": "sonar",
   "titulo": "O que é o Sonar 🔍 (Ctrl+K / ⌘K)?",
   "texto": "É a busca de todo o Oceano (com o disco de sonar que varre enquanto procura). Aperte Ctrl+K (no Mac, ⌘K) ou clique em 🔍 Sonar no topo e digite: aparecem os produtos, os seus squads do Maré, os Objetivos e Marcos do Radar, os links e a ajuda, e Enter abre já no lugar certo.\n\nOnde buscar: com a caixa vazia, as teclas 1 (Maré), 2 (Radar), 3 (Links) e 4 (Ajuda) trocam o escopo, e Tab passa de um para o outro. Também dá para começar com os prefixos m:, r:, l: ou a: (ex.: r: meus ou meus mostra os Objetivos e Marcos em que você é responsável). Para achar um card, use \"Buscar … nos cards\", que abre o Sonar do Maré já preenchido no squad escolhido.\n\nErro de digitação de uma letra e falta de acento não atrapalham (códigos com número, como T426, exigem escrita exata). Ctrl+Enter (ou ⌘+Enter) abre em aba nova (quando o resultado tem endereço; o rodapé avisa). Quando há mais resultados do que cabem, o Sonar mostra “Exibindo X de Y” e o caminho para ver o resto.\n\nOs Objetivos e Marcos do Radar ficam guardados neste aparelho por até 3 horas, para a busca ser instantânea. Para buscar de novo agora, digite atualizar e escolha Atualizar o Radar. Com um produto aberto aqui dentro, use o 🔍 da barra de cima."
