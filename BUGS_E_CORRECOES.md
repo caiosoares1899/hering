@@ -87,6 +87,12 @@ Antes de alterar código compartilhado, queries do Firebase, fluxos de autentica
 
 ## 🐛 Histórico de Bugs e Correções
 
+### 2026-11-28 · Oceano: o menu lateral subiu na #2035 mas continuava desligado no prod (trava RAIL_ON = IS_DEV) — PROD 28/11 (oceano v2.11)
+
+- **Causa:** a fase 1 do menu lateral nasceu com `const RAIL_ON = IS_DEV`. A promoção #2035 levou todo o código ao `oceano.html`, mas a trava manteve o menu desligado no prod. A conferência do diff olhou Polvo e Concha e não viu a trava.
+- **Correção:** `RAIL_ON = true` no dev e no prod, na mesma linha (sem divergência para a próxima promoção). Com o menu ligado, o Automático de 'Como abrir os produtos' abre os apps dentro do Oceano também no navegador, como no dev.
+- **Lição:** ao promover uma feature 'fase 1, só no dev', procure as travas `IS_DEV` dela no prod antes de anunciar.
+
 ### 2026-11-27 · 🐚 Concha: setas da fixada e ℹ️ abaixo de 44 px no toque, título longo quebrando no celular e teste de seções desatualizado (SÓ DEV, cardume v0.63)
 
 - **Setas da fixada no topo com 18 px de altura** (`.fix-topo .fix-nav button`): alvo de toque bem abaixo dos 44 px no celular e no iPad. Agora ficam lado a lado, com 34 px no computador e 44 px no toque. Achado na rodada de UI/UX.
