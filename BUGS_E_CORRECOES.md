@@ -102,7 +102,7 @@ Antes de alterar código compartilhado, queries do Firebase, fluxos de autentica
 
 Ao sair e voltar com a mesma conta sem recarregar, a Ilha recriava o botão, enquanto o contador e o ouvinte de clique ficavam no botão antigo. O sino agora transfere o contador e conecta o clique ao botão atual. Regressão em test_concha_ilha.js.
 
-### 2026-11-27 · /monitorarbugs (menu lateral, Ilha e contadores): clique perdido no painel da Ilha, Ilha religada pelo Oceano e foco perdido no menu (oceano v2.09, concha v0.56, só dev)
+### 2026-11-27 · /monitorarbugs (menu lateral, Ilha e contadores): clique perdido no painel da Ilha, Ilha religada pelo Oceano e foco perdido no menu (oceano v2.09, concha v0.56) — PROD 28/11 (okr v2.154 · oceano v2.09 · painel v5.135 · kanban v8.30.1021 · mare-notif ?v=54 · mare-perfil v1)
 
 - **(SÓ DEV)** Rodada do `/monitorarbugs` no código de 26/11 (menu lateral, contadores, `mare-ilha`, `mare-perfil`). 3 achados, todos reproduzidos antes da correção em `docs/arezzo/testes/test_monitorar_2711.js`:
   - **G · clique perdido na Ilha.** O relógio redesenhava o painel inteiro a cada segundo. Apertar "⏸ Pausar" e soltar depois de um redesenho trocava o botão embaixo do dedo, e o clique se perdia. Agora o relógio só troca o texto do tempo (`tempos()`).
@@ -117,11 +117,11 @@ Ao sair e voltar com a mesma conta sem recarregar, a Ilha recriava o botão, enq
   - **A lista do sino abria fora do lugar.** Ela se alinhava pela direita do botãozinho 🔔 e caía para a esquerda. O `mare-notif` ganhou a opção `ancora()`: a Ilha passa a pílula inteira, e a lista abre **centralizada embaixo dela** (440px), como o painel dos timers. Sem `ancora`, nada muda nas outras páginas.
   - Bump do `mare-notif-dev.js?v=53` nas 5 páginas que o carregam (Maré, Painel, Radar, Oceano e Concha). `docs/arezzo/testes/test_concha_ilha.js` (23). `test_sino_cardume` e `test_ilha_notificacoes` passam; `test_sino_oceano` e `test_oceano_sino` falham igual na `main`.
 
-### 2026-11-26 · Oceano: apps abriam em branco dentro do menu (iframe sem endereço) — regressão da #2020 (oceano v2.05, só dev)
+### 2026-11-26 · Oceano: apps abriam em branco dentro do menu (iframe sem endereço) — regressão da #2020 (oceano v2.05) — PROD 28/11 (okr v2.154 · oceano v2.09 · painel v5.135 · kanban v8.30.1021 · mare-notif ?v=54 · mare-perfil v1)
 
 - **(SÓ DEV)** Relato do Caio com print: a Concha (e qualquer app do menu) abria uma tela vazia dentro do Oceano. **Causa:** na #2020, ao trocar o `title` do iframe por `aria-label`, um comentário `// …` ficou no meio da linha e engoliu o `fr.src = url || a.href;` que vinha depois. O iframe nascia sem endereço. **Correção:** comentário em linha própria. O `docs/arezzo/testes/test_oceano_menu_lateral.js` (23) passa a conferir que a janela interna tem o endereço e carrega o app (falha no código quebrado, passa no corrigido). Os outros arquivos mexidos hoje foram varridos atrás do mesmo erro, sem outro caso.
 
-### 2026-11-26 · 🏝️ Ilha na Concha: painel da Ilha e do sino abertos juntos, notificação antiga alargando a pílula, ícone ⏲ quebrado e balão 'Concha' no Oceano (cardume v0.54, oceano v2.04, só dev)
+### 2026-11-26 · 🏝️ Ilha na Concha: painel da Ilha e do sino abertos juntos, notificação antiga alargando a pílula, ícone ⏲ quebrado e balão 'Concha' no Oceano (cardume v0.54, oceano v2.04) — PROD 28/11 (okr v2.154 · oceano v2.09 · painel v5.135 · kanban v8.30.1021 · mare-notif ?v=54 · mare-perfil v1) — parte da Concha segue só no dev
 
 - **(SÓ DEV)** Relato do Caio com print, logo depois da #2019:
   - **Os dois painéis abriam juntos.** O painel da Ilha e o do 🔔 ficavam um por cima do outro, porque o 🔔 fica dentro da Ilha e o "clique fora" não fechava a Ilha. Agora tocar no 🔔 fecha a Ilha, e abrir a Ilha fecha o sino.
@@ -130,7 +130,7 @@ Ao sair e voltar com a mesma conta sem recarregar, a Ilha recriava o botão, enq
   - **Balão "Concha" ao passar o mouse** em cima do app aberto no Oceano: era o `title` do iframe do host, e virou `aria-label`.
   - O sino mostra notificações de todos os apps de propósito (é o sino unificado), não é bug. `docs/arezzo/testes/test_concha_ilha.js` (21).
 
-### 2026-11-26 · Oceano: botão de expandir/recolher o menu pequeno e apagado (oceano v2.03, só dev)
+### 2026-11-26 · Oceano: botão de expandir/recolher o menu pequeno e apagado (oceano v2.03) — PROD 28/11 (okr v2.154 · oceano v2.09 · painel v5.135 · kanban v8.30.1021 · mare-notif ?v=54 · mare-perfil v1)
 
 - **(SÓ DEV)** Relato do Caio: o » do menu lateral era um caractere de 13px em cinza-claro (`--txt3`), difícil de ver e de acertar. Virou um ícone de painel lateral de traço (22px, cor `--txt2`, área de toque 40×36), com uma seta que vira para o outro lado quando o menu está expandido.
 
@@ -158,7 +158,7 @@ Auditoria por fronteira cobrindo os 3 itens R3 da Fila da Concha — (1) ⏩ enc
 
 Revisão R3 única (Codex, só leitura, 26/11) cobrindo as 9 revisões cruzadas da Fila (encaminhar, edição em 15 min, emoji, assuntos, avisos por assunto, seções, avisos/vendo, diretoria) e as fixadas. Sem furo grave. Corrigido: (1) a janela de 15 min da edição agora também é fechada pelo relógio do servidor (antes, com editado ~60 s atrás de now, dava para editar até ~16 min); (2) encaminhar confere largura/altura do GIF e não aceita assunto nem card na cópia; (3) fixar ou trocar o tipo na mesma gravação que apaga a mensagem é recusado (a mensagem precisa estar viva também depois); (4) 📁 Salvar com o modal de seções aberto recriava a seção que a pessoa tinha apagado em outro aparelho — agora fica de fora, com aviso. Testes: cardumeRules (+3, 57; falham nas regras antigas), test_concha_secoes_outro_aparelho.js (5; falha na versão anterior). Deploy: regras antes do merge.
 
-### 2026-11-26 · 🌊 Oceano: entrada de meta lançada pelo Oceano ficava sem o nome de quem lançou (SÓ DEV, oceano v1.98)
+### 2026-11-26 · 🌊 Oceano: entrada de meta lançada pelo Oceano ficava sem o nome de quem lançou (oceano v1.98) — PROD 28/11 (okr v2.154 · oceano v2.09 · painel v5.135 · kanban v8.30.1021 · mare-notif ?v=54 · mare-perfil v1)
 
 Achado ao exportar a meta de Novembro (26/11): todas as entradas a partir de 10/11 tinham 'quem' vazio. O módulo de Metas grava user.nome no histórico; o Maré e o Painel passam {uid, nome}, mas o Oceano passava o objeto do login do Firebase, que não tem 'nome'. O uid sempre foi gravado certo (dá para recuperar o nome das entradas antigas pelo diretório). Agora o Oceano passa {uid, nome: displayName ou e-mail}. Teste: test_oceano_meta_nome.js (falha no oceano.html de prod).
 
@@ -182,12 +182,12 @@ Achado do Caio (26/11). Com mais de uma fixada no topo, só dava para trocar toc
 
 Achado do Caio (26/11). Clicar numa #tag abria a tela da tag, mas não havia como voltar à conversa (no computador só pela lista; no celular só para a lista). Agora o topo da tela da #tag tem ← Voltar para # Canal (ou @ Menções), que reabre o canal no mesmo assunto e destaca a mensagem onde a #tag foi clicada. De #tag para #tag pelo Sonar mantém a volta original. Teste: test_concha_tag_voltar.js (8, em 1280 e 390 px).
 
-### 2026-11-26 · Painel: cadastro completo de pessoas só para ADM (B5, SÓ DEV, painel-dev v5.134)
+### 2026-11-26 · Painel: cadastro completo de pessoas só para ADM (B5, painel-dev v5.134) — PROD 28/11 (okr v2.154 · oceano v2.09 · painel v5.135 · kanban v8.30.1021 · mare-notif ?v=54 · mare-perfil v1)
 
 - O cache de pessoas usa o diretório público para PO, membro e visualizador externo. A leitura do cadastro completo segue o papel do próprio UID ou o e-mail de exceção da regra.
 - A Central mantém o catálogo e os estados dos interruptores. O resumo e a seção com indicadores pessoais usam o cadastro completo só no ramo ADM.
 
-### 2026-11-26 · Radar: cache de pessoas pelo diretório público (B4, SÓ DEV, okr-dev v2.153)
+### 2026-11-26 · Radar: cache de pessoas pelo diretório público (B4, okr-dev v2.153) — PROD 28/11 (okr v2.154 · oceano v2.09 · painel v5.135 · kanban v8.30.1021 · mare-notif ?v=54 · mare-perfil v1)
 
 O Radar lê kanban/usuarios_publicos em todos os logins. Para contas internas, o cadastro próprio substitui o espelho no cache, preservando papel, squads, torre e Gestor OKR. Visualizadores externos usam apenas o diretório. As regras do banco continuam como na fase B. Regressão: docs/arezzo/testes/test_radar_diretorio.js.
 

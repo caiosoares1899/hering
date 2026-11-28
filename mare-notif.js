@@ -21,8 +21,8 @@
   const FEED = 'kanban/notif_feed', SEEN = 'kanban/notif_feed_seen', FEED_LIMIT = 60;
   const IS_DEV = /-dev\.html/.test(location.pathname);
   const PAGES = IS_DEV
-    ? {okr:'okr-dev.html', kanban:'kanban-dev.html', painel:'painel-dev.html', oceano:'oceano-dev.html', escala:'escala-dev.html', travessia:'travessia-dev.html'}
-    : {okr:'okr.html', kanban:'kanban.html', painel:'painel.html', oceano:'oceano.html', escala:'escala.html', travessia:'travessia.html'};
+    ? {okr:'okr-dev.html', kanban:'kanban-dev.html', painel:'painel-dev.html', oceano:'oceano-dev.html', escala:'escala-dev.html', travessia:'travessia-dev.html', cardume:'cardume-dev.html'}
+    : {okr:'okr.html', kanban:'kanban.html', painel:'painel.html', oceano:'oceano.html', escala:'escala.html', travessia:'travessia.html', cardume:'cardume.html'};
 
   // Ícone de cada tipo (pessoais + feed). As páginas podem ter o próprio mapa; este é o de referência.
   const ICONS = {
@@ -30,7 +30,7 @@
     intake:'📥', recorrente:'🔁', reuniao:'🎥', gcal_pending:'📅', gcal_approved:'✅', kudos:'⭐', kudos_monitor:'⭐', reacao:'👍', gantt_cal:'📊', gantt_pedido:'📣',
     feedback:'🐛', painel_broadcast:'📢', rascunho:'📝',
     okr_editado:'🎯', okr_prazo:'⏰', okr_reuniao:'🎥', okr_cobranca:'📦', okr_agente:'🤖', okr_mencao:'💬', okr_evento:'🗓️',
-    mural:'📢', obj_criado:'🆕', marco_concluido:'✅', meta_lembrete:'🐟', card_resgatado:'🛡️', travessia_apoio:'🫶', escala:'🗓️', backup_falhou:'🛟', plantao_bug:'🐞', timer_criado:'⏲', timer_zero:'⏲', timer_esquecido:'⏲', timer_encerrado:'⏲', vtex_incidente:'🚨', vtex_monitor_falhou:'🛰️', github_incidente:'🐙', github_monitor_falhou:'🛰️', firebase_incidente:'🔥', firebase_monitor_falhou:'🛰️',
+    mural:'📢', obj_criado:'🆕', marco_concluido:'✅', meta_lembrete:'🐟', card_resgatado:'🛡️', travessia_apoio:'🫶', escala:'🗓️', cardume_mencao:'🐚', cardume_reacao:'🐚', backup_falhou:'🛟', plantao_bug:'🐞', timer_criado:'⏲', timer_zero:'⏲', timer_esquecido:'⏲', timer_encerrado:'⏲', vtex_incidente:'🚨', vtex_monitor_falhou:'🛰️', github_incidente:'🐙', github_monitor_falhou:'🛰️', firebase_incidente:'🔥', firebase_monitor_falhou:'🛰️',
   };
   // Só aparecem no painel (o sino do board já os filtrava).
   const SO_PAINEL = new Set(['rascunho']);
@@ -63,7 +63,7 @@
     {id:'sistema', icone:'📢', nome:'Painel e sistema',          desc:'Avisos do Painel e entradas de fora'},
   ];
   // Espelho do PUSH_TYPES de functions/index.js (+ 'mural', que tem função própria: sendPushOnMural). O teste compara os dois.
-  const PUSH_PADRAO = new Set(['assigned','mention','unblocked','risk','recorrente','painel_broadcast','intake','okr_editado','okr_prazo','okr_reuniao','okr_cobranca','card_resgatado','okr_agente','okr_mencao','feedback','reuniao','due_today','due_overdue','mural','meta_lembrete','escala','backup_falhou','plantao_bug','vtex_incidente','vtex_monitor_falhou','github_incidente','github_monitor_falhou','firebase_incidente','firebase_monitor_falhou','timer_criado','timer_zero','timer_esquecido','timer_encerrado','gantt_cal','gantt_pedido']);
+  const PUSH_PADRAO = new Set(['assigned','mention','unblocked','risk','recorrente','painel_broadcast','intake','okr_editado','okr_prazo','okr_reuniao','okr_cobranca','card_resgatado','okr_agente','okr_mencao','feedback','reuniao','due_today','due_overdue','mural','meta_lembrete','escala','backup_falhou','plantao_bug','vtex_incidente','vtex_monitor_falhou','github_incidente','github_monitor_falhou','firebase_incidente','firebase_monitor_falhou','timer_criado','timer_zero','timer_esquecido','timer_encerrado','gantt_cal','gantt_pedido','cardume_mencao']);
   // fonte: 'pessoal' = notificação gravada na caixa de cada pessoa (kanban/usuarios/{uid}/notificacoes); 'feed' = evento único da torre (kanban/notif_feed).
   const TIPOS = [
     // ── Cards do board ──
@@ -113,6 +113,12 @@
     {id:'timer_esquecido', familia:'pessoal', rotulo:'Timer rodando', area:'prazos', fonte:'pessoal', nome:'Timer esquecido rodando', pushPossivel:true,
       quando:'Uma atividade segue rodando, sem pausa, há 4 horas — e de novo aos 8 e 12 horas (depois disso para de avisar). Pausar e retomar reinicia a contagem.',
       quem:'Quem está executando a atividade.', onde:'Servidor: timersVigia (functions/timers/vigia.js). Clicar abre o card.'},
+    {id:'cardume_mencao', familia:'pessoal', rotulo:'Concha', area:'board', fonte:'pessoal', nome:'Menção na Concha (@)', pushPossivel:true,
+      quando:'Alguém escreve @seu nome numa mensagem de um canal da 🐚 Concha em que você está.',
+      quem:'A pessoa mencionada, se for membro do canal (nunca quem escreveu).', onde:'Concha (cardume-dev.html → avisarMencoes()). O aviso é genérico (sem canal nem trecho); clicar abre o canal direto na mensagem. Só vira push com o registro privado da menção (functions/common/cardumePush.js).'},
+    {id:'cardume_reacao', familia:'pessoal', rotulo:'Concha', area:'board', fonte:'pessoal', nome:'Reação na Concha (😀)', pushPossivel:false,
+      quando:'Alguém reage com emoji a uma mensagem sua num canal da 🐚 Concha. Um aviso por mensagem e pessoa (reagir de novo ou trocar o emoji não repete).',
+      quem:'Quem escreveu a mensagem, se for membro do canal (nunca quem reagiu à própria mensagem).', onde:'Concha (cardume-dev.html → avisarReacao()). O aviso é genérico (sem canal, trecho nem emoji) e só aparece no Sino — nunca vira push. Clicar abre a Concha.'},
     {id:'escala', familia:'calendario', rotulo:'Escala', area:'agenda', fonte:'pessoal', nome:'Sua escala foi cadastrada', pushPossivel:true,
       quando:'PO, Organizador ou ADM cadastra (ou limpa) a escala de trabalho/plantão/folga de OUTRA pessoa — uma notificação por cadastro, com o período e o tipo. Quem cadastra a própria escala não se avisa.',
       quem:'A pessoa dona da escala.', onde:'Escala (escala-dev.html → avisarPessoa()). Clicar abre a Escala na semana cadastrada.'},
@@ -388,6 +394,9 @@
     if(t==='github_incidente' || t==='github_monitor_falhou' || t==='firebase_incidente' || t==='firebase_monitor_falhou') return {url:PAGES.painel+'?tab=status'};   // incidente/monitor do GitHub ou Firebase (só ADMs): abre a aba 🔋 Status do Painel
     if(t==='backup_falhou' || t==='vtex_monitor_falhou') return {url:PAGES.painel};   // aviso pros ADMs: abre o Painel
     if(t==='travessia_apoio') return {url:PAGES.travessia+'?tab=frota'};   // abre a Frota (termômetro do time) na Travessia
+    if(t==='cardume_mencao'){ const r=String(n.cardumeRef||''); if(!/^[A-Za-z0-9_-]{1,64}$/.test(r)) return null;   // 🐟 aviso genérico: o Cardume resolve o id no índice PRIVADO da menção (nada do canal fica na notificação, que a empresa toda lê)
+      return {url:(n.dev===false ? PAGES.cardume : 'cardume-dev.html')+'?mencao='+r}; }
+    if(t==='cardume_reacao') return {url:(n.dev===false ? PAGES.cardume : 'cardume-dev.html')};   // genérico: abre a Concha
     if(t==='escala') return {url:PAGES.escala+'?visao=squad'+(n.squad?'&squad='+encodeURIComponent(n.squad):'')+(/^\d{4}-\d{2}-\d{2}$/.test(n.okrObjId||'')?'&semana='+n.okrObjId:'')};   // abre a Escala na semana cadastrada
     if(t==='meta_lembrete') return {url:PAGES.kanban+'?'+(n.squad?'squad='+encodeURIComponent(n.squad)+'&':'')+'dados='+(n.okrObjId==='digital'?'digital':'squad')};   // abre a aba 📊 Dados (Squad ou Digital) do Maré
     if(t==='reuniao') return /^https?:\/\//i.test(String(n.meetingLink||'')) ? {url:n.meetingLink, externo:true} : null;   // só http(s): um javascript: gravado na notificação viraria XSS no window.open
@@ -713,6 +722,174 @@
   document.addEventListener('click', e=>{ if(!e.target.closest || (!e.target.closest('.mn-dnd-menu') && !e.target.closest('.mn-dnd-btn'))) menusFechar(); });
   document.addEventListener('keydown', e=>{ if(e.key==='Escape' && menusFechar()){ e.preventDefault(); e.stopImmediatePropagation(); } }, true);   // Esc fecha o menu antes de fechar o painel do sino
 
+
+  // ══ 🔔 SINO UNIFICADO (componente) ══ docs/ideias/sino-unificado.md — fase 1 (24/11/2026): o mesmo Sino em todos os apps, com os layouts por
+  // família do Maré (👤 Pessoal · 📅 Calendário · 🎯 Radar · 🛡️ Sistema). A página só entrega o botão e, se quiser, trata cliques por dentro.
+  //   MareNotif.sino(botao, {user, isAdm?, toast?, abrir?(item)→true se tratou, filtro?(item)→false esconde, aoAbrir?(), aoMudar?(itens), isViewer?:false, notaRodape?:texto, painel?:true (mostra SO_PAINEL)})
+  // Fontes: as PESSOAIS (kanban/usuarios/{uid}/notificacoes, as 80 mais recentes, viva()) + o FEED da torre (items()), sem duplicar (o "lido" da pessoal vence).
+  // SEGURANÇA: qualquer conta da Hering grava nas notificações de outra (e no feed) — título, subtítulo, autor e ícone são texto de terceiros:
+  // o painel é montado só com createElement/textContent (nunca innerHTML com dado); o destino do clique vem de urlPessoal()/urlFeed() (já validados).
+  const sinoSt = {btn:null, pop:null, badge:null, opts:null, pessoais:[], aberto:false, ouvindo:''};
+  function sinoTempo(ts){
+    const t = new Date(ts).getTime(); if(isNaN(t)) return '';
+    const m = Math.round((Date.now()-t)/60000); if(m<1) return 'agora'; if(m<60) return 'há '+m+' min';
+    const h = Math.round(m/60); if(h<24) return 'há '+h+' h';
+    const d = Math.round(h/24); return d<7 ? 'há '+d+(d>1?' dias':' dia') : new Date(t).toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'});
+  }
+  function sinoItens(){
+    const o = sinoSt.opts || {}, vistos = new Set(), out = [];
+    items().forEach(i=>{
+      const np = sinoSt.pessoais.find(x=>x.id===i.id); vistos.add(i.id);
+      out.push({k:'feed', id:i.id, tipo:i.tipo, ts:i.ts, icon:i.icon, title:i.title, sub:i.sub, autor:i.autor, unread:Boolean(i.unread && (!np || !np.read)), raw:i});
+    });
+    sinoSt.pessoais.forEach(n=>{
+      if(vistos.has(n.id) || !sinoLigado(n.type)) return;
+      const icon = iconeSeguro(n.icone) || ICONS[n.type] || '🔔';
+      let title = String(n.title||n.titulo||'Notificação'); if(title.indexOf(icon+' ')===0) title = title.slice(icon.length+1);   // "🐟 Fulano…" com o ícone 🐟 ao lado repetia
+      out.push({k:'pessoal', id:n.id, tipo:n.type||'', ts:n.ts||'', icon, title, sub:String(n.sub||''), autor:'', unread:!n.read, raw:n});
+    });
+    return out.filter(i=>{ try{ return !o.filtro || o.filtro(i) !== false; }catch(e){ return true; } })
+      .sort((a,b)=>String(b.ts).localeCompare(String(a.ts)));
+  }
+  function sinoEl(tag, cls, txt){ const e = document.createElement(tag); if(cls) e.className = cls; if(txt!=null) e.textContent = txt; return e; }
+  function sinoRender(){
+    const o = sinoSt.opts; if(!o || !sinoSt.btn) return;
+    const itens = sinoItens(), nao = itens.filter(i=>i.unread);
+    const b = sinoSt.badge; b.textContent = nao.length>99 ? '99+' : String(nao.length); b.hidden = !nao.length;
+    sinoSt.btn.setAttribute('aria-label', nao.length ? 'Notificações, '+nao.length+' não lida'+(nao.length>1?'s':'') : 'Notificações');
+    sinoSt.btn.classList.toggle('mn-sino-tem', nao.length>0);
+    novas(nao.map(i=>i.k+':'+i.id), nao.map(i=>i.tipo));
+    try{ if(o.aoMudar) o.aoMudar(itens); }catch(e){}
+    if(!sinoSt.aberto) return;   // a lista só é desenhada com o painel aberto
+    sinoPosicionar();   // cabe na tela mesmo se a janela mudou sem o evento de resize ter chegado (giro do celular, zoom)
+    const pop = sinoSt.pop, foco = document.activeElement && pop.contains(document.activeElement) ? (document.activeElement.dataset.mnId || '') : '';
+    pop.replaceChildren();
+    const hd = sinoEl('div', 'mn-sino-hd'); hd.append(sinoEl('h2', '', '🔔 Notificações'));
+    if(nao.length){ const t = sinoEl('button', 'mn-sino-tudo', '✓ Marcar tudo como lido'); t.type = 'button'; t.onclick = sinoTudo; hd.append(t); }
+    pop.append(hd);
+    const lista = sinoEl('div', 'mn-sino-lista'); lista.setAttribute('role', 'list');
+    if(!itens.length) lista.append(sinoEl('p', 'mn-sino-vazio', 'Tudo em dia! 🎉'));
+    itens.slice(0, 50).forEach(i=>{
+      const v = aparencia(i.tipo);
+      const it = sinoEl('div', 'mn-sino-it'+(i.unread?' mn-nao-lida':'')); it.dataset.familia = v.familia; it.dataset.mnId = i.k+':'+i.id;
+      it.setAttribute('role', 'listitem'); it.tabIndex = 0;
+      it.append(sinoEl('span', 'mn-sino-ic', i.icon));
+      const corpo = sinoEl('div', 'mn-sino-corpo');
+      const meta = sinoEl('div', 'mn-sino-meta'); meta.append(sinoEl('span', 'mn-sino-fam', v.icone+' '+v.nome), sinoEl('span', 'mn-sino-tipo', v.rotulo));
+      corpo.append(meta, sinoEl('div', 'mn-sino-tit', i.title));
+      if(i.sub) corpo.append(sinoEl('div', 'mn-sino-sub', i.sub));
+      corpo.append(sinoEl('div', 'mn-sino-hora', sinoTempo(i.ts)+(i.autor?' · '+i.autor:'')+(i.unread?' · nova':'')));
+      it.append(corpo);
+      const x = sinoEl('button', 'mn-sino-x', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Remover: '+i.title); x.dataset.mnId = 'x:'+i.k+':'+i.id;
+      x.onclick = e=>{ e.stopPropagation(); sinoRemover(i); };
+      it.append(x);
+      it.onclick = ()=>sinoAbrirItem(i);
+      it.onkeydown = e=>{ if(e.target===it && (e.key==='Enter' || e.key===' ')){ e.preventDefault(); sinoAbrirItem(i); } };
+      lista.append(it);
+    });
+    pop.append(lista);
+    const ft = document.createElement('div'); ft.innerHTML = rodapeHtml('<button type="button" class="mn-link mn-sino-limpar">Limpar antigas</button>');   // HTML fixo do módulo, sem dado
+    if(o.notaRodape) ft.firstChild.append(sinoEl('div', 'mn-sino-nota', o.notaRodape));
+    pop.append(ft.firstChild); const lp = pop.querySelector('.mn-sino-limpar'); if(lp) lp.onclick = sinoLimpar;
+    rodapeRender();
+    if(foco){ const f = pop.querySelector('[data-mn-id="'+CSS.escape(foco)+'"]'); if(f) f.focus(); }
+  }
+  const sinoNotif = id => window._ref(window._db, 'kanban/usuarios/'+st.uid+'/notificacoes/'+id);
+  function sinoLer(i){
+    if(i.k==='pessoal'){ if(!i.raw.read){ i.raw.read = true; window._update(sinoNotif(i.id), {read:true}).catch(()=>{}); } return Promise.resolve(); }
+    return markOne(i.id);
+  }
+  function sinoAbrirItem(i){
+    const o = sinoSt.opts || {};
+    sinoLer(i); sinoFechar(false);
+    try{ if(o.abrir && o.abrir(i) === true) return; }catch(e){ console.warn('[MareNotif] abrir:', e); }
+    if(i.k==='feed'){ const u = urlFeed(i.raw); if(u) abrirPagina(u); return; }
+    const u = urlPessoal(i.raw);
+    if(u && u.url) abrirPagina(u.url);
+  }
+  function sinoRemover(i){
+    if(i.k==='feed') dismiss(i.id);
+    else{
+      sinoSt.pessoais = sinoSt.pessoais.filter(n=>n.id!==i.id);
+      (i.raw.noTTLDelete ? window._update(sinoNotif(i.id), {read:true, dismissed:true}) : window._set(sinoNotif(i.id), null)).catch(()=>toast('⚠️ Não consegui remover a notificação.'));
+    }
+    sinoRender();
+    const p = sinoSt.aberto && sinoSt.pop.querySelector('.mn-sino-it'); (p || sinoSt.btn).focus();   // o foco não se perde com o item removido
+  }
+  function sinoTudo(){
+    const up = {}; sinoSt.pessoais.forEach(n=>{ if(!n.read){ n.read = true; up[n.id+'/read'] = true; } });
+    if(Object.keys(up).length) window._update(window._ref(window._db, 'kanban/usuarios/'+st.uid+'/notificacoes'), up).catch(()=>{});
+    markAll(); sinoRender();
+  }
+  // "Limpar antigas": as pessoais já lidas saem numa escrita só (noTTLDelete vira read + dismissed — apagar deixaria o createNotif recriar como não lida); as do feed, por clearRead().
+  function sinoLimpar(){
+    const lidas = sinoSt.pessoais.filter(n=>n.read), up = {};
+    lidas.forEach(n=>{ if(n.noTTLDelete){ up[n.id+'/read'] = true; up[n.id+'/dismissed'] = true; } else up[n.id] = null; });
+    const nFeed = clearRead(), q = lidas.length + nFeed;
+    if(!q){ toast('Nenhuma notificação lida para remover.'); return; }
+    sinoSt.pessoais = sinoSt.pessoais.filter(n=>!n.read);
+    if(lidas.length) window._update(window._ref(window._db, 'kanban/usuarios/'+st.uid+'/notificacoes'), up).catch(()=>toast('⚠️ Não consegui remover as notificações. Tente de novo.'));
+    toast('🧹 '+q+' notificaç'+(q>1?'ões lidas removidas':'ão lida removida')+'.'); sinoRender();
+  }
+  function sinoPosicionar(){
+    // opts.ancora(): outro elemento para alinhar a lista (a Ilha Dinâmica passa a pílula inteira: a lista abre centralizada embaixo dela)
+    let anc = null; try{ anc = sinoSt.opts && sinoSt.opts.ancora ? sinoSt.opts.ancora() : null; }catch(e){}
+    const r = (anc || sinoSt.btn).getBoundingClientRect(), p = sinoSt.pop, larg = Math.min(anc ? 440 : 380, window.innerWidth-16);
+    p.style.width = larg+'px'; p.style.top = (r.bottom+8)+'px';
+    const x = anc ? r.left + r.width/2 - larg/2 : r.right-larg;
+    p.style.left = Math.max(8, Math.min(x, window.innerWidth-larg-8))+'px';
+    p.style.maxHeight = Math.max(240, window.innerHeight-r.bottom-24)+'px';
+  }
+  function sinoAbrir(){
+    sinoSt.aberto = true; sinoSt.pop.hidden = false; sinoSt.btn.setAttribute('aria-expanded', 'true');
+    sinoPosicionar(); sinoRender();
+    const h = sinoSt.pop.querySelector('h2'); if(h){ h.tabIndex = -1; h.focus(); }
+    try{ if(sinoSt.opts.aoAbrir) sinoSt.opts.aoAbrir(); }catch(e){}
+  }
+  function sinoFechar(devolverFoco){
+    if(!sinoSt.aberto) return false;
+    sinoSt.aberto = false; sinoSt.pop.hidden = true; sinoSt.btn.setAttribute('aria-expanded', 'false'); menusFechar();
+    if(devolverFoco !== false) sinoSt.btn.focus();
+    return true;
+  }
+  function sinoAlternar(e){ e.stopPropagation(); if(!sinoFechar()) sinoAbrir(); }
+  function sino(botao, opts){
+    const user = opts && opts.user; if(!botao || !user || !user.uid) return null;
+    const anterior = sinoSt.btn;
+    if(anterior && anterior !== botao){
+      sinoFechar(false);
+      anterior.removeEventListener('click', sinoAlternar);
+    }
+    sinoSt.btn = botao; sinoSt.opts = opts;
+    if(!sinoSt.badge){
+      sinoSt.badge = sinoEl('span', 'mn-sino-n'); sinoSt.badge.hidden = true; sinoSt.badge.setAttribute('aria-hidden', 'true');
+      sinoSt.pop = sinoEl('div', 'mn-sino-pop'); sinoSt.pop.hidden = true; sinoSt.pop.setAttribute('role', 'dialog'); sinoSt.pop.setAttribute('aria-label', 'Notificações');
+      document.body.append(sinoSt.pop);
+      document.addEventListener('click', e=>{ if(sinoSt.aberto && !sinoSt.pop.contains(e.target) && !e.target.closest('.mn-dnd-menu')) sinoFechar(false); });
+      document.addEventListener('keydown', e=>{ if(e.key==='Escape' && sinoSt.aberto){ e.preventDefault(); sinoFechar(); } });
+      window.addEventListener('resize', ()=>{ if(sinoSt.aberto) sinoPosicionar(); });
+    }
+    if(anterior !== botao){
+      botao.append(sinoSt.badge);
+      botao.classList.add('mn-sino-btn'); botao.setAttribute('aria-haspopup', 'dialog'); botao.setAttribute('aria-expanded', 'false');
+      botao.addEventListener('click', sinoAlternar);
+    }
+    const isViewer = !!opts.isViewer;
+    if(isViewer) sinoSt.pessoais = [];
+    start({user, isViewer, isAdm:opts.isAdm || (()=>false), toast:opts.toast, onChange:sinoRender});
+    if(!isViewer && sinoSt.ouvindo !== user.uid){
+      sinoSt.ouvindo = user.uid;
+      const W = window;
+      W._onValue(W._query(W._ref(W._db, 'kanban/usuarios/'+user.uid+'/notificacoes'), W._orderByChild('ts'), W._limitToLast(80)), snap=>{
+        sinoSt.pessoais = Object.entries(snap.val()||{}).filter(([,n])=>n && typeof n==='object' && (opts.painel || !SO_PAINEL.has(n.type)) && viva(n))
+          .map(([id,n])=>Object.assign({}, n, {id}));
+        sinoRender();
+      }, err=>console.warn('[MareNotif] sino: notificações indisponíveis', err && err.message));
+    }
+    sinoRender();
+    return {render:sinoRender, fechar:sinoFechar, itens:sinoItens, marcarLida:id=>{ const n = sinoSt.pessoais.find(x=>x.id===id); if(n && !n.read){ n.read = true; window._update(sinoNotif(id), {read:true}).catch(()=>{}); sinoRender(); } }};
+  }
+
   (function css(){
     if(document.getElementById('mn-css')) return;
     const el = document.createElement('style'); el.id = 'mn-css';
@@ -754,6 +931,8 @@
     // o tile é um link comum (sem data-app), então abre em aba nova até de dentro do iframe do Oceano.
     {id:'escala', nome:'Escala', sub:'🔥 Semana da Black Friday', href:PAGES.escala, ext:true, g:['#ff9f43','#ff5e62'],
       glifo:'<rect x="11" y="14" width="26" height="23" rx="4"/><path d="M11 21h26M18 10v7M30 10v7"/><path d="M18 28l4 4 8-8"/>'},
+    {id:'cardume', nome:'Concha', sub:'Conversa do time', href:'cardume-dev.html', ext:true, g:['#38b6ff','#176eae'],
+      glifo:'<path d="M24 33 9.5 19.5c-.8-3.6 1.2-6.2 4.2-6.1.9-2.6 3.4-3.6 5.6-2.4 1.2-2 3.6-2.6 4.7-2.6s3.5.6 4.7 2.6c2.2-1.2 4.7-.2 5.6 2.4 3-.1 5 2.5 4.2 6.1Z"/><path d="M24 33 13.7 13.4M24 33 19.3 11M24 33V8.4M24 33l4.7-22M24 33l10.3-19.6"/><path d="M17 33h14l-2.5 5h-9Z"/>'},   // 🐚 concha (era o peixe do Cardume)
   ];
   // Semana da Black Friday (segunda a domingo da sexta depois da 4ª quinta de novembro) — mesma conta da escala-dev.html.
   function semanaBF(agora){
@@ -799,6 +978,7 @@
   function appsLsLer(uid){ try{ const o = JSON.parse(localStorage.getItem(appsLsKey(uid))||'null'); return (o && o.v && typeof o.v==='object') ? o : null; }catch(e){ return null; } }
   function appsLsSalvar(uid, v){ try{ localStorage.setItem(appsLsKey(uid), JSON.stringify({t:Date.now(), v})); }catch(e){} }
   function appsVisivel(a, c){
+    if(a.id==='cardume') return IS_DEV;
     if(a.id==='painel') return !!(c.viewer || c.adm || c.uso.painel);
     if(a.id==='okr') return true;
     if(a.id==='oceano') return !c.viewer;   // o lobby é só pra conta Google @ciahering
@@ -833,7 +1013,7 @@
     } else {
       corpo = '<div class="mn-apps-grid">' + lista.map(a=>{
           const eh = a.id===aqui;
-          return (eh ? '<div class="mn-app mn-app-aqui" role="menuitem" aria-current="page" tabindex="0">' : '<a class="mn-app'+(a.ext ? ' mn-app-bf' : '')+'" role="menuitem"'+(a.ext ? '' : ' data-app="'+esc(a.id)+'"')+' href="'+esc(a.href)+'" target="_blank" rel="noopener">')
+          return (eh ? '<div class="mn-app mn-app-aqui" role="menuitem" aria-current="page" tabindex="0">' : '<a class="mn-app'+(a.id==='escala' ? ' mn-app-bf' : '')+'" role="menuitem"'+(a.ext ? '' : ' data-app="'+esc(a.id)+'"')+' href="'+esc(a.href)+'" target="_blank" rel="noopener">')
             + appsLogo(a) + '<span class="mn-app-n">'+esc(a.nome)+'</span><span class="mn-app-s">'+(eh ? 'você está aqui' : esc(a.sub))+'</span>'
             + (eh ? '</div>' : '</a>');
         }).join('') + '</div>';
@@ -962,8 +1142,39 @@
     (document.head || document.documentElement).appendChild(el);
   })();
 
+
+  // CSS do Sino unificado: os layouts por família vieram do Maré (kanban-dev.html, .notif-familia-item). Variáveis com reserva — cada página tem as suas.
+  (function cssSino(){
+    if(document.getElementById('mn-sino-css')) return;
+    const el = document.createElement('style'); el.id = 'mn-sino-css';
+    el.textContent = '.mn-sino-btn{position:relative;}'
+      + '.mn-sino-n{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--danger,#ef4444);color:#fff;font:700 10px/18px system-ui,sans-serif;text-align:center;pointer-events:none;}'
+      + '.mn-sino-pop{position:fixed;z-index:70;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--glass-b,rgba(255,255,255,.15));border-radius:16px;background:rgb(var(--ink-rgb,3,13,26));color:var(--txt,#e8f4fd);box-shadow:var(--shadow,0 10px 34px rgba(0,0,0,.35));font:13px/1.45 var(--ff,system-ui,sans-serif);}'
+      + '.mn-sino-nota{font-size:10px;color:var(--txt3,#8fa);overflow-wrap:anywhere;}'
+      + '.mn-sino-pop[hidden]{display:none!important;}'
+      + '.mn-sino-hd{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--glass-b,rgba(255,255,255,.15));}'
+      + '.mn-sino-hd h2{flex:1;margin:0;font:700 15px/1.2 var(--ff-d,var(--ff,system-ui,sans-serif));outline:none;}'
+      + '.mn-sino-tudo{min-height:32px;padding:4px 10px;font-size:12px;border-radius:8px;cursor:pointer;color:inherit;background:transparent;border:1px solid var(--glass-b,rgba(255,255,255,.15));}'
+      + '.mn-sino-lista{flex:1;overflow:auto;}'
+      + '.mn-sino-vazio{margin:0;padding:28px 14px;text-align:center;color:var(--txt2,#bcd);}'
+      + '.mn-sino-it{--mn-cor:var(--accent,#38b6ff);display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:10px 8px 10px 11px;border-left:3px solid var(--mn-cor);border-bottom:1px solid var(--glass-b,rgba(255,255,255,.08));cursor:pointer;}'
+      + '.mn-sino-it[data-familia="calendario"]{--mn-cor:var(--warn,#ffd166);}.mn-sino-it[data-familia="radar"]{--mn-cor:var(--teal,#2ecc9c);}.mn-sino-it[data-familia="sistema"]{--mn-cor:var(--txt2,#9ab);}'
+      + '.mn-sino-it:hover{background:rgba(56,182,255,.08);}.mn-sino-it.mn-nao-lida{background:rgba(56,182,255,.07);}'
+      + '.mn-sino-it:focus-visible{outline:2px solid var(--accent,#38b6ff);outline-offset:-2px;}'
+      + '.mn-sino-ic{font-size:17px;line-height:1.3;flex-shrink:0;}.mn-sino-corpo{flex:1;min-width:0;}'
+      + '.mn-sino-meta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;margin-bottom:4px;}'
+      + '.mn-sino-fam{font-size:10px;font-weight:700;border:1px solid var(--mn-cor);border-radius:8px;padding:1px 6px;background:var(--glass,rgba(255,255,255,.04));}'
+      + '.mn-sino-tipo{font-size:10px;overflow-wrap:anywhere;}'
+      + '.mn-sino-tit{font-weight:600;overflow-wrap:anywhere;}.mn-nao-lida .mn-sino-tit{font-weight:800;}'
+      + '.mn-sino-sub,.mn-sino-hora{font-size:12px;color:var(--txt2,#bcd);overflow-wrap:anywhere;}.mn-sino-hora{font-size:11px;margin-top:2px;}'
+      + '.mn-sino-x{flex-shrink:0;min-width:32px;min-height:32px;padding:0;border:0;border-radius:8px;background:none;color:var(--txt2,#bcd);cursor:pointer;font-size:13px;opacity:.55;}'
+      + '.mn-sino-x:hover,.mn-sino-x:focus-visible{opacity:1;color:var(--danger,#ef4444);}'
+      + '@media (pointer:coarse){.mn-sino-x{min-width:44px;min-height:44px;opacity:1;}.mn-sino-tudo{min-height:44px;}}'
+      + '@media (prefers-reduced-motion:no-preference){.mn-sino-btn.mn-sino-tem .mn-sino-n{animation:mnSinoPop .25s ease-out;}@keyframes mnSinoPop{from{transform:scale(.6)}to{transform:scale(1)}}}';
+    (document.head || document.documentElement).appendChild(el);
+  })();
   window.MareNotif = {semanaBF, TIPOS, FAMILIAS, aparencia, AREAS, PUSH_PADRAO, CFG, cfgLigado, sinoLigado, cfgTudo: ()=>cfg, cfgPronto: ()=>cfgPronto, start, items, unread, markOne, markAll, dismiss, clearRead, pushFeed, abrirFeed, abrirPagina, urlFeed, urlPessoal, ICONS, SO_PAINEL, PAGES, esc, viva, FEED, SEEN,
-    appsMontar, appsUso, APPS, linksCacheSet, linksLista, linkUrlOk, linkImgOk, linkFavicon, rodapeHtml, rodapeRender, avisoSistema, insistente, insistenteMenu, insistenteSet, insistenteParar, insistenteTestar, insRender, insEstado: ()=>Object.assign({}, ins), dndSet, dndAmanha, dndMenu, dndAtivo, menusFechar, somToggle, somMudo, tocar, novas, permEstado, permClick,
+    appsMontar, appsUso, APPS, linksCacheSet, linksLista, linkUrlOk, linkImgOk, linkFavicon, rodapeHtml, rodapeRender, avisoSistema, insistente, insistenteMenu, insistenteSet, insistenteParar, insistenteTestar, insRender, insEstado: ()=>Object.assign({}, ins), sino, sinoFechar, dndSet, dndAmanha, dndMenu, dndAtivo, menusFechar, somToggle, somMudo, tocar, novas, permEstado, permClick,
     // para os testes
     _estado: ()=>st};
 })();

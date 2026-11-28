@@ -107,11 +107,11 @@ No toque, os botões do compositor têm alvo de pelo menos 44 × 44 px e a orien
 - Duas correções que vieram junto (pílula de ações cobrindo o texto e faixa de assuntos nas telas de lista) estão em `BUGS_E_CORRECOES.md` (27/11).
 - Ajuda: tópico novo **⭐ Favoritos** e "Quem vê o quê" atualizado. Testes: `functions/rules/__tests__/conchaFavoritosRules.test.js` e `docs/arezzo/testes/test_concha_favoritos.js`.
 
-### 🧭 Oceano: ícone do Painel no menu lateral só para ADM (SÓ DEV, oceano v2.08) — 2026-11-27
+### 🧭 Oceano: ícone do Painel no menu lateral só para ADM (oceano v2.08) — 2026-11-27 — PROD 28/11 (okr v2.154 · oceano v2.09 · painel v5.135 · kanban v8.30.1021 · mare-notif ?v=54 · mare-perfil v1)
 
 - **(SÓ DEV)** Pedido do Caio: o ícone do Painel no menu lateral aparece **só para ADM**. Antes aparecia também para quem já tinha aberto o Painel alguma vez (`usoApps.painel`). Quem não é ADM e usa o Painel continua abrindo pelo endereço. `docs/arezzo/testes/test_oceano_menu_lateral.js` (26).
 
-### 🔢 Oceano: número de notificações não lidas em cada app do menu lateral (SÓ DEV, oceano v2.07) — 2026-11-26
+### 🔢 Oceano: número de notificações não lidas em cada app do menu lateral (oceano v2.07) — 2026-11-26 — PROD 28/11 (okr v2.154 · oceano v2.09 · painel v5.135 · kanban v8.30.1021 · mare-notif ?v=54 · mare-perfil v1)
 
 - **(SÓ DEV)** Pedido do Caio: no menu lateral, o numerozinho de notificações em cada app. Conta as **não lidas do sino unificado** (o mesmo do 🔔) por app. Cada notificação já sabe para onde leva (`urlPessoal`/`urlFeed` do `mare-notif`), e o nome da página diz o app: Maré, Concha, Radar ou Painel. **Nenhuma leitura nova no banco** (usa o `aoMudar` do sino que o Oceano já tem). Lida em qualquer app, o número cai na hora. O número entra no nome acessível ("Concha, 2 notificações não lidas") e tem prioridade sobre a bolinha de "aberto". Funciona no computador (recolhido e expandido) e na barra do celular. `docs/arezzo/testes/test_oceano_menu_lateral.js` (26).
 
@@ -124,11 +124,11 @@ No toque, os botões do compositor têm alvo de pelo menos 44 × 44 px e a orien
   - O **Maré segue com a Ilha dele** (ligada por aparelho, em ⏲ Timers) até migrar para o módulo, que é a última etapa. Antes disso vêm Radar e Oceano.
   - Ajuda da Concha: tópico 🏝️ (18 tópicos). Fronteira: nenhum nó ou regra nova (preferência da própria pessoa no próprio cadastro); texto de notificação e de atividade só por `textContent`; link do card montado com ids conferidos. `test_concha_ilha.js` (18).
 
-### 🧭 Oceano: menu com 🏠 Início em ícone de traço e sem os cartões de apps no Início (SÓ DEV, oceano v2.02) — 2026-11-26
+### 🧭 Oceano: menu com 🏠 Início em ícone de traço e sem os cartões de apps no Início (oceano v2.02) — 2026-11-26 — PROD 28/11 (okr v2.154 · oceano v2.09 · painel v5.135 · kanban v8.30.1021 · mare-notif ?v=54 · mare-perfil v1)
 
 - **(SÓ DEV)** Pedido do Rafa/Caio depois da fase 1 (#2016): no lugar do ícone do Oceano, uma casinha de traço fino (SVG, sem emoji), com o nome "Início". Sonar, Recarregar, Nova aba e Fechar também viraram ícones de traço. Com o menu ligado, os cartões de apps saem do Início (o menu já mostra todos), e o atalho "🐚 Concha ↗" sai também. `test_oceano_menu_lateral.js` (21).
 
-### 🧭 Oceano: menu lateral para trocar entre os apps, como um app só (SÓ DEV, oceano v2.01 — fase 1) — 2026-11-26
+### 🧭 Oceano: menu lateral para trocar entre os apps, como um app só (oceano v2.01 — fase 1) — 2026-11-26 — PROD 28/11 (okr v2.154 · oceano v2.09 · painel v5.135 · kanban v8.30.1021 · mare-notif ?v=54 · mare-perfil v1)
 
 - **(SÓ DEV)** Pedido do Rafa (via Caio, 26/11): o Oceano vira a moldura com um menu de ícones, e cada app abre ao lado, integrado. **Fase 1** (só no `oceano-dev`, `RAIL_ON = IS_DEV`):
   - **Menu:** 🌊 ícone do Oceano (o início) · Maré · Concha · Radar · A Bordo · Painel (só para quem vê o Painel). Embaixo: 🔍 Sonar, ↻ Recarregar, ↗ Nova aba, ✕ Fechar (com app aberto) e o avatar (⚙ Meu perfil). O app atual fica marcado, e a bolinha mostra os apps que continuam abertos.
@@ -138,11 +138,11 @@ No toque, os botões do compositor têm alvo de pelo menos 44 × 44 px e a orien
   - Próximas fases: cada app em "modo dentro do Oceano" (sem a barra repetida), contadores nos ícones, links/push abrindo dentro e regra de memória.
   - `test_oceano_menu_lateral.js` (19, com fotos em `docs/capturas/oceano-menu/`). Os testes antigos `test_oceano.js` (5 produtos no dev) e `test_oceano_leve.js` (voltar pelo menu) foram atualizados.
 
-### 👤 Meu cartão: botão 💾 Salvar cartão (SÓ DEV, oceano v2.00) — 2026-11-26
+### 👤 Meu cartão: botão 💾 Salvar cartão (oceano v2.00) — 2026-11-26 — PROD 28/11 (okr v2.154 · oceano v2.09 · painel v5.135 · kanban v8.30.1021 · mare-notif ?v=54 · mare-perfil v1)
 
 - **(SÓ DEV)** Pedido do Caio depois de testar: faltava um botão de salvar. Antes cada campo gravava sozinho ao sair dele (sem nada visível). Agora: digitar marca "● Alterações não salvas"; **💾 Salvar cartão** (ou Enter num campo) grava os 4 campos num update só e mostra "✓ Salvo"; valor inválido não grava nada e põe o foco no campo; **👁 Ver meu cartão** salva o pendente antes; fechar o ⚙ Meu perfil com alteração pendente pergunta "Salvar agora?" (OK salva e fecha; Cancelar descarta). Fronteira: sem mudança (mesmo nó e regra; só o jeito de gravar). `test_perfil_cartao.js` 48 verificações.
 
-### 👤 Perfil da pessoa — cartão compartilhado (mare-perfil), Meu cartão no Oceano e convite para completar (SÓ DEV, oceano v1.99, cardume v0.52, regras perfis) — 2026-11-26
+### 👤 Perfil da pessoa — cartão compartilhado (mare-perfil), Meu cartão no Oceano e convite para completar (oceano v1.99, cardume v0.52, regras perfis) — 2026-11-26 — PROD 28/11 (okr v2.154 · oceano v2.09 · painel v5.135 · kanban v8.30.1021 · mare-notif ?v=54 · mare-perfil v1) — parte da Concha segue só no dev
 
 - **(SÓ DEV) 👤 Perfil da pessoa — o cartão do Oceano inteiro (1º PR: Concha + Oceano).** Pedido do Caio (26/11): cargo, telefone/WhatsApp, aniversário (dia/mês) e LinkedIn, preenchidos pela própria pessoa; toda a Hering vê; abre ao tocar na foto ou no nome.
   - **Módulo novo `mare-perfil-dev.js`** (como o Sonar): `MarePerfil.iniciar/abrir/ligar/lembrar`. Mostra foto, nome, cargo, 🏢 diretoria, squads, 🎂 aniversário (e "Hoje é aniversário!"), ✉️ e-mail, 💬 WhatsApp, 📞 ligar e 🔗 LinkedIn. O próprio cartão tem "✏️ Editar meu perfil".
@@ -259,11 +259,11 @@ Teste test_concha_ui.js (44; sabotagens de vão, teclado e iPad falham como deve
 
 Etapa 4. Botão ↩️ Responder na mensagem: barra 'Respondendo a…' acima do campo (Esc ou ✕ cancela; trocar de canal cancela), a resposta mostra a citação (clicar leva à original; original fora das 50 é buscada; apagada vira '(mensagem apagada)'). Quem foi respondido recebe aviso no Sino e push ('Fulano respondeu você'), pelo índice privado de menções com r: true; sem duplicar com a @menção; responder a si mesmo não avisa. Regras: resp só na criação, mesmo canal, existente, imutável; r só para o autor da original. Push: cardumePush confere a resposta e monta o texto no servidor. Testes: cardumeRules (sabotagem), cardumePush, test_concha_responder.js (15).
 
-### 🔔 Sino unificado — fase 3 no Radar (SÓ DEV) — 2026-11-24
+### 🔔 Sino unificado — fase 3 no Radar — 2026-11-24 — PROD 28/11 (okr v2.154 · oceano v2.09 · painel v5.135 · kanban v8.30.1021 · mare-notif ?v=54 · mare-perfil v1)
 
 O Radar usa o Sino compartilhado com layouts por família, deduplicação de feed e pessoais e rotas internas preservadas. No modo visualização, só o feed é carregado e a nota aparece no rodapé. Módulo ?v=51 nas cinco páginas dev.
 
-### 🔔 Sino unificado — fase 2 no Oceano (SÓ DEV) — 2026-11-24
+### 🔔 Sino unificado — fase 2 no Oceano — 2026-11-24 — PROD 28/11 (okr v2.154 · oceano v2.09 · painel v5.135 · kanban v8.30.1021 · mare-notif ?v=54 · mare-perfil v1)
 
 Oceano dev usa o mesmo painel da Concha, com famílias e rótulos por tipo, selo de não lidas, remoção individual e rodapé compartilhado. Preserva o roteamento de produtos, o filtro do Assistente Férias e o gatilho da dica ao abrir. Cache do mare-notif dev atualizado para ?v=50.
 
@@ -275,7 +275,7 @@ Botão GIF ao lado do 😀: busca na KLIPY ('Search KLIPY', GIFs em alta ao abri
 
 Pedido do Caio. Só o nome visível muda: página, atalho do Oceano, item e ícone (vieira) no menu ⋮⋮⋮, 'Ver conversa na Concha' no Maré, 'Menção na Concha' no Sino e na Central de Notificações, '🐚 Da Concha · #canal' no comentário registrado e o push '🐚 Concha' (texto do servidor: deploy do sendPushOnNotification). Arquivo (cardume-dev.html), URL, banco (kanban/cardume) e o tipo cardume_mencao ficam. 'Cardume' segue sendo o escopo da squad nas Estrelas do Mar e o botão Cardume Criativo.
 
-### 🔔 Sino unificado — fase 1: componente MareNotif.sino() e o Sino no Cardume (SÓ DEV, cardume v0.8, mare-notif ?v=48) — 2026-11-24
+### 🔔 Sino unificado — fase 1: componente MareNotif.sino() e o Sino no Cardume (cardume v0.8, mare-notif ?v=48) — 2026-11-24 — PROD 28/11 (okr v2.154 · oceano v2.09 · painel v5.135 · kanban v8.30.1021 · mare-notif ?v=54 · mare-perfil v1) — parte da Concha segue só no dev
 
 Um Sino só para todos os apps (docs/ideias/sino-unificado.md). O mare-notif-dev.js ganha MareNotif.sino(botão, opções): selo, painel com os layouts por família do Maré (👤 Pessoal · 📅 Calendário · 🎯 Radar · 🛡️ Sistema), notificações pessoais + feed da torre sem duplicar, marcar lida, ✕, marcar tudo, limpar antigas, som, Não Perturbe e insistente. Montado só com createElement/textContent (texto de terceiros). O Cardume é o primeiro a usar: Sino no topo; a menção clicada no Sino abre a conversa ali mesmo, e abrir uma menção (pelo Sino ou pela aba @ Menções) marca as duas como lidas. Próximas fases: Oceano, Radar, Painel e Maré. Teste: test_sino_cardume.js (27).
 
