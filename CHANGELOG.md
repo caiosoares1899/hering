@@ -24,6 +24,16 @@ completo, incluindo commits antigos sem PR/descrição detalhada).
 
 ## kanban.html (produção)
 
+### 🗺️ Oceano: Por baixo do casco interativo — caixas clicáveis, 🧭 Siga o caminho passo a passo e mapa do Oceano (SÓ DEV, oceano v2.13) — 2026-11-28
+
+- **(SÓ DEV)** Pedido do Caio, que tem apresentado o Oceano. Na aba **Por baixo do casco**:
+  - **As 5 caixas** do diagrama (Páginas → Auth → Banco → Funções → Push) viram botões. Cada uma abre um cartão curto com o que roda ali e onde aparece; um aberto por vez, Esc fecha.
+  - **🧭 Siga o caminho:** 4 histórias passo a passo (💬 alguém te menciona, 🃏 você move um card, 🤖 você chama o Agente Ágil, 🌙 a madrugada dos backups). Anterior/Próximo e as setas ← →; a caixa do passo acende com o número.
+  - **Para apresentar:** `oceano.html?caminho=mencao#tecnica` abre direto numa história (`mencao`, `card`, `agente`, `backup`).
+- **🗺️ Mapa do Oceano** no fim de *Conheça o Oceano* e de *Por baixo do casco*: produtos (só os que a pessoa vê; o que vem depois como "em breve"), as duas abas, as Perguntas frequentes e os três documentos. Substitui os botões soltos do fim da aba.
+- **Correção de texto:** "Backup semanal dos boards (domingo)" virou "Backup todo dia": cada board tem cópia diária às 04:00, e a completa é no domingo.
+- Teste: `docs/arezzo/testes/test_oceano_arq.js` (21 verificações, 1280 e 390 px, Abrolhos e Lençóis, só teclado); capturas em `docs/capturas/oceano-arq-*.png`.
+
 ### 🐚 Concha: 🧹 limpeza diária (90 dias) e Concha no backup semanal, sem as Minhas notas (SÓ DEV · modo simulado, functions:cardumeLimpeza) — 2026-11-28
 
 - **(SÓ DEV · simulado)** Etapa 6 da Concha. Todo dia às 05:30, depois dos backups, a função `cardumeLimpeza` monta a lista do que sai e, por enquanto, **só conta**: escreve no log quantas mensagens e canais apagaria. Apagar de verdade liga num PR próprio, depois de você conferir as contagens e de existir um backup semanal com a Concha.
