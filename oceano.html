@@ -849,7 +849,7 @@ window.dispatchEvent(new Event('fb-ready'));
 
 <script src="mare-notif.js?v=54"></script>
 <script src="mare-plantao.js?v=5"></script>
-<script src="mare-dicas.js?v=19"></script>
+<script src="mare-dicas.js?v=20"></script>
 <script src="mare-metas.js?v=19"></script>
 <script src="mare-sonar.js?v=8"></script>
 <script src="mare-perfil.js?v=1"></script>
@@ -857,7 +857,7 @@ window.dispatchEvent(new Event('fb-ready'));
 <script>
 (function(){
 'use strict';
-const VERSION = 'v2.11 · oceano', VERSION_KEY = 'oceano';
+const VERSION = 'v2.12 · oceano', VERSION_KEY = 'oceano';
 const IS_DEV = /-dev\.html/.test(location.pathname);
 const SO_HERING = window.MARE_SO_HERING !== false;
 const CONTATO = {email:'caio.soares@ciahering.com.br', nome:'o time Digital'};
@@ -1276,7 +1276,7 @@ function tempoRel(ts){ const t = new Date(ts).getTime(); if(isNaN(t)) return '';
 //    gatilhos: 'boot' (ao entrar, 1 por visita), 'sino' no aoAbrir do Sino, 'perfil' em abrirPerfil(). "Saiba mais" abre a pergunta da Ajuda (faq-<id>).
 // as dicas de ENTRADA falam do lobby: com um produto aberto aqui dentro (app instalado abrindo no último produto, ou clique rápido) elas cobririam o produto
 const _lobbyVisivel = ()=>!document.getElementById('host').classList.contains('on');
-const OCEANO_DICAS_QUANDO = {instalar:()=>!standalone() && _lobbyVisivel(), menu:_lobbyVisivel, aqui:_lobbyVisivel, sonar:_lobbyVisivel};
+const OCEANO_DICAS_QUANDO = {rail:()=>RAIL_ON && _lobbyVisivel(), instalar:()=>!standalone() && _lobbyVisivel(), menu:_lobbyVisivel, aqui:_lobbyVisivel, sonar:_lobbyVisivel};
 function iniciarDicas(){
   if(!window.MareDicas || !U) return;
   MareDicas.init({app:'oceano', user:U, isViewer:false, quando:OCEANO_DICAS_QUANDO, abrirAjuda:id=>abrirAjuda(id)});
@@ -1684,6 +1684,7 @@ const FAQ = [
   {id:'porta', q:'Por que o Maré me mandou pro Oceano?', a:'<p>O Oceano é a <b>porta de entrada</b> da família. Na <b>primeira vez do dia</b> que você abre o Maré Digital ou o Painel por um favorito ou link simples — mesmo já estando logado — eles passam antes pelo Oceano, pra você ver o Mural e os avisos. Depois, o atalho <b>↩ Continuar</b> no topo leva de volta ao produto que você queria (com a mesma squad). Nas outras aberturas do dia, abre direto.</p><p><b>Não passam pelo Oceano:</b> links que levam a algo específico (um card, uma notificação, o Radar), o aplicativo instalado do Maré Digital e quem já abriu o Oceano hoje.</p>'},
   {id:'instalar', q:'Como instalo o Oceano como aplicativo?', a:'<p><b>Chrome/Edge (computador e Android):</b> clique em <b>📲 Instalar</b> no topo (ou no menu do navegador → "Instalar Oceano").</p><p><b>iPhone/iPad (Safari):</b> Compartilhar → <b>Adicionar à Tela de Início</b>.</p><p><b>Login no iPhone/iPad:</b> no iPhone e no iPad (pelo ícone da tela inicial ou pelo Safari, inclusive com o link vindo do WhatsApp), o botão <b>Entrar com Google</b> leva a página inteira ao Google e volta já logado (sem janelinha, que travava ou acabava em "Unable to process request due to missing initial state") — é normal a tela sair e voltar.</p><p>Depois de instalado, o Oceano abre os produtos <b>aqui dentro</b>, com abas para trocar de um pro outro, sem precisar de um aplicativo por produto.</p>'},
   {id:'mare', q:'Já uso o app do Maré Digital. Preciso trocar?', a:'<p>Não. O aplicativo do Maré Digital continua existindo e funcionando igual — quem só usa o board pode ficar com ele. O Oceano é um jeito a mais, para quem circula entre mais de um produto.</p>'},
+  {id:'rail', q:'O menu lateral 🧭 do Oceano: como funciona?', a:'<p>O menu do lado esquerdo (no celular, a barra embaixo) leva a <b>Maré Digital</b>, <b>Radar</b> e <b>A Bordo</b>, e ao <b>Painel</b> para quem é ADM. O app abre aqui dentro e fica aberto enquanto você troca para outro. O 🏠 volta para o Início.</p><p>O <b>número vermelho</b> em cada app mostra as notificações não lidas daquele app. No computador, o botão do topo do menu expande os nomes, e embaixo ficam o 🔍 Sonar, Recarregar, Abrir numa aba nova e Fechar o app aberto. Prefere cada app numa aba do navegador? Troque em <b>⚙ Meu perfil → Como abrir os produtos</b>.</p>'},
   {id:'aqui', q:'Qual a diferença entre "abrir aqui dentro" e "aba nova"?', a:'<p><b>Aqui dentro:</b> o produto abre numa aba do próprio Oceano; dá pra manter vários abertos e voltar ao lobby sem perder nada. <b>Aba nova:</b> abre numa aba do navegador, como sempre. Mude em ⚙ Meu perfil → Como abrir os produtos. No automático, o app instalado abre aqui dentro e o navegador abre em aba nova.</p>'},
   {id:'painel', q:'Por que não vejo o Painel?', a:'<p>O Painel é a visão de gestão; ele aparece para administradores e para quem já o usa (quem é PO/Organizador, por exemplo). Se você precisa dele, fale com sua liderança ou com a squad.</p><p>Isso organiza a sua vitrine — o acesso de verdade é decidido no servidor.</p>'},
   {id:'peixes', q:'Os peixinhos pesam? Como desligo?', a:'<p>Em ⚙ Meu perfil → <b>Peixinhos e bolhas</b> você escolhe desligados, poucos ou "como no Maré" (os mesmos peixes do board). Eles pausam sozinhos quando a aba fica em segundo plano, a janela perde o foco (numa reunião, por exemplo), um produto está aberto por cima ou você fica 1 minuto sem mexer — e voltam assim que você mexe no mouse ou no teclado. Começam desligados se o seu sistema pede menos movimento. O liga/desliga é o mesmo do 🐟 do Maré Digital.</p>'},
