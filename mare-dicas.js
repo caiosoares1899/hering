@@ -66,6 +66,7 @@
       {id:'travado',  gatilho:'card-open', texto:'Duas pessoas no mesmo card? Quem abre primeiro edita; a outra vê em modo leitura.', saiba:{tab:'cards', q:'Card travado'}, ajuda:'Card travado (duas pessoas no mesmo card)'},
       {id:'automacao',gatilho:'cfg-open',  texto:'Em Automações, regras do tipo "quando acontecer X, faça Y" trabalham por você.', saiba:{tab:'automacoes', q:'O que é uma automação'}, ajuda:'O que é uma automação'}]},
     oceano:{nome:'Oceano', icone:'🌐', gatilhos:{boot:'Ao entrar', sino:'Ao abrir o 🔔', perfil:'Ao abrir ⚙ Meu perfil'}, dicas:[
+      {id:'rail',     gatilho:'boot',   texto:'Troque de app pelo 🧭 menu lateral: Maré, Radar, A Bordo e Painel abrem aqui dentro, e o número em cada um mostra as notificações não lidas.', saiba:'rail', ajuda:'O menu lateral 🧭 do Oceano'},
       {id:'sonar',    gatilho:'boot',   texto:'Conheça o 🔍 Sonar: Ctrl+K (⌘K no Mac) busca em todo o Oceano: produtos, Objetivos e Marcos do Radar, links e ajuda.', saiba:'sonar', ajuda:'O que é o Sonar 🔍 (Ctrl+K / ⌘K)?'},
       {id:'instalar', gatilho:'boot',   texto:'Instale o Oceano como aplicativo: os produtos abrem como abas dentro dele.', saiba:'instalar', ajuda:'Como instalo o Oceano como aplicativo?'},
       {id:'menu',     gatilho:'boot',   texto:'O botão ⋮⋮⋮ do topo leva a qualquer produto. Lá também ficam os links da Hering e os seus.', saiba:'links', ajuda:'Meus links e links da Hering'},

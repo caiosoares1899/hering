@@ -60,6 +60,11 @@
   "texto": "Não. O aplicativo do Maré Digital continua existindo e funcionando igual — quem só usa o board pode ficar com ele. O Oceano é um jeito a mais, para quem circula entre mais de um produto."
  },
  {
+  "id": "rail",
+  "titulo": "O menu lateral 🧭 do Oceano: como funciona?",
+  "texto": "O menu do lado esquerdo (no celular, a barra embaixo) leva a Maré Digital, Radar e A Bordo, e ao Painel para quem é ADM. O app abre aqui dentro e fica aberto enquanto você troca para outro. O 🏠 volta para o Início.\n\nO número vermelho em cada app mostra as notificações não lidas daquele app. No computador, o botão do topo do menu expande os nomes, e embaixo ficam o 🔍 Sonar, Recarregar, Abrir numa aba nova e Fechar o app aberto. Prefere cada app numa aba do navegador? Troque em ⚙ Meu perfil → Como abrir os produtos."
+ },
+ {
   "id": "aqui",
   "titulo": "Qual a diferença entre \"abrir aqui dentro\" e \"aba nova\"?",
   "texto": "Aqui dentro: o produto abre numa aba do próprio Oceano; dá pra manter vários abertos e voltar ao lobby sem perder nada. Aba nova: abre numa aba do navegador, como sempre. Mude em ⚙ Meu perfil → Como abrir os produtos. No automático, o app instalado abre aqui dentro e o navegador abre em aba nova."

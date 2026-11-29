@@ -24,9 +24,9 @@ completo, incluindo commits antigos sem PR/descrição detalhada).
 
 ## kanban.html (produção)
 
-### 💡 Oceano: dica do 🧭 menu lateral, com tópico novo no FAQ (SÓ DEV, oceano v2.12, mare-dicas ?v=20) — 2026-11-28
+### 💡 Oceano: dica do 🧭 menu lateral, com tópico novo no FAQ — PROD 28/11 (oceano v2.12 · mare-dicas ?v=20 · kanban v8.30.1022 · okr v2.155 · painel v5.136) — 2026-11-28
 
-- **(SÓ DEV)** Uma dica nova no Oceano: ao entrar, quem vê o menu lateral recebe um mini popup avisando que dá para trocar de app por ali e que o número em cada um mostra as não lidas. Ela entrou em primeiro na fila das dicas do Oceano e segue a regra de uma por dia.
+- Uma dica nova no Oceano: ao entrar, quem vê o menu lateral recebe um mini popup avisando que dá para trocar de app por ali e que o número em cada um mostra as não lidas. Ela entrou em primeiro na fila das dicas do Oceano e segue a regra de uma por dia.
 - **Saiba mais** abre o tópico novo do FAQ, "O menu lateral 🧭 do Oceano: como funciona?": o que tem no menu, o número vermelho, expandir os nomes no computador, os botões de baixo e como voltar a abrir em aba nova.
 - Técnico: 1 linha no `CATALOGO.oceano` de `mare-dicas-dev.js` (`rail`, gatilho `boot`), `quando.rail = RAIL_ON && _lobbyVisivel()`, FAQ `rail` no `oceano-dev.html`. Bump do `?v=20` em kanban-dev, okr-dev, oceano-dev e painel-dev.
 
