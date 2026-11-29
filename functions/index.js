@@ -262,6 +262,11 @@ exports.conchaGifBusca = require('./oceano/conchaGif').conchaGifBusca;
 // Deploy isolado: firebase deploy --only functions:conchaAvisoMsg (regras antes: firebase deploy --only database)
 exports.conchaAvisoMsg = require('./oceano/conchaAvisos').criaTrigger();
 
+// 🐚 Limpeza diária da Concha (28/11/2026, functions/oceano/cardumeLimpeza.js): mensagens mais velhas que retencao_dias (90) e temático vencido
+// saem com tudo o que aponta para eles; 📌 fixadas e 📝 Minhas notas ficam. 1º deploy só conta (APAGAR = false).
+// Deploy: firebase deploy --only functions:cardumeLimpeza --project hering-onboarding
+exports.cardumeLimpeza = require('./oceano/cardumeLimpeza').cardumeLimpeza;
+
 // 🐙 Polvo · Pergunte aos dados (27/11/2026, functions/oceano/genie.js): ponte segura entre o Oceano e o Genie do Databricks (espaço Polvo).
 // idToken @ciahering + piloto ADM; OAuth M2M via defineSecret; posse das conversas em kanban/genie/conversas/{uid}; limites 30/h pessoa e 200/h casa.
 // Deploy (nesta ordem — regras antes):
