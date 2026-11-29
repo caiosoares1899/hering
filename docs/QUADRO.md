@@ -8,7 +8,7 @@
 
 | Agente | Branch | Arquivos | Desde |
 |---|---|---|---|
-| Claude | `claude/release-sem-polvo-concha` | `okr.html`, `oceano.html`, `painel.html`, `kanban.html`, `mare-notif.js`, `mare-perfil.js`, `version.json` | 28/11/2026 |
+| Claude | `claude/concha-limpeza` (etapa 6, [contrato](ideias/cardume-v0-banco.md#etapa-6--contrato-28112026-r3)) | `functions/oceano/cardumeLimpeza*.js`, `functions/backup/completo.js`, `functions/index.js` | 28/11/2026 |
 
 
 ## Fila
@@ -22,6 +22,8 @@ Contratos prontos, na ordem. O Caio manda uma linha ("pegue o próximo da sua fi
 | Codex | R3 | 🔍 Revisão cruzada do ⭐ Favoritos da Concha (`fav_tags`, `fav_msgs`: só a dona, nem ADM; salvar só com leitura do canal; tirar sempre) — só revisar, comentar no PR | [desenho](ideias/cardume-v0-banco.md#-favoritos--tags-favoritas-e-mensagens-salvas-27112026-r3) |
 | Antigravity | R3 | 🛡️ `/auditoriaseguranca` do ⭐ Favoritos (privacidade dos salvos; salvar sem acesso ao canal; #tags com nome de protótipo) | [desenho](ideias/cardume-v0-banco.md#-favoritos--tags-favoritas-e-mensagens-salvas-27112026-r3) |
 | Codex | R3 | 🔍 Revisão cruzada das 🏷️ Etiquetas da Concha (`etiquetas/{canal}/{uid}`: só a própria grava, membro de canal ativo; ADM só tira) — só revisar, comentar no PR | [desenho](ideias/cardume-v0-banco.md#️-etiquetas-por-pessoa-por-canal-27112026-r3) |
+| Codex | R3 | 🔍 Revisão cruzada da 🧹 limpeza da Concha (`cardumeLimpeza`: o que sai, órfãos, temático inteiro, Minhas notas fora do backup) — só revisar, comentar no PR | [contrato](ideias/cardume-v0-banco.md#etapa-6--contrato-28112026-r3) |
+| Antigravity | R3 | 🛡️ `/auditoriaseguranca` da 🧹 limpeza da Concha (apagar dado real: canal permanente/nota nunca sai, retenção mínima, backup sem notas) | [contrato](ideias/cardume-v0-banco.md#etapa-6--contrato-28112026-r3) |
 | Codex | R0 | 💡 Dica "🧭 Boas-vindas em ❓ Ajuda" no `mare-dicas-dev.js` (bump do `?v=` em 4 páginas); contrato a escrever pelo Claude | [onboarding-mare](ideias/onboarding-mare.md) |
 
 ## Escalado
@@ -47,6 +49,7 @@ Só o Caio roda, depois do resync do clone. O agente que deixa um deploy para tr
 
 | Quem adicionou | O que mudou | Comando | Data |
 |---|---|---|---|
+| Claude | 🧹 Concha: `cardumeLimpeza` (etapa 6, **modo simulado**: só loga) e `cardume` no backup semanal sem as Minhas notas — **depois do merge** | `firebase deploy --only functions:cardumeLimpeza,functions:backupCompletoSemanal --project hering-onboarding` | 28/11/2026 |
 | Claude | 🧠 Conhecimento do Agente Ágil com o FAQ do Oceano de prod (👤 cartão), da promoção de 28/11 — **depois do merge** | `firebase deploy --only functions:agenteAgilMencao,functions:agenteAgilMencaoDados,functions:agenteAgilIntake,functions:agenteAgilAnalisePO,functions:okrAgenteChat --project hering-onboarding` | 28/11/2026 |
 | Antigravity | 🐙 Oceano · Polvo (`oceanoGenie` + nó fechado `kanban/genie`): **1)** regras **antes do merge** a partir de `antigravity/oceano-genie`; **2)** 4 segredos no Secret Manager; **3)** função após o merge ([desenho](ideias/genie-oceano.md)) | `firebase deploy --only database --project hering-onboarding` · `firebase functions:secrets:set DATABRICKS_HOST` (e `GENIE_SPACE_ID`, `DATABRICKS_CLIENT_ID`, `DATABRICKS_CLIENT_SECRET`) · `firebase deploy --only functions:oceanoGenie --project hering-onboarding` | 27/11/2026 |
 | Claude | 🏷️ Concha: regra das Etiquetas (`etiquetas/{canal}/{uid}`) — **antes do merge**, a partir da branch `claude/concha-etiquetas` | `firebase deploy --only database --project hering-onboarding` | 27/11/2026 |

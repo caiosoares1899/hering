@@ -24,6 +24,7 @@ const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { getDatabase } = require('firebase-admin/database');
 const { getStorage } = require('firebase-admin/storage');
 const { _listActiveSquads } = require('./weeklyBackup');
+const { filtrarParaBackup } = require('../oceano/cardumeLimpezaCore');
 
 const PREFIXO = 'backups-completos';
 
@@ -62,6 +63,7 @@ const NOS_GLOBAIS = [
   { no: 'gantt_inscritos', diario: true },   // 🔔 quem pediu aviso de mudança em cada calendário do Gantt (pequeno)
   { no: 'ferias', diario: true },            // 🏖️ períodos de férias de cada pessoa (calendário geral de férias / modo férias; pequeno) — ver docs/ideias/modo-ferias.md
   { no: 'calendarios_gantt_snap', diario: false },  // 📊 cópias de cada versão publicada dos calendários (dá para restaurar; volumoso: só semanal)      // 📊 cor/⚠️ que o ADM pôs nas barras dos calendários do Gantt
+  { no: 'cardume', diario: false },          // 🐚 Concha: conversa privada, só no semanal (como a Travessia); SEM as 📝 Minhas notas (canais eu-*) — decisão do Caio, 28/11 — e sem os nós efêmeros. Filtro: cardumeLimpezaCore.filtrarParaBackup
   { no: 'plantao', diario: false },          // 🛟 fichas do Plantão de Bugs / Assistente Férias (histórico: PR, script de teste, quem validou) — só ADM lê; ver docs/ASSISTENTE_FERIAS.md
 ];
 
@@ -77,6 +79,7 @@ const EXCLUIDOS = [
   'painel/{okr_presence,presence,spotify_now_geral,_debug_*}', 'okr/obj_locks', // presença, travas e debug
   'squads/*/{presence,access_log,error_logs,error_stats,agent_usage,backups}', // telemetria do squad
   'squads/*/dados/{_debug_*,access_stats,card_locks,spotify_now,agente_pending_auto}',
+  'cardume: canais eu-* (📝 Minhas notas, "nem o ADM") e notas, vendo, aviso_env, gif_uso',
   'nós *_dev (dados de teste — exceto dados_diarios_dev) e os squads fictícios dev/omnichannel',
 ];
 
@@ -104,6 +107,7 @@ const filtros = {
   },
   painel: (v) => sem(v, SEM.painel),
   okr: (v) => sem(v, SEM.okr),
+  cardume: (v) => filtrarParaBackup(v),
 };
 const filtrarNo = (no, valor) => (filtros[no] ? filtros[no](valor) : valor);
 const filtrarDadosSquad = (dados) => sem(dados, SEM.dadosSquad);

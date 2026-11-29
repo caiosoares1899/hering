@@ -54,6 +54,48 @@ Campo desconhecido em qualquer nó (`$outro`) é recusado; o "tombstone sem text
 **📌 Fixadas (26/11):** a limpeza **pula** toda mensagem que tem entrada em `fixadas/{canal}/{msgId}` (decisão do Caio: o que se fixa é para guardar). Quando o canal temático some (etapa 6), `fixadas/{c}` vai junto.
 **Backup:** `cardume` entra em `NOS_GLOBAIS` (`functions/backup/completo.js`) **só no semanal**, como a Travessia — conversa privada; quem administra o projeto lê o bucket. A confirmar com o Caio no PR da limpeza.
 
+### Etapa 6 — contrato (28/11/2026, R3)
+
+**Decisões do Caio (28/11):**
+- 📝 Minhas notas ficam **fora do backup**, porque quem administra o projeto lê o bucket e a promessa é "nem o ADM".
+- 📢 Geral e 🌊 #oceano seguem os **90 dias**, como os outros canais (as 📌 fixadas ficam).
+- O **primeiro deploy só conta**: modo simulado, que só escreve no log. Apagar de verdade vem num PR seguinte, depois de existir um backup semanal com a Concha.
+- Já decidido antes: um 🔖 Salvo **não segura** a mensagem (a dona tira o ponteiro); a 📌 fixada segura.
+
+```
+Objetivo: cardumeLimpeza (1×/dia) apaga as mensagens da Concha mais velhas que retencao_dias e o canal temático vencido há mais
+  de retencao_dias, sem deixar órfãos; o backup semanal passa a guardar kanban/cardume sem as Minhas notas.
+Risco: R3 · Modelo e esforço: Claude (Opus) · Orçamento: 1 sessão; estourou, para e relata
+Contexto: este arquivo (Nós, Limpeza e backup, Etapa 6, 📝 Minhas notas, ⭐ Favoritos, 📌 Fixadas, 🧵 Assuntos). Sem nó _dev:
+  roda sobre dado real desde o dia 1. A limpeza usa o Admin SDK (passa por fora das regras).
+Arquivos: functions/oceano/cardumeLimpezaCore.js (novo, puro), functions/oceano/cardumeLimpeza.js (novo, onSchedule fino),
+  functions/index.js (export), functions/backup/completo.js (NOS_GLOBAIS + filtro), testes em functions/oceano/__tests__/
+  e functions/backup/__tests__/, docs (este arquivo, QUADRO, BIBLIOTECA se pedir, MAPA via mapa.js)
+  · Reservados por outros: nenhum (Quadro de 28/11)
+Critérios de aceite:
+  A. Mensagem antiga (ts número < agora − retencao) sai de msgs/{c}/{m} em todo canal, menos eu-*; a 📌 fixada fica; ts ausente
+     ou não numérico nunca sai. Junto saem: reacoes/{c}/{m}, tags/{c}/{tag}/{m} (e tags_ult/{c}/{tag} que ficar sem entrada),
+     mencoes/{uid}/{id} com c,m dela, fav_msgs/{uid}/{c}/{m}. ultima/ultima_a ficam (só guardam ts; a tela não lê o id).
+  B. Temático (id t-*, tipo 'tema') com fim + retencao < agora sai inteiro num update() por canal: todo nó $canal
+     (canais, admins, membros, msgs, ultima, abertos, reacoes, tags, tags_ult, etiquetas, assuntos, ultima_a, fixadas) e todo
+     espelho $uid/$canal (meus, lidas, avisos, vendo, lidas_a, avisos_a, fav_msgs, aviso_env), mencoes do canal e secoes/{uid}/c/{c}.
+     Oficial, geral, oceano e eu-* nunca saem inteiros. Depois, recriar o mesmo t- (criar() do simulador) volta a funcionar.
+  C. retencao_dias ausente/inválido → 90; menor que 30 → 30 (erro de digitação não zera a Concha).
+  D. APAGAR = false nesta entrega: o job monta o plano e só loga contagens (mensagens, canais, caminhos).
+  E. Backup: { no: 'cardume', diario: false } e filtro que tira todo canal eu-* (nas duas formas), notas, vendo, aviso_env, gif_uso.
+  F. Teste de cobertura: todo filho de kanban/cardume em database.rules.json está classificado no núcleo (por canal, por
+     pessoa/canal, especial ou sem canal); nó novo sem classe falha o teste.
+  G. checar.js e cd functions && npm test verdes; node scripts/mapa.js em dia.
+Não fazer: firebase deploy, merge, ligar APAGAR, mexer em database.rules.json, em cardume-dev.html ou na Ajuda.
+Prova: saída dos testes no PR · o que NÃO foi verificado (rodar contra o banco real fica para o modo simulado do 1º deploy).
+Entrega: branch claude/concha-limpeza + PR (sem merge) + linha "Fronteira:" + decisão de dica + linha em Pendente de deploy.
+```
+**Restaurar:** o `restaurar.js` **recusa** `--no cardume`. Restaurar no 1º nível trocaria `msgs`, `fixadas`, `lidas`… inteiros pela cópia do backup, que não tem as notas: apagaria todas as 📝 Minhas notas e o que foi escrito depois do backup. E o "pré-restauração" gravaria as notas no bucket. Se precisar, restaure por canal e à mão. A tela 🛟 só restaura áreas de squad.
+
+**Lacunas conhecidas (não bloqueiam):**
+- Dado de um canal cujo `canais/{c}` foi apagado à mão não é lido. Um `t-*` assim fica preso, e as mensagens de um oficial assim ficam para sempre.
+- Entrada de #tag que aponta para mensagem que já não existe mantém o `tags_ult` vivo.
+
 ## Testes no simulador (`functions/rules/__tests__/cardumeRules.test.js`, 9 testes)
 Conferidos contra 5 regras sabotadas de propósito (leitura aberta, sem `$outro`, membro se adicionando, tombstone com texto, sem checar a hora): cada uma derruba um teste.
 1. Membro lê e escreve no canal; não membro da Hering **não lê nem escreve**; ADM lê sem ser membro; forasteiro/Arezzo não lê.

@@ -24,6 +24,14 @@ completo, incluindo commits antigos sem PR/descrição detalhada).
 
 ## kanban.html (produção)
 
+### 🐚 Concha: 🧹 limpeza diária (90 dias) e Concha no backup semanal, sem as Minhas notas (SÓ DEV · modo simulado, functions:cardumeLimpeza) — 2026-11-28
+
+- **(SÓ DEV · simulado)** Etapa 6 da Concha. Todo dia às 05:30, depois dos backups, a função `cardumeLimpeza` monta a lista do que sai e, por enquanto, **só conta**: escreve no log quantas mensagens e canais apagaria. Apagar de verdade liga num PR próprio, depois de você conferir as contagens e de existir um backup semanal com a Concha.
+- **O que sai:** mensagem com mais de `retencao_dias` (90; menos de 30 vira 30), em todo canal, inclusive 📢 Geral e 🌊 #oceano. Junto saem as reações, as #tags, as menções e os 🔖 Salvos que apontam para ela. Canal temático vencido há mais de 90 dias sai inteiro, num update só, com todos os espelhos por pessoa.
+- **O que fica:** 📌 fixadas, 📝 Minhas notas e mensagem sem horário. Canal oficial, Geral e #oceano nunca saem inteiros.
+- **Backup:** `cardume` entra no backup semanal, sem os canais `eu-*` (Minhas notas: "nem o ADM") e sem os nós efêmeros.
+- Núcleo puro `functions/oceano/cardumeLimpezaCore.js`; teste `functions/oceano/__tests__/cardumeLimpeza.test.js` (10), com cobertura contra `database.rules.json` (nó novo da Concha sem classe falha) e recriação do temático no simulador de regras.
+
 ### 💡 Oceano: dica do 🧭 menu lateral, com tópico novo no FAQ — PROD 28/11 (oceano v2.12 · mare-dicas ?v=20 · kanban v8.30.1022 · okr v2.155 · painel v5.136) — 2026-11-28
 
 - Uma dica nova no Oceano: ao entrar, quem vê o menu lateral recebe um mini popup avisando que dá para trocar de app por ali e que o número em cada um mostra as não lidas. Ela entrou em primeiro na fila das dicas do Oceano e segue a regra de uma por dia.

@@ -27,6 +27,10 @@ function planoDeRestauracao({ no, squad, arquivo }) {
     if (arquivo.externos != null) itens.push({ path: `${p}/externos`, valor: arquivo.externos });
     return itens;
   }
+  // 🐚 Concha: o backup NÃO tem as 📝 Minhas notas (eu-*) — restaurar no 1º nível trocaria msgs/fixadas/lidas… inteiros pela cópia e
+  // apagaria todas as notas e o que foi escrito depois do backup; e o "pré-restauração" gravaria as notas no bucket ("nem o ADM").
+  // Restaurar a Concha, se precisar, é por canal e à mão (docs/ideias/cardume-v0-banco.md › "Etapa 6 — contrato").
+  if (no === 'cardume') throw new Error('A Concha não se restaura por este script (o backup não tem as Minhas notas): restaure por canal, à mão — ver docs/ideias/cardume-v0-banco.md › Etapa 6.');
   const dados = arquivo.dados;
   if (dados == null || typeof dados !== 'object') return [];
   if (no === 'usuarios') return Object.keys(dados).map((uid) => ({ path: `kanban/usuarios/${uid}`, valor: dados[uid] || {} }));
@@ -69,6 +73,7 @@ async function main() {
   }
   if (!a.no && !a.squad) { console.error('Informe --no <nome> ou --squad <id> (ou --listar).'); process.exit(2); }
   if (a.no && a.squad) { console.error('Use --no OU --squad, não os dois.'); process.exit(2); }
+  if (a.no === 'cardume') { console.error('🐚 A Concha não se restaura por este script (o backup não tem as Minhas notas). Ver docs/ideias/cardume-v0-banco.md › Etapa 6.'); process.exit(2); }
 
   const datas = await listarDatas(bucket, modo);
   const data = !a.data || a.data === 'ultimo' ? datas[datas.length - 1] : a.data;
