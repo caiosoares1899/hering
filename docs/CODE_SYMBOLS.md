@@ -1,11 +1,11 @@
 # CODE_SYMBOLS.md — Índice Automático Completo de Símbolos, Blocos e `const`s
 
-> Gerado automaticamente do código-fonte por `node scripts/mare-cli.js map` (ou `symbols`) em 2026-11-28.
+> Gerado automaticamente do código-fonte por `node scripts/mare-cli.js map` (ou `symbols`) em 2026-11-29.
 > **Como usar (Zero Buscas Cegas):** leia este arquivo com `read_file` para obter a linha exata `Lxxxx` de qualquer `<style>`, `<script>`, `const` global ou função em todos os apps `-dev` e módulos `mare-*-dev.js`.
 > Em arquivos > 2,5 MB onde `read_file` acusa binário (`kanban-dev.html`, `kanban.html`, `guia-okr.html`), use `node scripts/mare-cli.js slice <arquivo> <inicio> <fim>` para ler o trecho exato e `"patches"` no `.mare-ship.json` para editar.
 
 ## `kanban-dev.html` (44905 linhas · 1756 funções)
-- **CSS:** L31–L4692, L7459–L7486 | **JS:** L4693–L4703 (classic), L4704–L4763 (classic), L7803–L8136 (module), L8145–L44722 (classic) | **Módulos:** mare-login-dev.js?v=3 (L7802), mare-notif-dev.js?v=54 (L8137), mare-metas-dev.js?v=19 (L8138), mare-dicas-dev.js?v=19 (L8139), mare-sonar-dev.js?v=8 (L8140), mare-timer-dev.js?v=1 (L8141), mare-gcal-dev.js?v=11 (L8142), mare-ferias-dev.js?v=7 (L8143)
+- **CSS:** L31–L4692, L7459–L7486 | **JS:** L4693–L4703 (classic), L4704–L4763 (classic), L7803–L8136 (module), L8145–L44722 (classic) | **Módulos:** mare-login-dev.js?v=3 (L7802), mare-notif-dev.js?v=54 (L8137), mare-metas-dev.js?v=19 (L8138), mare-dicas-dev.js?v=20 (L8139), mare-sonar-dev.js?v=8 (L8140), mare-timer-dev.js?v=1 (L8141), mare-gcal-dev.js?v=11 (L8142), mare-ferias-dev.js?v=7 (L8143)
 - **Consts (257):** safeLS:L7810 · FB_OVERRIDE_NS:L7832 · firebaseConfig:L7833 · app:L7842 · db:L7843 · auth:L7844 · provider:L7845 · calProvider:L7852 · msProvider:L7868 · msPersonalProvider:L7877 · _fotoBase:L8000 · ADM_UIDS:L8179 · TRUSTED_DOMAINS:L8191 · _dominiosTxt:L8192 · WORKER_URL:L8323 · _urlParams:L8326 · _legacySquadMap:L8334 · _legacySquad:L8335 · ACTIVE_SQUAD:L8342 · SQUAD_META_DEFAULT:L8369 · SQUAD_LABELS:L8389 · FB:L8393 · today:L8571 · _SQ_ID_OK:L8576 · _DRAWER_IDS:L8606 · DADOS_DIAS_BOARD:L8615 · PALETTE:L8770 · DEFAULT_COLUMNS:L8779 · _COR_COLUNA_OK:L8790 · CARD_COVER_COLORS:L8816 · _superRollupScroll:L9007 · CARD_SECTIONS:L9019 · _CARD_SECTIONS_COM_TOGGLE_PROPRIO:L9065 · _ganttCal:L9081 · _ganttMc:L9084 · AGENTE_AGIL_MENTION_INIT:L9134 · AGENTE_AGIL_MENTION_ENTRY:L9135 · TODOS_MENTION_INIT:L9147 · TODOS_MENTION_ENTRY:L9148 · AGENTE_AGIL_MENTION_SQUADS:L9156 (+217)
 - _bfSemanaInfo:L4721 · _signIn:L7937 · _signInMicrosoft:L7943 · _signInMicrosoftPessoal:L7948 · _signOut:L7952 · _reloadAuthUser:L7982 · _relerFotoGoogle:L8001 · _requestCalendarScope:L8066 · _signInIdToken:L8102 · _signInRedirect:L8103
 - _signInMicrosoftRedirect:L8114 · _signInMicrosoftPessoalRedirect:L8118 · _gcalTokenLimpar:L8170 · _gcalToken:L8171 · _isTrustedDomainEmail:L8193 · _loginProviderMismatchMsg:L8200 · _mantemLocal:L8226 · _irParaOceano:L8227 · _oceanoDoDia:L8249 · _rejectLoginAfterReload:L8268
@@ -190,7 +190,7 @@
 - stop:L44707
 
 ## `painel-dev.html` (14507 linhas · 579 funções)
-- **CSS:** L12–L1661 | **JS:** L1662–L1671 (classic), L1672–L1685 (classic), L1686–L1692 (classic), L3249–L3375 (classic), L3378–L3484 (module), L3491–L14301 (classic) | **Módulos:** mare-notif-dev.js?v=54 (L3485), mare-metas-dev.js?v=19 (L3486), mare-plantao-dev.js?v=5 (L3487), mare-dicas-dev.js?v=19 (L3488), mare-gxl-dev.js?v=2 (L3489)
+- **CSS:** L12–L1661 | **JS:** L1662–L1671 (classic), L1672–L1685 (classic), L1686–L1692 (classic), L3249–L3375 (classic), L3378–L3484 (module), L3491–L14301 (classic) | **Módulos:** mare-notif-dev.js?v=54 (L3485), mare-metas-dev.js?v=19 (L3486), mare-plantao-dev.js?v=5 (L3487), mare-dicas-dev.js?v=20 (L3488), mare-gxl-dev.js?v=2 (L3489)
 - **Consts (123):** AG_NO:L3254 · AG_CFG:L3255 · AG_ABAS:L3256 · AG_PERIODOS:L3257 · AG_FILTRO_RE:L3258 · AG_ABA_ROTULO:L3259 · AG_CHIPS:L3261 · firebaseConfig:L3396 · app:L3413 · db:L3414 · auth:L3415 · storage:L3416 · provider:L3417 · calProvider:L3421 · msProvider:L3443 · VICE_LONGPRESS_MS:L3532 · _dbg:L3586 · _DBG_LOG_PATH:L3587 · _DBG_DAILY_PATH:L3588 · GERENCIAS:L3787 · OKR_PRESENCE_TTL_MS:L3969 · _SQUAD_COLORS_CAMP:L4037 · _SQ_LABELS:L4045 · CAMP_TEMAS:L4085 · CAMP_TIPO_ICONS:L4093 · CAMP_TIPO_LABELS:L4094 · MESES:L4237 · DOW:L4238 · _pTag:L4272 · KNOWN_SQUADS:L4751 · _SQ_FB:L4875 · PAINEL_CAMP_TEMAS:L5003 · PAINEL_SQ_COLORS:L5007 · SUBMARCA_TAGS:L5509 · CANAL_VENDA_TAGS:L5528 · LEMP_TIPOS:L5749 · PCAL_COLORS:L6035 · DYNAMIC_COLOR_PALETTE:L6047 · SQUAD_COLOR_MAP:L6071 · OKR_PAGE:L6091 (+83)
 - **[🤖 Agente Ágil no Painel — gaveta de conversa (docs/AGENTE_A]** agIniciar:L3269 · agEncerrar:L3288 · agContexto:L3293 · agAtualizarContexto:L3300 · agAlternar:L3305 · agEsc:L3314 · agEscutar:L3315 · agHora:L3320 · agMd:L3323 · agMsgHtml:L3331
 - agRender:L3341 · agIniciarEspera:L3352 · agFimEspera:L3356 · agPerguntar:L3357 · agEnviar:L3358 · agIr:L3368 · esc:L3385 · jsq:L3394 · _requestCalendarScope:L3425 · _signInMicrosoft:L3446
@@ -253,7 +253,7 @@
 - sendGlobalBackupEmail:L14144 · testGlobalBackupEmail:L14197 · checkOverdueGlobalBackup:L14205 · _onRealAuthChange:L14224 · _auGetCurrentVersion:L14246 · _auModalOpen:L14250 · _auTyping:L14255 · _auShowBanner:L14263 · _auTryIdleReload:L14274 · _auCheckVersion:L14280
 
 ## `okr-dev.html` (11052 linhas · 695 funções)
-- **CSS:** L12–L1637 | **JS:** L1638–L1646 (classic), L1647–L1660 (classic), L2125–L2172 (module), L2177–L11049 (classic) | **Módulos:** mare-notif-dev.js?v=54 (L2173), mare-dicas-dev.js?v=19 (L2174), mare-sonar-dev.js?v=8 (L2175)
+- **CSS:** L12–L1637 | **JS:** L1638–L1646 (classic), L1647–L1660 (classic), L2125–L2172 (module), L2177–L11049 (classic) | **Módulos:** mare-notif-dev.js?v=54 (L2173), mare-dicas-dev.js?v=20 (L2174), mare-sonar-dev.js?v=8 (L2175)
 - **Consts (95):** firebaseConfig:L2131 · app:L2143 · db:L2144 · auth:L2145 · provider:L2146 · msProvider:L2151 · OKR_KANBAN_PAGE:L2201 · OKR_PAINEL_PAGE:L2202 · _GU_TTL_MS:L2238 · OKR_PRESENCE_PATH:L2291 · OKR_PRESENCE_TTL_MS:L2292 · OKR_PRESENCE_MAX_VISIVEIS:L2293 · _okrCardCache:L2343 · _okrSqOkrCards:L2344 · _okrSqLoading:L2345 · _okrSqCols:L2346 · _okrCardInflight:L2347 · VICE_LONGPRESS_MS:L2449 · OKR_GERENCIAS:L2648 · OKR_TORRES_TODAS:L2665 · OKR_SO_DIGITAL:L2672 · OKR_TORRES:L2674 · OKR_TORRE_PADRAO:L2675 · OKR_TORRES_CORTE:L2677 · OKR_GERENCIAS_POR_TORRE:L2679 · OKR_TORRE_GERAL:L2719 · OKR_BLOCO_AREAS:L2745 · OKR_BLOCO_ANCHOR:L2750 · OKR_PERIODO_RE:L2813 · _okrPeriodoOk:L2814 · _okrIsoDia:L2815 · _okrEhPerene:L2838 · _okrAnoDe:L2839 · _okrPeriodosNorm:L2841 · _okrPeriodoSobrepoe:L2842 · _okrPeriodoOrdem:L2852 · OKR_STATUS:L2870 · OKR_SEVERIDADE:L2879 · OKR_AGENDA_PROPOSTAS:L3137 · OKR_AGENDA_ACAO:L3139 (+55)
 - _signInMicrosoft:L2154 · _fcmGetToken:L2162 · _fcmDeleteToken:L2163 · _signIn:L2166 · _signOut:L2167 · squadBoardUrl:L2203 · loadExtraSquads:L2204 · _okrCheckAccessReady:L2219 · loadAdmList:L2227 · loadGlobalUsers:L2239
 - _okrSendHeartbeat:L2295 · _okrPresenceStart:L2302 · loadOkrPresence:L2311 · renderOkrOnline:L2316 · _okrCardKey:L2348 · _okrCardTitleKnown:L2349 · _okrCardLabel:L2350 · _okrCardPaint:L2356 · _okrCardFetchOne:L2362 · _okrCardEnsure:L2373
@@ -334,8 +334,8 @@
 - _okrDsCloseCfg:L10790 · _okrDsRenderCfgModal:L10796 · _okrDsSaveForm:L10869 · _okrDsDelete:L10925 · _okrDsMove:L10952 · _auGetCurrentVersion:L10997 · _auModalOpen:L11001 · _auTyping:L11006 · _auShowBanner:L11014 · _auTryIdleReload:L11025
 - _auCheckVersion:L11031
 
-## `oceano-dev.html` (3452 linhas · 152 funções)
-- **CSS:** L21–L686 | **JS:** L14–L20 (classic), L944–L980 (module), L989–L3449 (classic) | **Módulos:** mare-login-dev.js?v=3 (L943), mare-notif-dev.js?v=54 (L982), mare-plantao-dev.js?v=5 (L983), mare-dicas-dev.js?v=19 (L984), mare-metas-dev.js?v=19 (L985), mare-sonar-dev.js?v=8 (L986), mare-perfil-dev.js?v=1 (L987)
+## `oceano-dev.html` (3453 linhas · 152 funções)
+- **CSS:** L21–L686 | **JS:** L14–L20 (classic), L944–L980 (module), L989–L3450 (classic) | **Módulos:** mare-login-dev.js?v=3 (L943), mare-notif-dev.js?v=54 (L982), mare-plantao-dev.js?v=5 (L983), mare-dicas-dev.js?v=20 (L984), mare-metas-dev.js?v=19 (L985), mare-sonar-dev.js?v=8 (L986), mare-perfil-dev.js?v=1 (L987)
 - **Consts (72):** firebaseConfig:L949 · fbApp:L959 · db:L960 · auth:L961 · provider:L962 · VERSION:L992 · IS_DEV:L993 · SO_HERING:L994 · CONTATO:L995 · $:L996 · esc:L997 · _hrefOk:L999 · reduzMov:L1000 · standalone:L1001 · SVG_PAINEL:L1004 · SVG_BORDO:L1005 · SVG_CONCHA:L1006 · SVG_TRAV:L1007 · SVG_POLVO:L1008 · OCEANO_GENIE_URL:L1009 · P:L1010 · NEXT:L1015 · APPS:L1016 · RAIL_ON:L1025 · RAIL_ORDEM:L1026 · EXTRA:L1027 · APP:L1028 · logoPorthole:L1033 · logoQuad:L1034 · temaDoMare:L1037 · peixesDoMare:L1038 · PREFS_PADRAO:L1039 · PREFS_LS:L1043 · TEMAS:L1045 · PREFS_DE_FORA:L1057 · FISH_SVGS:L1070 · _fn:L1101 · nomeCurto:L1102 · iniciais:L1103 · AV_TIPOS:L1217 (+32)
 - _fcmGetToken:L970 · _fcmDeleteToken:L971 · _signIn:L974 · _signInIdToken:L976 · _signOut:L977 · logoInner:L1029 · lsLer:L1041 · lsSalvar:L1042 · aplicarPrefs:L1046 · semChavesDeFora:L1058
 - salvarPrefs:L1059 · toast:L1067 · criarPeixes:L1075 · atualizarAnimacao:L1088 · _animAtividade:L1089 · loginErr:L1109 · emailHering:L1111 · viaGoogle:L1112 · lerRamo:L1131 · garantirCadastro:L1133
@@ -345,14 +345,14 @@
 - contarPorApp:L1440 · visivel:L1446 · saudacao:L1449 · renderEu:L1450 · appsDoDia:L1455 · renderTudo:L1456 · renderAbas:L1502 · renderVersoes:L1510 · linkLogo:L1527 · linksCacheSet:L1536
 - carregarLinks:L1537 · renderLinks:L1547 · htmlPerfilLinks:L1554 · renderPerfilLinks:L1560 · gravaLinks:L1565 · salvarLink:L1570 · acaoLink:L1582 · abrirAqui:L1593 · abrirApp:L1594 · lembrarUltimo:L1599
 - mostrarHost:L1600 · renderRail:L1621 · renderHostTabs:L1643 · fecharApp:L1646 · voltarLobby:L1654 · renderAbertos:L1659 · aberturasChave:L1668 · contarAbertura:L1669 · ehVeterano:L1671 · irAba:L1672
-- rotearHash:L1679 · __oceanoHost:L1699 · abrirModal:L1703 · fecharModal:L1704 · carregarCartao:L1717 · valorCartao:L1729 · marcarCartao:L1741 · salvarCartao:L1742 · abrirPerfil:L1757 · renderFaq:L1843
-- abrirAjuda:L1848 · feriasHoje:L1877 · feriasAtivo:L1878 · feriasExpandido:L1886 · feriasSetExpandido:L1887 · feriasDispensados:L1891 · feriasDispensar:L1892 · feriasMdLite:L1894 · feriasBugEhMeu:L1900 · feriasMeusBugsAtivos:L1907
-- feriasStatusMeta:L1911 · feriasAlertasAutor:L1917 · feriasBannerAlertaAutorHtml:L1921 · feriasRenderBanner:L1936 · feriasNorm:L2153 · feriasResponder:L2167 · feriasHtmlChat:L2220 · feriasHtmlSocorro:L2240 · feriasHtmlStatus:L2259 · feriasHtmlProximos:L2286
-- feriasBlocoGuiaDevtoolsHtml:L2299 · feriasHtmlGuia:L2326 · feriasHtmlMeusChamados:L2349 · feriasHtmlBugs:L2373 · feriasRenderEvidPreview:L2430 · feriasComprimirImagem:L2441 · feriasPreencherDadosTecnicos:L2476 · feriasRenderBugsLista:L2493 · feriasProcessarSnapshotBugs:L2506 · feriasRefBugs:L2526
-- feriasIniciarBugsListener:L2531 · feriasCarregarBugs:L2544 · feriasEnviarBug:L2560 · feriasRenderModal:L2642 · abrirFerias:L2656 · feriasEnviarPergunta:L2672 · instalar:L2743 · mostrarDocumento:L2760 · railLarga:L2776 · iniciarSonar:L2792
-- polvoLimparBlobs:L2898 · polvoMsgErro:L2904 · polvoSetErro:L2907 · polvoAtualizarUiEnviar:L2915 · abrirZoomPolvo:L2922 · fecharZoomPolvo:L2932 · polvoEhNum:L2937 · polvoToken:L2940 · polvoFetchJson:L2946 · polvoPertoDoFim:L2958
-- polvoCarregarGrafico:L2962 · polvoEl:L3011 · polvoCriarItemEl:L3018 · renderPolvoFeed:L3200 · polvoAtualizarStatusItem:L3238 · polvoFinalizarItem:L3245 · polvoPararPoll:L3259 · polvoAgendarEstado:L3263 · polvoEnviarPergunta:L3319 · novaConversaPolvo:L3379
-- abrirPolvo:L3392 · fecharPolvo:L3408
+- rotearHash:L1679 · __oceanoHost:L1699 · abrirModal:L1703 · fecharModal:L1704 · carregarCartao:L1717 · valorCartao:L1729 · marcarCartao:L1741 · salvarCartao:L1742 · abrirPerfil:L1757 · renderFaq:L1844
+- abrirAjuda:L1849 · feriasHoje:L1878 · feriasAtivo:L1879 · feriasExpandido:L1887 · feriasSetExpandido:L1888 · feriasDispensados:L1892 · feriasDispensar:L1893 · feriasMdLite:L1895 · feriasBugEhMeu:L1901 · feriasMeusBugsAtivos:L1908
+- feriasStatusMeta:L1912 · feriasAlertasAutor:L1918 · feriasBannerAlertaAutorHtml:L1922 · feriasRenderBanner:L1937 · feriasNorm:L2154 · feriasResponder:L2168 · feriasHtmlChat:L2221 · feriasHtmlSocorro:L2241 · feriasHtmlStatus:L2260 · feriasHtmlProximos:L2287
+- feriasBlocoGuiaDevtoolsHtml:L2300 · feriasHtmlGuia:L2327 · feriasHtmlMeusChamados:L2350 · feriasHtmlBugs:L2374 · feriasRenderEvidPreview:L2431 · feriasComprimirImagem:L2442 · feriasPreencherDadosTecnicos:L2477 · feriasRenderBugsLista:L2494 · feriasProcessarSnapshotBugs:L2507 · feriasRefBugs:L2527
+- feriasIniciarBugsListener:L2532 · feriasCarregarBugs:L2545 · feriasEnviarBug:L2561 · feriasRenderModal:L2643 · abrirFerias:L2657 · feriasEnviarPergunta:L2673 · instalar:L2744 · mostrarDocumento:L2761 · railLarga:L2777 · iniciarSonar:L2793
+- polvoLimparBlobs:L2899 · polvoMsgErro:L2905 · polvoSetErro:L2908 · polvoAtualizarUiEnviar:L2916 · abrirZoomPolvo:L2923 · fecharZoomPolvo:L2933 · polvoEhNum:L2938 · polvoToken:L2941 · polvoFetchJson:L2947 · polvoPertoDoFim:L2959
+- polvoCarregarGrafico:L2963 · polvoEl:L3012 · polvoCriarItemEl:L3019 · renderPolvoFeed:L3201 · polvoAtualizarStatusItem:L3239 · polvoFinalizarItem:L3246 · polvoPararPoll:L3260 · polvoAgendarEstado:L3264 · polvoEnviarPergunta:L3320 · novaConversaPolvo:L3380
+- abrirPolvo:L3393 · fecharPolvo:L3409
 
 ## `escala-dev.html` (1348 linhas · 80 funções)
 - **CSS:** L8–L204 | **JS:** L261–L1345 (module) | **Módulos:** mare-login-dev.js?v=3 (L260)
@@ -442,11 +442,11 @@
 - **[POPUP 🐟]** vigiaMarcos:L1223 · proximoPopup:L1237 · buzinar:L1248 · _normPopup:L1262 · textoPopup:L1275 · mostrarPeixes:L1351
 - **[PAINÉIS PRONTOS (a página só escolhe onde colocar)]** painelSquadHtml:L1377 · squadsRankingHtml:L1389 · painelDigitalHtml:L1396 · painelOceanoHtml:L1415 · ligar:L1425
 
-## `mare-dicas-dev.js` (243 linhas · 20 funções)
-- **JS:** L1–L243 (js)
+## `mare-dicas-dev.js` (244 linhas · 20 funções)
+- **JS:** L1–L244 (js)
 - **Consts (2):** ATRASO_MS:L26 · CATALOGO:L34
-- lsLer:L83 · lsGravar:L84 · norm:L85 · remoto:L86 · gravar:L87 · avisa:L92 · ativas:L94 · jaMostrouHoje:L95 · vista:L96 · css:L99
-- fecha:L137 · mostra:L142 · proxima:L166 · gatilho:L169 · definir:L182 · reiniciar:L188 · controle:L191 · init:L209 · minhasPrefs:L233 · MareDicas:L240
+- lsLer:L84 · lsGravar:L85 · norm:L86 · remoto:L87 · gravar:L88 · avisa:L93 · ativas:L95 · jaMostrouHoje:L96 · vista:L97 · css:L100
+- fecha:L138 · mostra:L143 · proxima:L167 · gatilho:L170 · definir:L183 · reiniciar:L189 · controle:L192 · init:L210 · minhasPrefs:L234 · MareDicas:L241
 
 ## `mare-login-dev.js` (83 linhas · 7 funções)
 - **JS:** L1–L83 (js)

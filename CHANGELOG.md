@@ -24,6 +24,12 @@ completo, incluindo commits antigos sem PR/descrição detalhada).
 
 ## kanban.html (produção)
 
+### 💡 Oceano: dica do 🧭 menu lateral, com tópico novo no FAQ (SÓ DEV, oceano v2.12, mare-dicas ?v=20) — 2026-11-28
+
+- **(SÓ DEV)** Uma dica nova no Oceano: ao entrar, quem vê o menu lateral recebe um mini popup avisando que dá para trocar de app por ali e que o número em cada um mostra as não lidas. Ela entrou em primeiro na fila das dicas do Oceano e segue a regra de uma por dia.
+- **Saiba mais** abre o tópico novo do FAQ, "O menu lateral 🧭 do Oceano: como funciona?": o que tem no menu, o número vermelho, expandir os nomes no computador, os botões de baixo e como voltar a abrir em aba nova.
+- Técnico: 1 linha no `CATALOGO.oceano` de `mare-dicas-dev.js` (`rail`, gatilho `boot`), `quando.rail = RAIL_ON && _lobbyVisivel()`, FAQ `rail` no `oceano-dev.html`. Bump do `?v=20` em kanban-dev, okr-dev, oceano-dev e painel-dev.
+
 ### 🐙 Oceano: Polvo · Pergunte aos dados — análises, gráficos prontos, tabela e SQL do Genie (SÓ DEV, oceano v2.10, functions:oceanoGenie, regras genie) — 2026-11-27
 
 Implementa ponte autenticada (oceanoGenie + genieCore.js) via OAuth M2M para o espaço Polvo no Databricks Genie, com nó fechado kanban/genie no RTDB, cotas por hora via transação, proxy binário PNG para gráficos prontos (?acao=grafico), vista ampla Marine Glass em oceano-dev.html restrita a ADMs no piloto e exclusão de `cloudfunctions.net`/`.run.app` no `firebase-messaging-sw.js` para não cachear respostas autenticadas.
