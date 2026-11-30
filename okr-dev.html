@@ -1763,16 +1763,17 @@ window.MARE_SO_HERING = true;
 }
 
 /* ═══ 🗂️ Quadros Digital × Tecnologia: no quadro da Tecnologia some tudo que é do Digital (vence os style.display inline do renderOkrObjetivos) ═══ */
-.okr-head-linha{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.okr-espaco-btn{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px;border:1px solid var(--glass-b);border-radius:999px;background:rgba(var(--slate-rgb),.5);color:var(--txt);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
-.okr-espaco-btn:hover,.okr-espaco-btn[aria-expanded=true]{border-color:var(--accent)}
+.okr-head-linha{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+.okr-espaco-btn{display:inline-grid;place-items:center;min-width:24px;min-height:32px;padding:0;border:0;border-radius:6px;background:none;color:var(--txt2);font:inherit;font-size:9px;cursor:pointer;user-select:none}
+.okr-espaco-btn:hover,.okr-espaco-btn[aria-expanded=true]{color:var(--accent)}
+.okr-espaco-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .okr-espaco-btn[hidden]{display:none}
 body:not(.okr-espaco-tec) .okr-so-tec{display:none}
 body.okr-espaco-tec .okr-so-digital,body.okr-espaco-tec #okr-tabs,body.okr-espaco-tec #okr-toolbar,body.okr-espaco-tec #okr-pravoce,body.okr-espaco-tec #okr-stats-strip,
 body.okr-espaco-tec #okr-objetivos-wrap,body.okr-espaco-tec #okr-section-title,body.okr-espaco-tec #okr-list,body.okr-espaco-tec #okr-notas-wrap,body.okr-espaco-tec #okr-historico-wrap,body.okr-espaco-tec #okr-cal-wrap,body.okr-espaco-tec #okr-cards-wrap,body.okr-espaco-tec #okr-ds-wrap,
 body.okr-espaco-tec .okr-btn-apr,body.okr-espaco-tec #okr-novo-btn,body.okr-espaco-tec #okr-torre-nav,body.okr-espaco-tec #okr-ger-btn,body.okr-espaco-tec #okr-tags-btn,body.okr-espaco-tec #okr-viewers-btn{display:none!important}
 #okr-tabs #okr-tec-btn{display:none!important}   /* a Tecnologia deixou de ser aba: é o outro quadro (o botão segue como marcador de acesso do OkrTec) */
-@media (hover:none) and (pointer:coarse){.okr-espaco-btn{min-height:44px}}
+@media (hover:none) and (pointer:coarse){.okr-espaco-btn{min-width:44px;min-height:44px}}
 /* ═══ 🛰️ Lista de squads no padrão da aba Digital + modal da squad (30/11/2026; protótipo aprovado em docs/ideias/radar-tecnologia-lista.html) ═══ */
 :root{--tecf-ok:#2ecc71;--tecf-watch:#ffd166;--tecf-risk:#ff6b6b;--tecf-block:#c3a2ff}
 :root[data-theme="light"]{--tecf-ok:#168c50;--tecf-watch:#9a6a00;--tecf-risk:#b3202f;--tecf-block:#5b2d91}
@@ -1956,7 +1957,7 @@ body:has(.pc-modal-ov.open) .toast.okr-tec-toast-acao{bottom:84px}
         <!-- 🗂️ Quadros (30/11/2026, pedido do Caio: "visões separadas, como no Maré, e quem está nos dois passeia entre eles"): Digital e Tecnologia. O botão só aparece para quem tem acesso à Tecnologia (OkrTec). -->
         <div class="okr-head-k okr-so-digital">🎯 Objetivos estratégicos</div><div class="okr-head-k okr-so-tec">🛰️ Acompanhamento de entregas</div>
         <div class="okr-head-linha"><h2 id="okr-titulo-aba" class="okr-head-t okr-so-digital"><img class="rdr-logo" src="radar-logo.png" alt="📡"> Radar — Objetivos estratégicos</h2><h2 class="okr-head-t okr-so-tec">Tecnologia</h2>
-        <button type="button" class="okr-espaco-btn" id="okr-espaco-btn" hidden aria-haspopup="menu" aria-expanded="false" aria-label="Trocar de quadro: Digital ou Tecnologia">🗂️ Trocar quadro ▾</button></div>
+        <button type="button" class="okr-espaco-btn" id="okr-espaco-btn" hidden aria-haspopup="menu" aria-expanded="false" aria-label="Trocar de quadro: Digital ou Tecnologia" title="Trocar de quadro"><span aria-hidden="true">▾</span></button></div>
       </div>
       <div class="okr-head-acoes">
         <a href="okr-apresentacao.slide.html" target="_blank" rel="noopener" class="btn btn-sm okr-btn-apr" title="Abre a tela de apresentação (1 slide por Objetivo) em outra aba">🎥 Apresentação</a>
@@ -2355,7 +2356,7 @@ body:has(.pc-modal-ov.open) .toast.okr-tec-toast-acao{bottom:84px}
   </div>
 </div>
 
-<div class="version">v2.163 · okr-dev</div>
+<div class="version">v2.164 · okr-dev</div>
 
 <!-- FIREBASE SDK -->
 <script type="module">

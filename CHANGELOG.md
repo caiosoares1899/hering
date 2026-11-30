@@ -24,6 +24,10 @@ completo, incluindo commits antigos sem PR/descrição detalhada).
 
 ## kanban.html (produção)
 
+### 🛰️ Radar: seta de troca de quadro no padrão do Maré (SÓ DEV) — 2026-11-30
+
+O seletor fica ao lado do título, com uma seta e área de toque ampliada.
+
 ### 🛰️ Radar: cadastro de Tecnologia organizado por período, squads e acesso (SÓ DEV) — 2026-11-30
 
 A Gestão do acompanhamento passa a ter seções com ações e estados vazios claros, campos rotulados e formulários que funcionam por teclado e toque.
