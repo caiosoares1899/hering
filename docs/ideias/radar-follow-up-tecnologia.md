@@ -67,6 +67,9 @@ No protótipo, cada área tem uma squad de exemplo. Em "Cross" e "Sistemas inter
 | T4 | **Leitura:** Tecnologia + diretoria. Só lê quem está na lista `acesso` e os gestores. Não é aberto à empresa toda. |
 | T5 | **Cadência:** em aberto. O gestor cria cada período com início e fim livres; nada no modelo pressupõe quinzena ou mês. |
 | T6 | **Fechamento:** qualquer ADM fecha o período. É a única permissão do ADM, que não lê relatório. **Fechado é final:** ninguém edita, reabre ou apaga, nem gestor nem ADM. |
+| T7 | **Farol "Impedido"** (`block`, 30/11): roxo, distinto do vermelho; é o **pior** estado na tendência (Crítico → Impedido = ▼ piorou); contador próprio no consolidado, legenda e barra no roadmap. O protótipo (`docs/ideias/…html`) só conhece o rótulo, sem cor: é referência, o deck do motor é o que vale. |
+| T8 | **Ficha viva** (30/11): a squad aberta parece o slide; cada valor se edita no lugar e **grava sozinho** ao sair do campo ("✓ salvo"), sem botão Salvar; epic **novo** só nasce no "Criar epic" (o plano original trava na 1ª gravação); epics em tabela. |
+| T9 | **Gestão numa tela só** (30/11): tabela de squads (nome, área, responsáveis em chips com busca), faixa de períodos (+ Período / Fechar) e lista de leitura; edição direta, grava sozinho. Squad não se apaga: arquiva (`ativo:false`). |
 
 **Nós** (`kanban/tec` no prod, `kanban/tec_dev` nas páginas -dev; mesmas regras, conferidas por teste; só o `tec` vai para o backup diário):
 ```
