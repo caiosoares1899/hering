@@ -24,6 +24,10 @@ completo, incluindo commits antigos sem PR/descrição detalhada).
 
 ## kanban.html (produção)
 
+### SÓ DEV — Cadência semanal no Radar Tecnologia — 2026-11-30
+
+- O cadastro sugere sete dias e preenche o rótulo do período. Começa na segunda-feira da semana atual quando ainda não há períodos ou no dia seguinte ao último período cadastrado. O gestor pode ajustar a sugestão antes de criar.
+
 ### SÓ DEV — Ajuda do Radar Tecnologia — 2026-11-30
 
 - A Ajuda do Radar abre em Tecnologia quando esse quadro está ativo. Os tópicos pesquisáveis cobrem a troca de quadro, os períodos, o preenchimento da ficha, epics, gestão e apresentação.

@@ -2097,7 +2097,7 @@ body:has(.pc-modal-ov.open) .toast.okr-tec-toast-acao{bottom:84px}
           <details class="hlp-it" id="hlp-tec-inicio" data-tab="tecnologia" data-kw="tecnologia quadro digital seletor período squad busca farol"><summary><span class="hlp-ic">🧭</span><span class="hlp-tt"><b>Abrir o quadro e escolher um período</b><small>Troca de quadro, filtros e acesso</small></span></summary><div class="hlp-bd"><p>Clique na <b>seta ao lado do título</b> do Radar e escolha <b>Tecnologia · Acompanhamento de entregas</b>. Se Tecnologia não aparecer, peça acesso a um gestor do acompanhamento.</p><p>Escolha o <b>Período</b> no topo. Busque uma squad pelo nome ou use os filtros de área e farol. <b>⭐ Pra você</b> dá acesso às suas squads e aos atalhos de alerta e <b>Sem relatório</b>.</p></div></details>
           <details class="hlp-it" id="hlp-tec-ficha" data-tab="tecnologia" data-kw="tecnologia ficha objetivo po pm tech lead entrega risco métrica previsibilidade custo lead time decidir salvar"><summary><span class="hlp-ic">📝</span><span class="hlp-tt"><b>Preencher a ficha da squad</b><small>Objetivo, responsáveis, métricas e entregas</small></span></summary><div class="hlp-bd"><p>Clique na linha da squad, escolha o <b>farol</b> e o <b>tipo de trabalho</b> (Run, Grow ou Transform). Preencha o objetivo, a iniciativa e o valor esperado e realizado.</p><p>Em <b>Métricas</b>, informe os dois valores de cada bloco ou deixe ambos vazios. Em <b>Entregas do período</b>, <b>Próximas entregas</b> e <b>Riscos e decisão</b>, use <b>+ Add</b> para incluir o item na lista. Finalize em <b>💾 Salvar</b>.</p></div></details>
           <details class="hlp-it" id="hlp-tec-epics" data-tab="tecnologia" data-kw="tecnologia epic roadmap cronograma planejado previsão datas atraso avance avanço"><summary><span class="hlp-ic">🧩</span><span class="hlp-tt"><b>Atualizar epics e datas do roadmap</b><small>Plano original e previsão atual</small></span></summary><div class="hlp-bd"><p>Use <b>+ Adicionar epic</b> e informe nome, avanço, farol e os dois pares de datas. O <b>Plano original</b> é a referência; a <b>Previsão atual</b> acompanha a execução. Só gestores podem ajustar o plano de um epic já salvo ou excluir um epic já salvo.</p><p>Ao abrir a edição, epics do período anterior podem aparecer com o plano preservado. A ficha avisa quando a previsão de fim ultrapassa o fim planejado.</p></div></details>
-          <details class="hlp-it" id="hlp-tec-gestao" data-tab="tecnologia" data-kw="tecnologia gestor adm cadastro responsável leitura fechar arquivar reativar permissão"><summary><span class="hlp-ic">⚙️</span><span class="hlp-tt"><b>Gerenciar períodos, squads e acessos</b><small>O que gestores, responsáveis e leitores podem fazer</small></span></summary><div class="hlp-bd"><ul><li><b>Gestores</b> usam <b>⚙️ Gestão do acompanhamento</b> para criar períodos, cadastrar e arquivar squads e conceder leitura ou edição.</li><li><b>Responsáveis</b> editam as squads atribuídas em períodos abertos. Pessoas com <b>acesso de leitura</b> podem consultar as fichas. Retirar a leitura também retira a edição.</li><li><b>Gestores e ADMs</b> podem fechar um período. Depois de fechado, o período fica em leitura e o fechamento é definitivo.</li></ul></div></details>
+          <details class="hlp-it" id="hlp-tec-gestao" data-tab="tecnologia" data-kw="tecnologia gestor adm cadastro responsável leitura fechar arquivar reativar permissão"><summary><span class="hlp-ic">⚙️</span><span class="hlp-tt"><b>Gerenciar períodos, squads e acessos</b><small>O que gestores, responsáveis e leitores podem fazer</small></span></summary><div class="hlp-bd"><ul><li><b>Gestores</b> usam <b>⚙️ Gestão do acompanhamento</b> para cadastrar e arquivar squads e conceder leitura ou edição. Em <b>＋ Período</b>, o Radar sugere uma semana de sete dias, com datas e rótulo preenchidos. Ajuste se precisar e clique em <b>Criar período</b>.</li><li><b>Responsáveis</b> editam as squads atribuídas em períodos abertos. Pessoas com <b>acesso de leitura</b> podem consultar as fichas. Retirar a leitura também retira a edição.</li><li><b>Gestores e ADMs</b> podem fechar um período. Depois de fechado, o período fica em leitura e o fechamento é definitivo.</li></ul></div></details>
           <details class="hlp-it" id="hlp-tec-apresentar" data-tab="tecnologia" data-kw="tecnologia apresentação apresentar deck slide reunião link consolidação roadmap"><summary><span class="hlp-ic">🎥</span><span class="hlp-tt"><b>Apresentar e compartilhar o período</b><small>Visão consolidada, roadmap e fichas</small></span></summary><div class="hlp-bd"><p>Selecione o período e clique em <b>🎥 Apresentar</b>. A apresentação abre em outra aba com a visão consolidada, o roadmap e o detalhe por squad.</p><p>Use <b>🔗 Copiar link</b> para compartilhar o quadro já aberto no período escolhido. Cada pessoa continua precisando de acesso ao acompanhamento.</p></div></details>
         </section>
         <div class="hlp-empty" id="okr-help-empty" hidden></div>
@@ -2364,7 +2364,7 @@ body:has(.pc-modal-ov.open) .toast.okr-tec-toast-acao{bottom:84px}
   </div>
 </div>
 
-<div class="version">v2.167 · okr-dev</div>
+<div class="version">v2.168 · okr-dev</div>
 
 <!-- FIREBASE SDK -->
 <script type="module">
@@ -4642,11 +4642,29 @@ const OkrTec = (()=>{
     const novoP=el('button',periodos.cab,'＋ Período','btn btn-p btn-sm'); novoP.type='button';
     const formP=el('form',periodos.sec,null,'okr-tec-linha'); formP.id='okr-tec-novo-periodo'; formP.hidden=true;
     novoP.setAttribute('aria-controls',formP.id); novoP.setAttribute('aria-expanded','false');
-    const ultimo=ordenar(s.periodos)[0]?.[1];
-    const dIni=ultimo? new Date(Date.parse(ultimo.fim+'T00:00:00Z')+86400000).toISOString().slice(0,10) : new Date().toISOString().slice(0,10);
-    const dFim=new Date(Date.parse(dIni+'T00:00:00Z')+13*86400000).toISOString().slice(0,10);
-    const rot=campo(formP,'Rótulo do período','',{max:40,obrigatorio:true}), ini=campo(formP,'Início do período',dIni,{tipo:'date',obrigatorio:true}), fim=campo(formP,'Fim do período',dFim,{tipo:'date',obrigatorio:true});
+    const hoje=new Date();
+    const diaCivil=new Date(Date.UTC(hoje.getFullYear(),hoje.getMonth(),hoje.getDate()));
+    const ultimoFim=Object.values(s.periodos).reduce((fim,p)=>p.fim>fim?p.fim:fim,'');
+    const somarDias=(iso,n)=>new Date(Date.parse(iso+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
+    const dIni=ultimoFim?somarDias(ultimoFim,1):somarDias(diaCivil.toISOString().slice(0,10),-((diaCivil.getUTCDay()+6)%7));
+    const dFim=somarDias(dIni,6);
+    const rotuloSemana=(de,ate)=>'Semana de '+dataBr(de)+' a '+dataBr(ate);
+    let rotuloSugerido=rotuloSemana(dIni,dFim), fimSugerido=dFim;
+    const rot=campo(formP,'Rótulo do período',rotuloSugerido,{max:40,obrigatorio:true}), ini=campo(formP,'Início do período',dIni,{tipo:'date',obrigatorio:true}), fim=campo(formP,'Fim do período',dFim,{tipo:'date',obrigatorio:true});
     validarOrdem(ini,fim);
+    const validarDatas=ini.oninput;
+    const atualizarSugestoes=evento=>{
+      if(evento.target===ini && ini.value && fim.value===fimSugerido){
+        fimSugerido=somarDias(ini.value,6);
+        fim.value=fimSugerido;
+      }
+      if(ini.value && fim.value && rot.value===rotuloSugerido){
+        rotuloSugerido=rotuloSemana(ini.value,fim.value);
+        rot.value=rotuloSugerido;
+      }
+      validarDatas();
+    };
+    ini.oninput=fim.oninput=atualizarSugestoes;
     const criarP=el('button',formP,'Criar período','btn btn-p btn-sm'); criarP.type='submit'; const mP=marca(formP);
     const mostrar=abre=>{formP.hidden=!abre;novoP.setAttribute('aria-expanded',String(abre));(abre?rot:novoP).focus();};
     novoP.onclick=()=>mostrar(formP.hidden);
