@@ -30,8 +30,8 @@ const seed=()=>({kanban:{
 }});
 const escritas=[];
 const painel=p=>p.locator('#okr-tec-wrap');
-async function abrir(browser,uid,viewport={width:1280,height:900}){
-  const data=seed(),session=auth(uid);
+async function abrir(browser,uid,viewport={width:1280,height:900},muda){
+  const data=seed(),session=auth(uid); if(muda) muda(data);
   const ctx=await browser.newContext({viewport});
   await fake.install(ctx,data);
   const bloqueadas=['config','periodos','relatorios/fev','relatorios/jan'].filter(p=>!check(rules,data,'read',base+'/'+p,session)).map(p=>base+'/'+p);
@@ -176,6 +176,24 @@ const sai=async (p,loc)=>{ await loc.press('Tab'); await p.waitForTimeout(250); 
     await M.locator('.pc-footer').getByRole('button',{name:'Fechar',exact:true}).click();
     assert.deepEqual(r.errs,[]);
     await r.ctx.close();
+
+    // ── Gestor: muda o plano de um epic salvo e exclui outro (as duas gravações que só o gestor pode) ──
+    const g2=await abrir(browser,'gestor',undefined,d=>{ d.kanban.tec_dev.relatorios.fev={varejo:{info:{farol:'ok',tipo:'Grow',atualizadoPor:'resp',atualizadoEm:1},epics:{e0:{...epic,nome:'Epic salvo'},e2:{...epic,nome:'Epic a excluir'}}}}; });
+    await painel(g2.p).locator('.okr-tec-row[data-sq="varejo"]').click();
+    const MG=g2.p.locator('.okr-tec-modal');
+    assert.equal(await MG.locator('[data-ep="e0"]').getByLabel('Fim planejado').evaluate(n=>n.readOnly),false,'gestor ajusta o plano');
+    await MG.locator('[data-ep="e0"]').getByLabel('Fim planejado').fill('2027-03-20');
+    await MG.locator('[data-ep="e2"]').getByRole('button',{name:/Mais ações: epic/}).click();
+    await g2.p.getByRole('menuitem',{name:/Excluir epic/}).click();
+    await g2.p.evaluate(()=>{ window.__escritasTodas=[]; });
+    await MG.getByRole('button',{name:'💾 Salvar'}).click();
+    await g2.p.waitForFunction(()=>!document.getElementById('okr-tec-ov').classList.contains('open'));
+    const [wg]=await validar(g2.p,'gestor',1);
+    assert.equal(wg.v['relatorios/fev/varejo/epics/e2'],null,'gestor exclui epic salvo (null)');
+    assert.equal(wg.v['relatorios/fev/varejo/epics/e0'].planoFim,'2027-03-20','gestor muda o plano');
+    assert.ok(!('relatorios/fev/varejo/epics/e1' in wg.v) || wg.v['relatorios/fev/varejo/epics/e1'].planoFim===epic.planoFim);
+    assert.deepEqual(g2.errs,[]);
+    await g2.ctx.close();
 
     // ── Diretoria: só lê ──
     const d=await abrir(browser,'diretoria');

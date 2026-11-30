@@ -1745,6 +1745,7 @@ window.MARE_SO_HERING = true;
 .okr-espaco-btn[hidden]{display:none}
 body:not(.okr-espaco-tec) .okr-so-tec{display:none}
 body.okr-espaco-tec .okr-so-digital,body.okr-espaco-tec #okr-tabs,body.okr-espaco-tec #okr-toolbar,body.okr-espaco-tec #okr-pravoce,body.okr-espaco-tec #okr-stats-strip,
+body.okr-espaco-tec #okr-objetivos-wrap,body.okr-espaco-tec #okr-section-title,body.okr-espaco-tec #okr-list,body.okr-espaco-tec #okr-notas-wrap,body.okr-espaco-tec #okr-historico-wrap,body.okr-espaco-tec #okr-cal-wrap,body.okr-espaco-tec #okr-cards-wrap,body.okr-espaco-tec #okr-ds-wrap,
 body.okr-espaco-tec .okr-btn-apr,body.okr-espaco-tec #okr-novo-btn,body.okr-espaco-tec #okr-torre-nav,body.okr-espaco-tec #okr-ger-btn,body.okr-espaco-tec #okr-tags-btn,body.okr-espaco-tec #okr-viewers-btn{display:none!important}
 #okr-tabs #okr-tec-btn{display:none!important}   /* a Tecnologia deixou de ser aba: é o outro quadro (o botão segue como marcador de acesso do OkrTec) */
 @media (hover:none) and (pointer:coarse){.okr-espaco-btn{min-height:44px}}
@@ -1855,7 +1856,12 @@ body.okr-espaco-tec .okr-btn-apr,body.okr-espaco-tec #okr-novo-btn,body.okr-espa
 .toast.okr-tec-toast-acao{pointer-events:auto}
 .okr-tec-desfazer{background:none;border:0;color:var(--accent);font:inherit;font-weight:700;text-decoration:underline;margin-left:8px;cursor:pointer;padding:4px}
 body:has(.pc-modal-ov.open) .toast.okr-tec-toast-acao{bottom:84px}
-@media (hover:none) and (pointer:coarse){.okr-tec-mais-btn{min-width:44px;min-height:44px}.okr-tec-menu button{min-height:44px}.okr-tec-pill{min-height:44px}}
+@media (hover:none) and (pointer:coarse){.okr-tec-mais-btn{min-width:44px;min-height:44px}.okr-tec-menu button{min-height:44px}.okr-tec-pill{min-height:44px}
+  /* toque: campos de 16 px (o iOS não dá zoom ao focar) e alvos de 44 px no modal da squad */
+  .okr-tec-modal .okr-input,.okr-tec-modal select{font-size:16px;min-height:44px}
+  .okr-tec-modal .okr-tec-tbtn,.okr-tec-modal .okr-tec-fbtn,.okr-tec-modal .btn,.okr-tec-modal .x-btn,.okr-tec-modal .okr-nav-chip{min-height:44px}
+  .okr-tec-modal .x-btn{min-width:44px}
+  #okr-tec-wrap .okr-tec-filtros .pt-filter-input{font-size:16px;min-height:44px}}
 </style>
 </head>
 <body>
@@ -4301,7 +4307,7 @@ const OkrTec = (()=>{
       else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); fecharMenu(true); }
       else if(e.key==='Tab'){ e.preventDefault(); fecharMenu(true); } });
   }
-  document.addEventListener('pointerdown',e=>{ if(menuAberto && !menuAberto.node.contains(e.target)) fecharMenu(false); },true);
+  document.addEventListener('pointerdown',e=>{ if(menuAberto && !menuAberto.node.contains(e.target) && !menuAberto.origem.contains(e.target)) fecharMenu(false); },true);
   // rolar a ficha leva o menu junto com o ⋯ (fecha só se o ⋯ sair da tela)
   document.addEventListener('scroll',e=>{ if(!menuAberto || menuAberto.node.contains(e.target)) return; const r=menuAberto.origem.getBoundingClientRect();
     if(r.bottom<0 || r.top>innerHeight){ fecharMenu(false); return; } menuAberto.node.style.left=(r.left+menuAberto.dx)+'px'; menuAberto.node.style.top=(r.top+menuAberto.dy)+'px'; },true);

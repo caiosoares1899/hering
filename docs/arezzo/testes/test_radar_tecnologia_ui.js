@@ -80,6 +80,23 @@ async function abrir(b,uid,vp,tema,muda,qs){ const data=seed(); if(muda) muda(da
    await p.keyboard.press('Escape');
    await p.screenshot({path:path.join(CAP,`resp-modal-${w}-${tema||'abrolhos'}.png`)});
    t(`sem erro de JS (responsável ${w} ${tema||'abrolhos'})`, !errs.length, errs); await ctx.close(); }
+ // 3b) Celular de toque (iPhone): modal com alvos ≥ 44 px e campos de 16 px (sem zoom do iOS); clicar de novo no ⋯ fecha o menu
+ { const ctx=await b.newContext({viewport:{width:390,height:800},isMobile:true,hasTouch:true}); const data=seed(); await fake.install(ctx,data);
+   const bloq=['config','periodos','relatorios/p2','relatorios/p1'].filter(x=>!check(rules,data,'read','kanban/tec_dev/'+x,auth('resp'))).map(x=>'kanban/tec_dev/'+x);
+   await ctx.addInitScript(paths=>{window.__denyGet=x=>paths.includes(x);},bloq);
+   const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+   await p.goto(BASE+'/okr-dev.html?torre=digital&okr=tecnologia'); await p.waitForFunction(()=>!!window.__authCb);
+   await p.evaluate(()=>window.__authCb({uid:'resp',email:'resp@ciahering.com.br',displayName:'resp',providerData:[{providerId:'google.com'}]})); await p.waitForTimeout(2000);
+   await p.locator('.okr-tec-row[data-sq="retailsync"]').tap(); await p.waitForTimeout(300);
+   const r=await p.evaluate(()=>{ const m=document.querySelector('.okr-tec-modal'); const vis=e=>e.offsetParent && getComputedStyle(e).visibility!=='hidden';
+     const ctl=[...m.querySelectorAll('button,select,input')].filter(vis);
+     return { peq:ctl.filter(e=>e.getBoundingClientRect().height<44).map(e=>(e.getAttribute('aria-label')||e.textContent||e.className).slice(0,30)+':'+Math.round(e.getBoundingClientRect().height)),
+       fonte:[...m.querySelectorAll('input,select')].filter(vis).filter(e=>parseFloat(getComputedStyle(e).fontSize)<16).map(e=>e.getAttribute('aria-label')).slice(0,8) }; });
+   t('toque 390 px: no modal, nenhum controle < 44 px e nenhum campo < 16 px (sem zoom no iOS)', !r.peq.length && !r.fonte.length, r);
+   const mais=p.locator('.okr-tec-modal [data-ep="e1"]').getByRole('button',{name:/Mais ações: epic/});
+   await mais.click(); const aberto1=await p.locator('.okr-tec-menu').count(); await mais.click(); await p.waitForTimeout(100);
+   t('clicar de novo no ⋯ fecha o menu', aberto1===1 && await p.locator('.okr-tec-menu').count()===0);
+   t('sem erro de JS (toque)', !errs.length, errs); await ctx.close(); }
  // 4) 1º uso: sem período → Gestão já aberta e a orientação aponta para ela
  { const {ctx,p,errs}=await abrir(b,'gestor',{width:1280,height:900},'',d=>{ d.kanban.tec_dev.periodos={}; d.kanban.tec_dev.relatorios={}; });
    const r=await p.evaluate(()=>({ aberta:document.querySelector('details[data-k="gestao"]')?.open, msg:document.getElementById('okr-tec-wrap').textContent }));
