@@ -9,7 +9,7 @@ const fake=require(R+'/docs/arezzo/testes/fakefb');
 const {check}=require(R+'/functions/rules/rulesSim');
 const rules=JSON.parse(fs.readFileSync(R+'/database.rules.json','utf8'));
 const cr=path.join(home,'hering-tools/chrome'); const CH=path.join(cr,fs.readdirSync(cr).find(n=>n.startsWith('mac_arm-')),'chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing');
-const BASE=process.env.BASE_URL||'http://127.0.0.1:8970'; const CAP=path.join(R,'docs','capturas','radar-tecnologia-ui');
+const BASE=process.env.BASE_URL||'http://127.0.0.1:8970'; const CAP=process.env.CAPTURAS||path.join(R,'docs','capturas','radar-tecnologia-ui');
 const auth=uid=>({uid,token:{email:uid+'@ciahering.com.br',firebase:{sign_in_provider:'google.com'}}});
 const areas=['Varejo Físico, B2B e Digital','RetailSync','Cross','Dados','Sistemas internos','Governança de TI'];
 const sq={b2b:['Portal B2B',0],retailsync:['RetailSync',1],infra:['Infraestrutura e Segurança da Informação',2],cs:['Customer Success',2],dados:['Dados e IA',3],produto:['Produto e Produção',4],logistica:['Sistemas de logística e distribuição nacional',4],gov:['Governança de TI',5]};
@@ -104,7 +104,7 @@ async function abrir(b,uid,vp,tema,muda,qs){ const data=seed(); if(muda) muda(da
  // 4) 1º uso: sem período → Gestão já aberta e a orientação aponta para ela
  { const {ctx,p,errs}=await abrir(b,'gestor',{width:1280,height:900},'',d=>{ d.kanban.tec_dev.periodos={}; d.kanban.tec_dev.relatorios={}; });
    const r=await p.evaluate(()=>({ aberta:document.querySelector('details[data-k="gestao"]')?.open, msg:document.getElementById('okr-tec-wrap').textContent }));
-   t('1º uso: ⚙️ Gestão aberta e a orientação diz onde criar o período', r.aberta===true && /Crie o primeiro em ⚙️ Gestão/.test(r.msg), r.aberta);
+   t('1º uso: Gestão aberta e ação de criar o período visível', r.aberta===true && /Crie o primeiro período/.test(r.msg) && await p.getByRole('button',{name:'＋ Período',exact:true}).isVisible(), r.aberta);
    t('sem erro de JS (1º uso)', !errs.length, errs); await ctx.close(); }
  // 5) 🔗 Link: ?okr=tecnologia&per=p1 abre o quadro no período; Copiar link; sem acesso → aviso e sem seletor
  { const {ctx,p,errs}=await abrir(b,'resp',{width:1280,height:900},'',null,'&okr=tecnologia&per=p1');
