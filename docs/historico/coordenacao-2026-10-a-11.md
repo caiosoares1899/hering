@@ -370,3 +370,9 @@ Caio confirmou o merge e o deploy da #1986 (regras do `enc` e `functions:conchaA
 - **Antes do deploy, no prod:** carga A3 do diretório, com 14 espelhos de torre/Gestor OKR e mais 9 espelhos sem nome completados (#2047); régua de ADM ✅ (Rafael Passos ganhou `adm`; Aline Kammer, Caroline Rodrigues e Thais Matoso mantêm `adm` fora de `adm_emails`, por decisão do Caio); B8, a apresentação do Radar no diretório (#2044); varredura de boot (#2046).
 - **Daqui em diante:** todo deploy de regras sai de uma branch rebaseada numa `main` que já contenha a fase C, senão reabre a leitura.
 
+## Limpeza do Quadro — 30/11/2026
+- **Regras que subiram junto com a fase C** (o deploy de 30/11 levou o `database.rules.json` inteiro da `main`): Etiquetas, Favoritos (`fav_tags`/`fav_msgs`), Perfil (`kanban/perfis`), canais permanentes `geral`/`oceano`, Minhas notas (`notas`, `eu-{uid}`) e o nó `kanban/genie` do Polvo. Do Polvo seguem pendentes os segredos e a função `oceanoGenie`; do Perfil, o deploy das funções de backup (`backupCompletoSemanal`, `backupGlobalDiario`).
+- **Escalados encerrados:** `prefers-reduced-motion` no `okr-dev.html` (#2049) e os caminhos do `test_dicas.js` (#2052; a contagem já tinha vindo na #2042).
+- **Fila:** a dica 🧭 Boas-vindas entrou na #2042 (Codex).
+- **PR #1906** (Configurar horário no Bastidor) fechada sem merge, a pedido do Caio: parada desde 20/11.
+
