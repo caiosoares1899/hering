@@ -1,5 +1,6 @@
-// 🛰️ Aba Tecnologia do Radar (okr-dev.html): período no topo → squads por área → ⚙️ Gestão no fim; farol com cor + texto; campos longos inteiros;
-// ficha viva (grava ao sair do campo, sem Salvar, epics em tabela — T8, 30/11/2026); celular com epics empilhados; link próprio da aba.
+// 🛰️ Quadro Tecnologia do Radar (okr-dev.html, 30/11/2026): 🗂️ Trocar quadro (Digital × Tecnologia, como o seletor de squad do Maré) —
+// só para quem tem acesso; no quadro da Tecnologia some o que é do Digital; lista no padrão da Digital (filtros, Pra você, contadores, áreas);
+// modal da squad (cores do Radar, ⋯ menu); link ?okr=tecnologia e lembrança do último quadro; 1280/390 px nos 3 temas sem rolagem lateral.
 // Rodar: python3 -m http.server 8970 --directory . (na raiz) e `node docs/arezzo/testes/test_radar_tecnologia_ui.js` (BASE_URL troca o servidor).
 const fs=require('fs'),path=require('path'),home=require('os').homedir();
 const R=require('path').join(__dirname,'..','..','..');
@@ -32,82 +33,85 @@ async function abrir(b,uid,vp,tema,muda,qs){ const data=seed(); if(muda) muda(da
  await p.goto(BASE+'/okr-dev.html?torre=digital'+(qs||'')); await p.waitForFunction(()=>!!window.__authCb);
  await p.evaluate(u=>window.__authCb({uid:u,email:u+'@ciahering.com.br',displayName:u,providerData:[{providerId:'google.com'}]}),uid);
  await p.waitForTimeout(1500); await p.evaluate(t=>{ if(t) document.documentElement.dataset.theme=t; else delete document.documentElement.dataset.theme; },tema);
- if(!qs){ const tab=p.getByRole('tab',{name:/Tecnologia/}); if(await tab.count()){ await tab.click(); await p.waitForTimeout(900); } } else await p.waitForTimeout(1500);
+ if(!qs){ const bt=p.locator('#okr-espaco-btn:not([hidden])'); if(await bt.count()){ await bt.click(); await p.getByRole('menuitem',{name:/Tecnologia/}).click(); await p.waitForTimeout(900); } } else await p.waitForTimeout(1500);
  return {ctx,p,errs}; }
 (async()=>{ const b=await chromium.launch({executablePath:CH}); fs.mkdirSync(CAP,{recursive:true}); let ok=true;
  const t=(n,c,d)=>{ if(!c) ok=false; console.log((c?'✅ ':'❌ ')+n+(c?'':' → '+JSON.stringify(d).slice(0,400))); };
- // 1) Gestor, 1280: ordem, áreas, chips, Gestão recolhida no fim, campos longos inteiros, epics recolhidos, Salvar à vista e aberto preservado
+ const semLateral=p=>p.evaluate(()=>{ const m=document.querySelector('.okr-tec-mbody'); return { pagina:document.documentElement.scrollWidth<=innerWidth, modal:!m||m.scrollWidth<=m.clientWidth }; });
+ // 1) Gestor: o quadro da Tecnologia esconde o Digital; lista, filtros e volta ao Digital
  { const {ctx,p,errs}=await abrir(b,'gestor',{width:1280,height:900},'');
-   const r=await p.evaluate(()=>{ const h=document.getElementById('okr-tec-wrap'), filhos=[...h.children];
-     const pos=sel=>filhos.findIndex(e=>e.matches(sel));
-     return { topo:pos('.okr-tec-topo'), primeiraArea:pos('.okr-tec-area'), gestao:pos('details[data-k="gestao"]'), ultimo:filhos.length-1, gestaoAberta:document.querySelector('details[data-k="gestao"]').open,
-       areas:[...h.querySelectorAll('.okr-tec-area')].map(e=>e.textContent), chips:[...h.querySelectorAll('.okr-tec-sq>summary .okr-tec-chip:not(.sua)')].map(c=>c.dataset.f+':'+c.textContent.trim()) }; });
-   t('ordem: período no topo → squads por área → ⚙️ Gestão por último (recolhida)', r.topo===1 && r.primeiraArea>r.topo && r.gestao===r.ultimo && !r.gestaoAberta, r);
-   t('squads agrupadas nas áreas, na ordem das 6 áreas', JSON.stringify(r.areas)===JSON.stringify(['Varejo Físico, B2B e Digital','RetailSync','Cross','Dados','Sistemas internos','Governança de TI']), r.areas);
-   t('farol do resumo: cor (data-f) + texto; sem relatório em cinza', r.chips.includes('risk:Crítico') && r.chips.includes('watch:Em atenção') && r.chips.includes('ok:No prazo') && r.chips.includes('none:Sem relatório'), r.chips);
-   await p.locator('#okr-tec-wrap summary').filter({hasText:/^RetailSync/}).click(); await p.waitForTimeout(200);
-   const f=await p.evaluate(()=>{ const w=document.querySelector('details[data-k="sq:retailsync"]'), obj=w.querySelector('input[aria-label="Objetivo"]'), dec=w.querySelector('input[aria-label="Decisão pendente"]');
-     return { objInteiro: obj.scrollWidth<=obj.clientWidth+1, decInteiro: dec.scrollWidth<=dec.clientWidth+1, linhas:w.querySelectorAll('.okr-tec-ep:not(.okr-tec-ep-cab)').length,
-       cab:[...w.querySelectorAll('.okr-tec-ep-cab span')].map(x=>x.textContent).join('|'), salvar:[...w.querySelectorAll('button')].filter(b=>/^Salvar/.test(b.textContent)).length,
-       caixasDentro:w.querySelectorAll('.okr-tec-ficha fieldset').length, metricasLado: getComputedStyle(w.querySelector('.okr-tec-metricas')).gridTemplateColumns.split(' ').length }; });
-   t('campos longos (Objetivo, Decisão) não cortam o texto', f.objInteiro && f.decInteiro, f);
-   t('ficha viva: epics em tabela (5 linhas + cabeçalho), sem botão Salvar, sem caixa dentro de caixa', f.linhas===5 && /Epic\|%\|Plano início/.test(f.cab) && f.salvar===0 && f.caixasDentro===0, f);
-   t('métricas lado a lado', f.metricasLado===3, f);
-   const ob=p.locator('details[data-k="sq:retailsync"] input[aria-label="Objetivo"]'); await ob.fill('Desligar o Mono até abr/27'); await ob.press('Tab'); await p.waitForTimeout(500);
-   const depois=await p.evaluate(()=>({ aberta:document.querySelector('details[data-k="sq:retailsync"]').open, foco:document.activeElement?.getAttribute('aria-label'), salvo:document.querySelector('details[data-k="sq:retailsync"] input[aria-label="Objetivo"]').parentElement.textContent }));
-   t('grava ao sair do campo: "✓ salvo", a squad segue aberta e o foco vai para o campo seguinte', depois.aberta && depois.foco==='Iniciativa' && /✓ salvo/.test(depois.salvo), depois);
-   t('sem erro de JS (gestor)', !errs.length, errs);
-   await p.locator('#okr-tec-wrap').screenshot({path:path.join(CAP,'gestor-1280.png')}); await ctx.close(); }
- // 2) 1º uso: sem período → Gestão já aberta e a orientação aponta para ela
+   const q=await p.evaluate(()=>{ const vis=id=>{ const e=document.getElementById(id); return !!e && getComputedStyle(e).display!=='none'; };
+     return { tec:document.body.classList.contains('okr-espaco-tec'), abas:vis('okr-tabs'), toolbar:vis('okr-toolbar'), novo:vis('okr-novo-btn'), apr:getComputedStyle(document.querySelector('.okr-btn-apr')).display, titulo:[...document.querySelectorAll('.okr-head-t')].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.textContent.trim()), url:location.search }; });
+   t('quadro Tecnologia: abas, filtros, "+ Novo Objetivo" e Apresentação do Digital somem; título "Tecnologia"; URL com ?okr=tecnologia', q.tec && !q.abas && !q.toolbar && !q.novo && q.apr==='none' && JSON.stringify(q.titulo)==='["Tecnologia"]' && /okr=tecnologia/.test(q.url), q);
+   const l=await p.evaluate(()=>({ areas:[...document.querySelectorAll('.okr-tec-areabox>h3')].map(h=>h.firstChild.textContent.trim()), linhas:[...document.querySelectorAll('.okr-tec-row')].map(r=>r.dataset.sq+':'+r.dataset.f), gestaoUltima:document.getElementById('okr-tec-wrap').lastElementChild.matches('details[data-k="gestao"]') }));
+   t('squads agrupadas nas 6 áreas, na ordem; Gestão por último', JSON.stringify(l.areas)===JSON.stringify(['Varejo Físico, B2B e Digital','RetailSync','Cross','Dados','Sistemas internos','Governança de TI']) && l.gestaoUltima, l);
+   t('linha da squad com o farol (data-f): crítico, em atenção, no prazo e sem relatório', ['b2b:risk','retailsync:watch','dados:ok','cs:none'].every(x=>l.linhas.includes(x)), l.linhas);
+   await p.getByRole('button',{name:/em atenção, crítica ou impedida/}).click();
+   const al=await p.evaluate(()=>[...document.querySelectorAll('.okr-tec-row')].map(r=>r.dataset.sq).sort().join(','));
+   t('⭐ "em atenção, crítica ou impedida" filtra os 3 faróis de alerta', al==='b2b,retailsync', al);
+   await p.locator('.okr-tec-filtros select[aria-label="Filtrar por farol"]').selectOption('none');
+   t('filtro "sem relatório"', await p.locator('.okr-tec-row').count()===5);
+   await p.locator('.okr-tec-filtros select[aria-label="Filtrar por farol"]').selectOption('');
+   await p.screenshot({path:path.join(CAP,'gestor-1280.png'),fullPage:true});
+   await p.click('#okr-espaco-btn'); await p.getByRole('menuitem',{name:/Digital/}).click(); await p.waitForTimeout(300);
+   const v=await p.evaluate(()=>({ tec:document.body.classList.contains('okr-espaco-tec'), abas:getComputedStyle(document.getElementById('okr-tabs')).display, url:location.search, mem:localStorage.getItem('okr_quadro'), wrap:document.getElementById('okr-tec-wrap').hidden }));
+   t('volta ao Digital: abas de volta, Tecnologia escondida, URL sem ?okr, lembra "digital"', !v.tec && v.abas!=='none' && !/okr=/.test(v.url) && v.mem==='digital' && v.wrap, v);
+   t('sem erro de JS (gestor)', !errs.length, errs); await ctx.close(); }
+ // 2) Lembra o último quadro (sem link na URL)
+ { const data=seed(); const ctx=await b.newContext({viewport:{width:1280,height:900}}); await fake.install(ctx,data);
+   const bloq=['config','periodos','relatorios/p2','relatorios/p1'].filter(x=>!check(rules,data,'read','kanban/tec_dev/'+x,auth('resp'))).map(x=>'kanban/tec_dev/'+x);
+   await ctx.addInitScript(paths=>{ window.__denyGet=x=>paths.includes(x); try{ localStorage.setItem('okr_quadro','tecnologia'); }catch(e){} },bloq);
+   const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+   await p.goto(BASE+'/okr-dev.html?torre=digital'); await p.waitForFunction(()=>!!window.__authCb);
+   await p.evaluate(()=>window.__authCb({uid:'resp',email:'resp@ciahering.com.br',displayName:'resp',providerData:[{providerId:'google.com'}]}));
+   await p.waitForTimeout(2000);
+   t('abre no último quadro usado (Tecnologia) quando a URL não diz nada', await p.evaluate(()=>document.body.classList.contains('okr-espaco-tec') && document.querySelectorAll('.okr-tec-row').length===8));
+   t('sem erro de JS (lembrança)', !errs.length, errs); await ctx.close(); }
+ // 3) Responsável: 1280 e 390 nos 3 temas; modal sem rolagem lateral; ⋯ menu dentro da tela
+ for(const [w,h] of [[1280,900],[390,800]]) for(const tema of ['','light','vice']){
+   const {ctx,p,errs}=await abrir(b,'resp',{width:w,height:h},tema);
+   const pv=await p.evaluate(()=>[...document.querySelectorAll('.okr-tec-pill')].map(b=>b.textContent));
+   await p.locator('.okr-tec-row[data-sq="retailsync"]').click(); await p.waitForTimeout(300);
+   const lat=await semLateral(p);
+   const ep=p.locator('.okr-tec-modal [data-ep="e1"]'); await ep.scrollIntoViewIfNeeded();
+   await ep.getByRole('button',{name:/Mais ações: epic/}).click(); await p.waitForTimeout(150);
+   const mb=await p.locator('.okr-tec-menu').boundingBox();
+   t(`responsável ${w} px ${tema||'abrolhos'}: "1 squad sua" em Pra você, sem rolagem lateral (página e ficha), menu dentro da tela`, pv.some(x=>/1 squad sua/.test(x)) && lat.pagina && lat.modal && mb && mb.x>=0 && mb.x+mb.width<=w, {pv,lat,mb});
+   await p.keyboard.press('Escape');
+   await p.screenshot({path:path.join(CAP,`resp-modal-${w}-${tema||'abrolhos'}.png`)});
+   t(`sem erro de JS (responsável ${w} ${tema||'abrolhos'})`, !errs.length, errs); await ctx.close(); }
+ // 3b) Celular de toque (iPhone): modal com alvos ≥ 44 px e campos de 16 px (sem zoom do iOS); clicar de novo no ⋯ fecha o menu
+ { const ctx=await b.newContext({viewport:{width:390,height:800},isMobile:true,hasTouch:true}); const data=seed(); await fake.install(ctx,data);
+   const bloq=['config','periodos','relatorios/p2','relatorios/p1'].filter(x=>!check(rules,data,'read','kanban/tec_dev/'+x,auth('resp'))).map(x=>'kanban/tec_dev/'+x);
+   await ctx.addInitScript(paths=>{window.__denyGet=x=>paths.includes(x);},bloq);
+   const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+   await p.goto(BASE+'/okr-dev.html?torre=digital&okr=tecnologia'); await p.waitForFunction(()=>!!window.__authCb);
+   await p.evaluate(()=>window.__authCb({uid:'resp',email:'resp@ciahering.com.br',displayName:'resp',providerData:[{providerId:'google.com'}]})); await p.waitForTimeout(2000);
+   await p.locator('.okr-tec-row[data-sq="retailsync"]').tap(); await p.waitForTimeout(300);
+   const r=await p.evaluate(()=>{ const m=document.querySelector('.okr-tec-modal'); const vis=e=>e.offsetParent && getComputedStyle(e).visibility!=='hidden';
+     const ctl=[...m.querySelectorAll('button,select,input')].filter(vis);
+     return { peq:ctl.filter(e=>e.getBoundingClientRect().height<44).map(e=>(e.getAttribute('aria-label')||e.textContent||e.className).slice(0,30)+':'+Math.round(e.getBoundingClientRect().height)),
+       fonte:[...m.querySelectorAll('input,select')].filter(vis).filter(e=>parseFloat(getComputedStyle(e).fontSize)<16).map(e=>e.getAttribute('aria-label')).slice(0,8) }; });
+   t('toque 390 px: no modal, nenhum controle < 44 px e nenhum campo < 16 px (sem zoom no iOS)', !r.peq.length && !r.fonte.length, r);
+   const mais=p.locator('.okr-tec-modal [data-ep="e1"]').getByRole('button',{name:/Mais ações: epic/});
+   await mais.click(); const aberto1=await p.locator('.okr-tec-menu').count(); await mais.click(); await p.waitForTimeout(100);
+   t('clicar de novo no ⋯ fecha o menu', aberto1===1 && await p.locator('.okr-tec-menu').count()===0);
+   t('sem erro de JS (toque)', !errs.length, errs); await ctx.close(); }
+ // 4) 1º uso: sem período → Gestão já aberta e a orientação aponta para ela
  { const {ctx,p,errs}=await abrir(b,'gestor',{width:1280,height:900},'',d=>{ d.kanban.tec_dev.periodos={}; d.kanban.tec_dev.relatorios={}; });
    const r=await p.evaluate(()=>({ aberta:document.querySelector('details[data-k="gestao"]')?.open, msg:document.getElementById('okr-tec-wrap').textContent }));
    t('1º uso: ⚙️ Gestão aberta e a orientação diz onde criar o período', r.aberta===true && /Crie o primeiro em ⚙️ Gestão/.test(r.msg), r.aberta);
    t('sem erro de JS (1º uso)', !errs.length, errs); await ctx.close(); }
- // 3) Responsável: 1280 e 390 nos 3 temas, sem rolagem lateral; plano travado explicado
- for(const [w,h] of [[1280,900],[390,800]]) for(const tema of ['','light','vice']){
-   const {ctx,p,errs}=await abrir(b,'resp',{width:w,height:h},tema);
-   await p.locator('#okr-tec-wrap summary').filter({hasText:/^RetailSync/}).click(); await p.waitForTimeout(200);
-   const r=await p.evaluate(()=>({ sw:document.documentElement.scrollWidth, sua:!!document.querySelector('.okr-tec-sq .okr-tec-chip.sua'), trava:/só um gestor muda/.test(document.getElementById('okr-tec-wrap').textContent), gestao:!!document.querySelector('details[data-k="gestao"]') }));
-   t(`responsável ${w} px ${tema||'abrolhos'}: sem rolagem lateral, "Sua squad", plano travado explicado, sem Gestão`, r.sw===w && r.sua && r.trava && !r.gestao, r);
-   t(`sem erro de JS (responsável ${w} ${tema||'abrolhos'})`, !errs.length, errs);
-   await p.locator('#okr-tec-wrap').screenshot({path:path.join(CAP,`resp-${w}-${tema||'abrolhos'}.png`)}); await ctx.close(); }
- // 4) Epic com data fora de ordem: não grava e o campo diz o porquê
- { const {ctx,p,errs}=await abrir(b,'resp',{width:1280,height:900},'');
-   await p.locator('#okr-tec-wrap summary').filter({hasText:/^RetailSync/}).click(); await p.waitForTimeout(200);
-   await p.evaluate(()=>{ window.__escritasTodas=[]; });
-   const fim=p.locator('details[data-k="sq:retailsync"] [data-ep="e2"] input[aria-label="Fim atual"]'); await fim.fill('2026-12-01'); await fim.press('Tab'); await p.waitForTimeout(400);
-   const r=await p.evaluate(()=>({ invalido:!document.querySelector('[data-ep="e2"] input[aria-label="Fim atual"]').checkValidity(), gravou:(window.__escritasTodas||[]).filter(w=>JSON.stringify(w.v||{}).includes('epics/e2')).length }));
-   t('epic com fim antes do início: não grava e o campo fica inválido', r.invalido && r.gravou===0, r);
-   t('sem erro de JS (epic inválido)', !errs.length, errs); await ctx.close(); }
- // 5) Celular: a tabela de epics vira linhas empilhadas, sem rolagem lateral e com alvos ≥ 44 px (toque)
- { const ctx=await b.newContext({viewport:{width:390,height:800},isMobile:true,hasTouch:true}); const data=seed(); await fake.install(ctx,data);
-   const bloq=['config','periodos','relatorios/p2','relatorios/p1'].filter(x=>!check(rules,data,'read','kanban/tec_dev/'+x,auth('resp'))).map(x=>'kanban/tec_dev/'+x);
-   await ctx.addInitScript(paths=>{window.__denyGet=x=>paths.includes(x);},bloq);
-   const p=await ctx.newPage(); await p.goto(BASE+'/okr-dev.html?torre=digital'); await p.waitForFunction(()=>!!window.__authCb);
-   await p.evaluate(()=>window.__authCb({uid:'resp',email:'resp@ciahering.com.br',displayName:'resp',providerData:[{providerId:'google.com'}]})); await p.waitForTimeout(1500);
-   await p.getByRole('tab',{name:/Tecnologia/}).click(); await p.waitForTimeout(700);
-   await p.locator('#okr-tec-wrap summary').filter({hasText:/^RetailSync/}).click(); await p.waitForTimeout(300);
-   const r=await p.evaluate(()=>{ const sq=document.querySelector('details[data-k="sq:retailsync"]');
-     return { sw:document.documentElement.scrollWidth, cab:getComputedStyle(sq.querySelector('.okr-tec-ep-cab')).display, peq:[...sq.querySelectorAll('button,summary,select,input,textarea')].filter(e=>e.offsetParent&&e.getBoundingClientRect().height<44).length }; });
-   t('celular: epics empilhados (sem cabeçalho de tabela), sem rolagem lateral, alvos ≥ 44 px', r.sw===390 && r.cab==='none' && r.peq===0, r);
-   await p.screenshot({path:path.join(CAP,'celular-ficha.png'),fullPage:true}); await ctx.close(); }
- // 6) Diretoria (só leitura) no celular
- { const {ctx,p,errs}=await abrir(b,'dir',{width:390,height:800},'');
-   await p.locator('#okr-tec-wrap summary').filter({hasText:/^RetailSync/}).click(); await p.waitForTimeout(200);
-   const r=await p.evaluate(()=>({ sw:document.documentElement.scrollWidth, salvar:document.querySelectorAll('#okr-tec-wrap button[type=submit]').length, chips:document.querySelectorAll('details[data-k="sq:retailsync"] p .okr-tec-chip').length }));
-   t('diretoria 390 px: lê (epics com chip de farol), sem Salvar, sem rolagem lateral', r.sw===390 && r.salvar===0 && r.chips===5, r);
-   t('sem erro de JS (diretoria)', !errs.length, errs);
-   await p.locator('#okr-tec-wrap').screenshot({path:path.join(CAP,'diretoria-390.png')}); await ctx.close(); }
- // 7) 🔗 Link próprio da aba: ?okr=tecnologia&per=p1 abre a aba no período; sem acesso, aviso claro (nunca "Objetivo não encontrado"); botão copia o link
+ // 5) 🔗 Link: ?okr=tecnologia&per=p1 abre o quadro no período; Copiar link; sem acesso → aviso e sem seletor
  { const {ctx,p,errs}=await abrir(b,'resp',{width:1280,height:900},'',null,'&okr=tecnologia&per=p1');
-   const r=await p.evaluate(()=>({ ativa:document.getElementById('okr-tec-btn').getAttribute('aria-selected'), visivel:!document.getElementById('okr-tec-wrap').hidden, per:document.querySelector('#okr-tec-wrap select[aria-label="Período"]')?.value }));
-   t('link ?okr=tecnologia&per=p1: abre a aba Tecnologia já no período p1', r.ativa==='true' && r.visivel && r.per==='p1', r);
-   await p.getByRole('button',{name:'Copiar link desta aba no período escolhido'}).click(); await p.waitForTimeout(200);
+   const r=await p.evaluate(()=>({ tec:document.body.classList.contains('okr-espaco-tec'), per:document.querySelector('#okr-tec-wrap select[aria-label="Período"]')?.value }));
+   t('link ?okr=tecnologia&per=p1: abre o quadro Tecnologia já no período p1', r.tec && r.per==='p1', r);
+   await p.getByRole('button',{name:'Copiar link deste quadro no período escolhido'}).click(); await p.waitForTimeout(200);
    const c=await p.evaluate(()=>window.__copiado);
    t('🔗 Copiar link copia okr-dev.html?okr=tecnologia&per=<período>', /\/okr-dev\.html\?okr=tecnologia&per=p1$/.test(c), c);
    t('sem erro de JS (link)', !errs.length, errs); await ctx.close(); }
  { const {ctx,p,errs}=await abrir(b,'ze',{width:1280,height:900},'',d=>{ d.kanban.usuarios.ze={role:'membro'}; },'&okr=tecnologia');
-   const r=await p.evaluate(()=>({ txt:[...document.querySelectorAll('.toast,#toast,[class*=toast]')].map(e=>e.textContent).join(' | '), aba:!document.getElementById('okr-tec-btn').hidden }));
-   t('link sem acesso: aviso de restrito, sem aba e sem "Objetivo não encontrado"', /restrito/.test(r.txt) && !/não foi encontrado/.test(r.txt) && !r.aba, r);
-   t('sem erro de JS (link sem acesso)', !errs.length, errs); await ctx.close(); }
+   const r=await p.evaluate(()=>({ txt:[...document.querySelectorAll('.toast,#toast,[class*=toast]')].map(e=>e.textContent).join(' | '), btn:!document.getElementById('okr-espaco-btn').hidden, tec:document.body.classList.contains('okr-espaco-tec') }));
+   t('sem acesso: link mostra "restrito", sem seletor de quadros e fica no Digital', /restrito/.test(r.txt) && !r.btn && !r.tec, r);
+   t('sem erro de JS (sem acesso)', !errs.length, errs); await ctx.close(); }
  await b.close(); console.log(ok?'TUDO OK':'HÁ FALHAS'); process.exit(ok?0:1); })();
