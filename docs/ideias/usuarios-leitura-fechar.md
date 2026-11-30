@@ -48,8 +48,12 @@
 - [ ] **A3:** carga inicial rodada pelo ADM, com o espelho completo conferido. *(Script entregue: #1958, `console_espelho_diretorio.js`; rodar no `painel.html` de prod **depois** do A2 promovido.)*
 - [ ] **B4 e B5:** Radar e Painel lendo o diretório, **promovidos** (`okr.html` e `painel.html`). *(Na PR de promoção de 28/11: okr v2.154, painel v5.135; falta validar no prod.)*
 - [ ] **B7:** o pedido de atualização do Gantt (`mare-gcal.js`) sem ler a notificação de terceiros, promovido. *(Código no dev: `pedido.gravar` em `mare-gcal-dev.js` v11; na PR de promoção de 26/11: `mare-gcal.js` v11.)*
-- [ ] **ADM pela mesma régua (achado de 26/11, contrato B5):** o Painel decide ADM pela lista `adm_emails` (`isAdmUser`), mas a regra da fase C só enxerga `role === 'adm'` no próprio cadastro ou o e-mail do Caio. Antes de fechar, conferir que **toda** pessoa de `adm_emails` tem `role: 'adm'` no cadastro (ou aceitar que quem não tem passa a ver o Painel como não ADM). Script de conferência: Claude, junto da fase C.
+- [ ] **B8 (achado de 30/11, reinventário):** a apresentação do Radar (`okr-apresentacao.slide.html`, sem par dev) lia o nó **inteiro** por `onValue` para todo interno. Corrigida na #2044 (diretório público + papel do próprio cadastro); publica no merge. Conferir a 🎥 com uma conta comum no prod.
+- [ ] **ADM pela mesma régua (achado de 26/11, contrato B5):** o Painel decide ADM pela lista `adm_emails` (`isAdmUser`), mas a regra da fase C só enxerga `role === 'adm'` no próprio cadastro ou o e-mail do Caio. Antes de fechar, conferir que **toda** pessoa de `adm_emails` tem `role: 'adm'` no cadastro (ou aceitar que quem não tem passa a ver o Painel como não ADM). Script de conferência (só lê): `docs/arezzo/testes/console_adm_regua.js`, no console do `painel.html` de prod como ADM.
 - [ ] **Ajuste de A1 (24/11, revisão):** a trava das notificações ficou **estreita**. Ninguém além da dona transforma uma notificação **lida** em não lida, e PO/ADM ainda atualizam uma não lida. Travessia (`apoio_{pessoa}_{dia}`), Gantt (`gantt_pedido_…_{dia}`) e Plantão (`nf_bug_{bug}_{status}`) usam id fixo e foram conferidos (dev e prod). **Revisão do Codex (#1955):** (P1) a notificação de id fixo do Maré (`noTTLDelete: true`) é **só criar**: nem PO/ADM a regravam, mesmo não lida, que é o "só cria se não existe" da transação antiga, agora na regra. (P2) o Plantão (desligado desde 03/11) reusa `nf_bug_{bug}_{status}`: **se for religado**, cada aviso novo precisa de id próprio (`…_{número}`, que o filtro do Oceano já aceita), senão o segundo "sendo tratado" depois do primeiro lido é recusado. (P2) **As regras sobem antes do merge**, a partir da branch, porque o merge publica o Maré dev na hora.
+
+### Reinventário de 30/11 (antes da fase C)
+Grep em todas as páginas e módulos da raiz (dev **e** prod) e em `mac/`/`windows/`. Fora do ADM, **só** a apresentação do Radar ainda lia o nó inteiro (B8 acima). Fluxos que continuam lendo outro uid, todos do ADM e permitidos pela regra nova: `_migrarSquadMidiaParaPrf`, `_guPreencherDigital`, `_guCorrigirEspelho`, `setGlobalUserDiretoria` e `loadGlobalUsers` com `role === 'adm'` (Painel). O pré-check de `_seedComunicadoRascunhos` lê a caixa do próprio ADM. `createNotif` (B6, no `kanban.html`) e o pedido do Gantt (B7, `mare-gcal.js`) gravam direto na caixa alheia, sem ler. Concha, Oceano, Escala, Intake e Travessia leem só o próprio cadastro e `usuarios_publicos`.
 
 **Fase C — fechar** (só depois de A e B no ar **e validados no prod**, porque as páginas de prod também leem o nó)
 8. Regra do nó-pai só para ADM, com testes no simulador:
@@ -60,6 +64,8 @@
 
    Sabotagem e duas revisões (Codex + Antigravity).
 9. Deploy: `firebase deploy --only database`, **depois** da promoção das páginas da fase B.
+
+**Feito (30/11, PR da fase C):** o `.read` do nó-pai passou a ser `Google @ciahering && (role === 'adm' || e-mail do Caio)`. Testes em `functions/rules/__tests__/usuariosFaseCRules.test.js` (6 cenários: nó-pai por papel, cadastro/notificações/tokens/Não Perturbe de outra pessoa, o próprio cadastro, diretório aberto, escrita sem `.read`, `root.child` de outros nós) e a matriz de `databaseRules.test.js` com o veredito do arquivo ativo. **Sabotagem:** com a regra antiga, 2 dos 6 falham. O arquivo arquivado com Arezzo não muda (é a cópia de `bcbd200`). **A PR pode ser mergeada a qualquer hora, porque o merge não publica regra; o deploy só depois do checklist acima.**
 
 ## Contratos do Codex (fase B, escritos em 26/11/2026)
 
