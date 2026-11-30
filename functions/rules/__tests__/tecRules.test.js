@@ -140,6 +140,33 @@ for (const no of ['tec', 'tec_dev']) {
     assert.equal(check(RULES, DB, 'write', `${B}/periodos/p2`, A.caio, null), false, 'fechado não se apaga (e recriar como aberto)');
   });
 
+  test(`[${no}] reunião de Tecnologia: sala, anotações e agenda próprias, só para quem tem acesso (sem ramo de ADM)`, () => {
+    reset();
+    const nota = (autor, t) => ({ texto: t || 'Decidir a data do Mono', autorUid: autor, ts: '2027-01-10T10:00:00.000Z' });
+    for (const a of ['caio', 'rafa', 'pri', 'dir']) { assert.equal(le('apresentacao_live', A[a]), true, `${a} lê a sala`); assert.equal(le('reuniao_notas', A[a]), true); assert.equal(le('reuniao_agenda', A[a]), true); }
+    for (const a of ['adm', 'ze', 'fora']) for (const p of ['apresentacao_live', 'reuniao_notas', 'reuniao_agenda']) assert.equal(le(p, A[a]), false, `${a} não lê ${p}`);
+    assert.equal(grava('apresentacao_live', A.dir, { ativa: true, apresentador: 'dir' }), true, 'quem tem acesso apresenta');
+    assert.equal(grava('apresentacao_live', A.adm, { ativa: true, apresentador: 'adm' }), false, 'ADM fora da lista não entra na sala');
+    assert.equal(grava('apresentacao_live/laser', A.ze, { on: true }), false);
+    const N = 'reuniao_notas/2027-01-10/nota_1';
+    assert.equal(grava(N, A.pri, nota('pri')), true, 'cria a própria anotação');
+    assert.equal(grava(N, A.pri, nota('dir')), false, 'não assina em nome de outra pessoa');
+    assert.equal(grava(N, A.adm, nota('adm')), false, 'ADM fora da lista não anota');
+    assert.equal(grava(N, A.pri, Object.assign(nota('pri'), { extra: 1 })), false, 'campo estranho');
+    DB.kanban[no].reuniao_notas = { '2027-01-10': { nota_1: nota('pri') } };
+    assert.equal(grava(N, A.pri, nota('pri', 'corrigida')), true, 'autor edita');
+    assert.equal(grava(N, A.dir, nota('dir', 'tomada')), false, 'outra pessoa não reescreve');
+    assert.equal(check(RULES, DB, 'write', `${B}/${N}`, A.dir, null), false, 'outra pessoa não apaga');
+    assert.equal(grava(N, A.rafa, nota('pri', 'mexida')), false, 'gestor não reescreve a anotação dos outros');
+    assert.equal(grava(N, A.rafa, nota('rafa', 'tomada')), false, 'nem tomando a autoria para si');
+    assert.equal(check(RULES, DB, 'write', `${B}/${N}`, A.rafa, null), true, 'gestor apaga');
+    assert.equal(check(RULES, DB, 'write', `${B}/${N}`, A.pri, null), true, 'autor apaga');
+    assert.equal(grava('reuniao_agenda/2027-01-10', A.rafa, { inicio: '09:00', fim: '10:00', ts: 'x' }), true, 'gestor configura o horário');
+    assert.equal(grava('reuniao_agenda/2027-01-10', A.pri, { inicio: '09:00', fim: '10:00' }), false, 'responsável não configura');
+    assert.equal(grava('reuniao_agenda/2027-01-10', A.adm, { inicio: '09:00', fim: '10:00' }), false, 'ADM não configura');
+    assert.equal(grava('reuniao_agenda/2027-01-10', A.rafa, { inicio: '9h', fim: '10:00' }), false, 'hora fora do formato');
+  });
+
   test(`[${no}] configuração: só gestor; responsável precisa ter acesso de leitura`, () => {
     reset();
     assert.equal(grava('config/acesso/novo', A.rafa, true), true);
