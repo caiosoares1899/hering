@@ -24,6 +24,13 @@ completo, incluindo commits antigos sem PR/descrição detalhada).
 
 ## kanban.html (produção)
 
+### SÓ DEV — 🛰️ Radar: apresentação de Tecnologia em "carta náutica" — outra apresentação no mesmo motor (okr-apresentacao.slide.html?deck=tecnologia, no ar no merge; entrada pela aba do editor, a seguir) — 2026-11-30
+
+- Consolidado, roadmap planejado × real e um slide por squad, a partir de `kanban/tec` (`amb=dev` → `tec_dev`), com tendência e "ant." calculados do período anterior.
+- Mesmo motor do deck de OKR (tela cheia, setas, controle flutuante, sala ao vivo, anotações, relógio, Bastidor), com sala, anotações e agenda **próprias** em `kanban/tec` e leitura restrita (gestores + lista de acesso). O ADM do motor vira o gestor; sem tela para o público nem visualizador externo.
+- Sem `?deck=tecnologia`, o deck de OKR fica idêntico (teste compara o que ele lê e grava com a `main`).
+- Teste: `docs/arezzo/testes/test_apresentacao_tecnologia.js` (toda gravação repassada ao simulador de regras).
+
 ### 🧭 Maré: guia de Boas-vindas com telas e instruções atualizadas (SÓ DEV) — 2026-11-30
 
 Atualiza as telas de exemplo do guia a partir do Maré em produção e revisa os passos de cards, comentários, sino, Meu Dia, Sonar e preferências.

@@ -200,3 +200,24 @@ Prova: saída do teste (incluindo a tabela gravação × papel × regra) · capt
 Entrega: branch codex/radar-tecnologia-editor a partir de origin/main + PR (sem merge) + resumo com o que fez, a Prova, "Fronteira:" (texto de pessoa → DOM; quem grava o quê) e "Dica:" (provável sim: a aba nova).
 ```
 
+### Deck no motor — feito (30/11/2026)
+Em `okr-apresentacao.slide.html`, atrás de `?deck=tecnologia` (`amb=dev` → `kanban/tec_dev`; `per=` escolhe o período; sem `per`, o aberto mais recente). **Sem o parâmetro, nada muda:** o teste compara os caminhos lidos e gravados pelo deck de OKR com os da `main`.
+
+**O que muda no modo Tecnologia:**
+- Nenhum ouvinte do OKR é ligado.
+- Sala, anotações e agenda gravam em `kanban/tec…` (`LIVE_PATH`, `NOTAS_PATH`, `AGENDA_PATH`).
+- Os poderes de ADM do motor (`_isAdmOkr`) passam ao **gestor**: assumir a sala, apagar anotação alheia, configurar a agenda, abrir o Bastidor.
+- Erro de permissão mostra a mensagem de Tecnologia.
+- **Sem tela para o público e sem visualizador externo.**
+- Os links de convite e do Bastidor mantêm `deck`/`amb`/`per`.
+- Os filtros de torre e tag ficam escondidos.
+
+**Slides e dados:**
+- Os slides são as funções puras do protótipo (CSS sob `.tec-deck`, numa IIFE).
+- Squad sem relatório aparece com "—", e epic sem data fica fora do roadmap.
+- Tendência e "ant." vêm do relatório do período `anterior`.
+
+Teste: `docs/arezzo/testes/test_apresentacao_tecnologia.js`, com repasse de **toda** gravação do modo Tecnologia ao simulador de regras. Capturas em `docs/capturas/radar-tecnologia-deck/`.
+
+**Entrada:** o botão "🎥 Apresentar" da aba 🛰️ Tecnologia, que é do contrato do Codex. Até lá, só pelo link.
+
