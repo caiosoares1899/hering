@@ -166,6 +166,8 @@ input[type="date"]{-moz-appearance:textfield;}
 
 
 html,body{min-height:100vh;overflow-x:hidden;}
+/* body com overflow-x:hidden vira um contêiner de rolagem que nunca rola e quebra todo position:sticky da página (a barra Salvar da aba Tecnologia não grudava). clip corta igual sem criar contêiner; hidden acima fica de reserva. /melhoriauiux 30/11 */
+body{overflow-x:clip;}
 
 body{font-family:"DM Sans",sans-serif;background:var(--deep);color:var(--txt);}
 
@@ -1489,6 +1491,8 @@ body:has(#okr-help-ov.open) .version{display:none;}   /* o rótulo de versão (z
 .okr-agente-list{flex:1;min-height:0;overflow-y:auto;padding:8px 14px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
 .okr-agente-typing{font-size:11px;color:var(--txt3);padding:6px 2px;animation:okrPulse 1.2s ease-in-out infinite;}
 @keyframes okrPulse{50%{opacity:.35;}}
+/* Movimento reduzido (escalado de 09/11): o "pensando…" do Agente fica parado. Os realces curtos (okrSecFlash, hlpFlash) rodam uma vez só e ficam. */
+@media (prefers-reduced-motion: reduce){ .okr-agente-typing{animation:none;} }
 .okr-agente-ex{display:flex;gap:6px;padding:6px 14px 2px;overflow-x:auto;flex-shrink:0;scrollbar-width:none;}
 .okr-agente-ex::-webkit-scrollbar{display:none;}
 .okr-agente-ex[hidden]{display:none;}
@@ -1658,6 +1662,207 @@ window.MARE_SO_HERING = true;
   }catch(e){}
 })();
 </script>
+<style>
+/* Tecnologia — formulário em linhas e superfícies do Radar. */
+#okr-tec-wrap[hidden],#okr-tec-btn[hidden]{display:none!important}
+#okr-tec-wrap{display:grid;gap:12px;min-width:0;color:var(--txt);overflow-wrap:anywhere}
+#okr-tec-wrap h2,#okr-tec-wrap p{margin:0}
+#okr-tec-wrap{padding:8px 0 20px}
+#okr-tec-wrap .btn{text-decoration:none;color:var(--txt)}
+#okr-tec-wrap .btn-p{color:white}
+.okr-tec-form>button[type=submit]{justify-self:start}
+.okr-tec-box{min-width:0;margin:0;padding:10px 12px;border:1px solid var(--glass-b);border-radius:var(--r2,14px);background:var(--glass)}
+.okr-tec-box summary{min-height:32px;cursor:pointer;font-weight:700}
+.okr-tec-box[open]>*+*{margin-top:10px}
+.okr-tec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:8px}
+.okr-tec-form,.okr-tec-form>div{display:grid;gap:8px}
+#okr-tec-wrap label{display:grid;gap:4px;min-width:0;font-size:13px}
+#okr-tec-wrap label>.pt-filter-input{width:100%;min-width:0;box-sizing:border-box;font-size:16px}
+#okr-tec-wrap label>input[type=checkbox]{width:20px;min-height:20px}
+#okr-tec-wrap textarea{min-height:76px;resize:vertical}
+#okr-tec-wrap .btn,#okr-tec-wrap summary{min-height:44px}
+.okr-tec-status:empty{display:none}
+.okr-tec-status{color:var(--warn)}
+/* /melhoriauiux 30/11: período no topo → squads por área → Gestão recolhida no fim; farol com cor + bolinha + texto; Salvar sempre à vista. */
+.okr-tec-topo{display:flex;flex-wrap:wrap;align-items:end;gap:8px 12px}
+.okr-tec-topo .okr-tec-per{color:var(--txt2);font-size:13px;align-self:center;padding-bottom:6px}
+.okr-tec-topo .okr-tec-esp{flex:1 1 0}
+.okr-tec-chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.6;border:1px solid var(--glass-b);background:rgba(var(--slate-rgb),.45);white-space:nowrap}
+.okr-tec-chip i{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.okr-tec-chip[data-f=ok]{color:var(--teal)}.okr-tec-chip[data-f=watch]{color:var(--warn)}.okr-tec-chip[data-f=risk]{color:var(--danger)}.okr-tec-chip[data-f=none]{color:var(--txt2)}
+.okr-tec-chip.sua{color:var(--accent)}
+.okr-tec-ctx{color:var(--txt2);font-size:13px}
+#okr-tec-wrap .okr-tec-grid>label.largo{grid-column:span 2}
+#okr-tec-wrap .okr-tec-grid>label.cheio{grid-column:1/-1}
+.okr-tec-metricas>.okr-tec-box{margin:0}
+.okr-tec-epics-tit{margin:6px 0 0;font-size:14px}
+.okr-tec-epic>summary .okr-tec-ctx{font-variant-numeric:tabular-nums}
+#okr-tec-wrap input[readonly]{opacity:.72;cursor:not-allowed}
+.okr-tec-salvar .okr-tec-esp{flex:1 1 0}
+.okr-tec-form>.okr-tec-salvar{display:flex}   /* vence o .okr-tec-form>div{display:grid} */
+.okr-tec-gestao>summary{color:var(--txt2)}
+#okr-tec-wrap .tabnum{font-variant-numeric:tabular-nums}
+@media (max-width:700px){.okr-tec-metricas{grid-template-columns:1fr}#okr-tec-wrap .okr-tec-grid>label.largo{grid-column:auto}.okr-tec-topo .okr-tec-esp{display:none}}
+@media (hover:none) and (pointer:coarse){#okr-tec-wrap .pt-filter-input,#okr-tec-wrap select{min-height:44px}}
+/* ═══ Ficha viva + Gestão numa tela (T8/T9, 30/11): sem caixa dentro de caixa; campo sem borda até receber foco; grava sozinho ═══ */
+:root{--tec-block:#c3a2ff} :root[data-theme="light"]{--tec-block:#5b2d91} :root[data-theme="vice"]{--tec-block:#d9b8ff}
+.okr-tec-chip[data-f=block]{color:var(--tec-block)}
+.okr-tec-linha{display:flex;flex-wrap:wrap;align-items:end;gap:8px 12px}
+.okr-tec-linha>label{flex:0 1 200px}
+.okr-tec-linha[hidden]{display:none}
+.okr-tec-ficha .pt-filter-input,.okr-tec-gestao .pt-filter-input{background:transparent;border-color:transparent;border-bottom:1px solid var(--glass-b);border-radius:6px 6px 0 0}
+.okr-tec-ficha .pt-filter-input:hover,.okr-tec-gestao .pt-filter-input:hover{border-bottom-color:var(--accent)}
+.okr-tec-ficha .pt-filter-input:focus,.okr-tec-gestao .pt-filter-input:focus{background:rgba(var(--slate-rgb),.55);border-color:var(--accent);border-radius:6px}
+.okr-tec-salvo{font-size:12px;color:var(--txt2);min-height:1em;white-space:nowrap}
+.okr-tec-salvo[data-e=erro]{color:var(--danger)} .okr-tec-salvo[data-e=aviso]{color:var(--warn)}
+.okr-tec-link{background:none;border:0;padding:0 0 0 6px;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit}
+@media (hover:none) and (pointer:coarse){.okr-tec-link,.okr-tec-x{min-height:44px;min-width:44px}}
+#okr-tec-wrap .okr-tec-ep>label,#okr-tec-wrap .okr-tec-sqrow>label{font-size:0;gap:0}
+.okr-tec-x{background:none;border:0;color:var(--txt2);cursor:pointer;font-size:14px;padding:2px 6px;border-radius:6px}
+.okr-tec-x:hover{color:var(--danger)}
+.okr-tec-faixa{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.okr-tec-per-chip{cursor:pointer;color:var(--txt)}
+.okr-tec-per-chip.on{border-color:var(--accent);color:var(--accent)}
+.okr-tec-squads{display:grid;gap:4px}
+.okr-tec-sqrow{display:grid;grid-template-columns:minmax(160px,1.4fr) minmax(170px,1.2fr) auto minmax(200px,2fr) auto;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--glass-b)}
+.okr-tec-sqrow.arquivada{opacity:.55}
+.okr-tec-sqnova{border-bottom:0}
+.okr-tec-pessoas{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.okr-tec-busca{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.okr-tec-busca>input{width:180px}
+.okr-tec-sugestoes{display:flex;flex-wrap:wrap;gap:4px}
+.okr-tec-sug{cursor:pointer;color:var(--txt)}
+.okr-tec-mais{border-style:dashed}
+@media (max-width:860px){
+  #okr-tec-wrap .okr-tec-ep>label,#okr-tec-wrap .okr-tec-sqrow>label{font-size:12px;gap:4px}
+  .okr-tec-sqrow{grid-template-columns:1fr;border:1px solid var(--glass-b);border-radius:10px;padding:8px}
+}
+
+/* ═══ 🗂️ Quadros Digital × Tecnologia: no quadro da Tecnologia some tudo que é do Digital (vence os style.display inline do renderOkrObjetivos) ═══ */
+.okr-head-linha{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.okr-espaco-btn{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px;border:1px solid var(--glass-b);border-radius:999px;background:rgba(var(--slate-rgb),.5);color:var(--txt);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.okr-espaco-btn:hover,.okr-espaco-btn[aria-expanded=true]{border-color:var(--accent)}
+.okr-espaco-btn[hidden]{display:none}
+body:not(.okr-espaco-tec) .okr-so-tec{display:none}
+body.okr-espaco-tec .okr-so-digital,body.okr-espaco-tec #okr-tabs,body.okr-espaco-tec #okr-toolbar,body.okr-espaco-tec #okr-pravoce,body.okr-espaco-tec #okr-stats-strip,
+body.okr-espaco-tec #okr-objetivos-wrap,body.okr-espaco-tec #okr-section-title,body.okr-espaco-tec #okr-list,body.okr-espaco-tec #okr-notas-wrap,body.okr-espaco-tec #okr-historico-wrap,body.okr-espaco-tec #okr-cal-wrap,body.okr-espaco-tec #okr-cards-wrap,body.okr-espaco-tec #okr-ds-wrap,
+body.okr-espaco-tec .okr-btn-apr,body.okr-espaco-tec #okr-novo-btn,body.okr-espaco-tec #okr-torre-nav,body.okr-espaco-tec #okr-ger-btn,body.okr-espaco-tec #okr-tags-btn,body.okr-espaco-tec #okr-viewers-btn{display:none!important}
+#okr-tabs #okr-tec-btn{display:none!important}   /* a Tecnologia deixou de ser aba: é o outro quadro (o botão segue como marcador de acesso do OkrTec) */
+@media (hover:none) and (pointer:coarse){.okr-espaco-btn{min-height:44px}}
+/* ═══ 🛰️ Lista de squads no padrão da aba Digital + modal da squad (30/11/2026; protótipo aprovado em docs/ideias/radar-tecnologia-lista.html) ═══ */
+:root{--tecf-ok:#2ecc71;--tecf-watch:#ffd166;--tecf-risk:#ff6b6b;--tecf-block:#c3a2ff}
+:root[data-theme="light"]{--tecf-ok:#168c50;--tecf-watch:#9a6a00;--tecf-risk:#b3202f;--tecf-block:#5b2d91}
+:root[data-theme="vice"]{--tecf-block:#d9b8ff}
+.okr-tec-dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none;background:transparent;border:1.5px solid var(--txt3)}
+.okr-tec-dot[data-f=ok]{background:var(--tecf-ok);border-color:var(--tecf-ok)}.okr-tec-dot[data-f=watch]{background:var(--tecf-watch);border-color:var(--tecf-watch)}
+.okr-tec-dot[data-f=risk]{background:var(--tecf-risk);border-color:var(--tecf-risk)}.okr-tec-dot[data-f=block]{background:var(--tecf-block);border-color:var(--tecf-block)}
+.okr-tec-filtros{display:flex;gap:8px;flex-wrap:wrap}
+.okr-tec-filtros input{flex:1 1 260px;min-width:0}
+.okr-tec-filtros select{flex:0 1 230px;min-width:0}
+.okr-tec-pravoce{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 12px;border:1px solid var(--glass-b);border-radius:14px;background:var(--glass)}
+.okr-tec-pravoce>b{font-size:11px;letter-spacing:.06em;color:var(--txt2)}
+.okr-tec-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--glass-b);border-radius:999px;padding:4px 12px;min-height:32px;background:rgba(var(--slate-rgb),.5);color:var(--txt);font:inherit;font-size:12.5px;cursor:pointer}
+.okr-tec-pill:hover,.okr-tec-pill[aria-pressed=true]{border-color:var(--accent)}
+.okr-tec-pill[aria-pressed=true]{background:rgba(56,182,255,.16)}
+.okr-tec-cont{display:flex;gap:16px;flex-wrap:wrap;align-items:center;color:var(--txt2);font-size:13px}
+.okr-tec-cont>span{display:inline-flex;align-items:center;gap:5px}
+.okr-tec-cont b{color:var(--txt)}
+.okr-tec-lista{display:grid;gap:12px}
+.okr-tec-areabox{border:1px solid var(--glass-b);border-radius:14px;background:var(--glass);overflow:hidden}
+.okr-tec-areabox>h3{display:flex;align-items:center;gap:8px;margin:0;padding:10px 14px;font-size:13px;border-bottom:1px solid var(--glass-b)}
+.okr-tec-row{--rf:var(--txt3);display:grid;grid-template-columns:minmax(170px,1.5fr) 92px minmax(150px,1.1fr) minmax(150px,1fr) minmax(160px,1.5fr);gap:12px;align-items:center;width:100%;text-align:left;padding:10px 14px;border:0;border-left:3px solid var(--rf);border-bottom:1px solid var(--glass-b);background:none;color:var(--txt);font:inherit;font-size:13px;cursor:pointer}
+.okr-tec-row:last-child{border-bottom:0}
+.okr-tec-row:hover{background:rgba(56,182,255,.07)}
+.okr-tec-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.okr-tec-row[data-f=ok]{--rf:var(--tecf-ok)}.okr-tec-row[data-f=watch]{--rf:var(--tecf-watch)}.okr-tec-row[data-f=risk]{--rf:var(--tecf-risk)}.okr-tec-row[data-f=block]{--rf:var(--tecf-block)}
+.okr-tec-lnome{display:grid;gap:2px;min-width:0}
+.okr-tec-lnome b{font-size:14px}
+.okr-tec-lestado{display:inline-flex;align-items:center;gap:6px;color:var(--txt2);font-size:12px}
+.okr-tec-tipo{justify-self:start;font-size:11px;font-weight:700;padding:2px 10px;border-radius:999px;border:1px solid var(--glass-b);color:var(--txt2)}
+.okr-tec-tipo[data-t=Run]{color:var(--cyan,#7ec8e3)}.okr-tec-tipo[data-t=Grow]{color:var(--tecf-ok)}.okr-tec-tipo[data-t=Transform]{color:var(--tecf-block)}
+.okr-tec-lpessoas{display:flex;align-items:center;gap:8px;color:var(--txt2);font-size:12px;min-width:0}
+.okr-tec-av{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:#1f5fae;color:#f2f8ff;font-size:10px;font-weight:700}
+.okr-tec-lbarra{display:grid;gap:5px;font-size:12px;color:var(--txt2)}
+.okr-tec-trilho{display:flex;height:6px;border-radius:999px;background:rgba(var(--slate-rgb),.9);overflow:hidden}
+.okr-tec-trilho>i{display:block;height:100%}
+.okr-tec-trilho>i[data-f=ok]{background:var(--tecf-ok)}.okr-tec-trilho>i[data-f=watch]{background:var(--tecf-watch)}.okr-tec-trilho>i[data-f=risk]{background:var(--tecf-risk)}.okr-tec-trilho>i[data-f=block]{background:var(--tecf-block)}
+.okr-tec-ldecisao{font-size:12px;color:var(--txt2)}
+.okr-tec-ldecisao b{color:var(--warn)}
+@media (max-width:860px){
+  .okr-tec-row{grid-template-columns:1fr auto;grid-template-areas:"nome tipo" "pessoas pessoas" "barra barra" "decisao decisao";gap:6px 10px}
+  .okr-tec-lnome{grid-area:nome}.okr-tec-row>.okr-tec-tipo{grid-area:tipo}.okr-tec-lpessoas{grid-area:pessoas}.okr-tec-lbarra{grid-area:barra}.okr-tec-ldecisao{grid-area:decisao}
+  .okr-tec-ldecisao:empty{display:none}
+}
+/* modal da squad: classes do Radar (okr-sec, okr-nav-chip, okr-list-item) + o que é só daqui */
+.okr-tec-modal .okr-tec-ctx{color:var(--txt2);font-size:13px;margin:0 0 8px}
+.okr-tec-ajuda{margin:-2px 0 10px;color:var(--txt2);font-size:12px}
+.okr-tec-rot{margin:10px 0 6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--txt2)}
+.okr-tec-farois{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.okr-tec-fbtn{--ff:var(--txt3);display:grid;justify-items:center;gap:3px;padding:10px 6px;border:1px solid var(--glass-b);border-radius:12px;background:rgba(var(--ink-rgb),.4);color:var(--txt);font:inherit;cursor:pointer;text-align:center}
+.okr-tec-fbtn[data-f=ok]{--ff:var(--tecf-ok)}.okr-tec-fbtn[data-f=watch]{--ff:var(--tecf-watch)}.okr-tec-fbtn[data-f=risk]{--ff:var(--tecf-risk)}.okr-tec-fbtn[data-f=block]{--ff:var(--tecf-block)}
+.okr-tec-fbtn b{font-size:14px}
+.okr-tec-fbtn small{color:var(--txt2);font-size:11px}
+.okr-tec-fbtn:hover:not(:disabled){border-color:var(--ff)}
+.okr-tec-fbtn[aria-checked=true]{border:2px solid var(--ff);background:color-mix(in srgb,var(--ff) 18%,transparent)}
+.okr-tec-fbtn:disabled{cursor:default}
+.okr-tec-fbtn:disabled:not([aria-checked=true]){opacity:.5}
+.okr-tec-tipos{display:flex;gap:8px;flex-wrap:wrap}
+.okr-tec-tbtn{border:1px solid var(--glass-b);border-radius:999px;padding:6px 14px;min-height:34px;background:none;color:var(--txt2);font:inherit;font-size:13px;cursor:pointer}
+.okr-tec-tbtn[aria-pressed=true]{border:2px solid var(--accent);color:var(--txt);background:rgba(56,182,255,.14)}
+.okr-tec-tbtn:disabled{cursor:default}
+.okr-tec-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin-top:8px}
+.okr-tec-g2>.cheio{grid-column:1/-1}
+.okr-tec-campo{display:grid;gap:4px;min-width:0;font-size:12px;color:var(--txt2)}
+.okr-tec-campo input[readonly]{opacity:.7;cursor:not-allowed}
+.okr-tec-dica{font-size:11px;color:var(--txt3)}
+.okr-tec-mcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.okr-tec-mcard{display:grid;gap:8px;align-content:start;padding:10px;border:1px solid rgba(var(--sec-rgb),.3);border-radius:10px;background:rgba(var(--ink-rgb),.35)}
+.okr-tec-mcard h5{margin:0;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:rgb(var(--sec-rgb))}
+.okr-tec-cmp{font-size:12px;color:var(--txt2);min-height:1em}
+.okr-tec-cmp.ruim{color:var(--danger);font-weight:600}
+.okr-tec-eprow{display:grid;gap:8px;padding:10px;margin-bottom:8px;border:1px solid rgba(var(--sec-rgb),.3);border-radius:10px;background:rgba(var(--ink-rgb),.35)}
+.okr-tec-ep1{display:grid;grid-template-columns:auto minmax(0,1fr) 110px 132px auto;gap:8px;align-items:end}
+.okr-tec-ep1>.okr-tec-dot{margin-bottom:13px}
+.okr-tec-ep1>.okr-tec-herd{grid-column:2/-1;justify-self:start}
+.okr-tec-ep1 .pct .okr-tec-trilho{height:4px}
+.okr-tec-ep1 .pct .okr-tec-trilho>i{background:rgb(var(--sec-rgb))}
+.okr-tec-ep2{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 18px;padding-left:17px}
+.okr-tec-ep-datas{display:grid;grid-template-columns:repeat(2,140px);align-items:end;align-content:start;gap:6px 8px}
+.okr-tec-ep-datas>b,.okr-tec-atraso{grid-column:1/-1;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--txt2)}
+.okr-tec-atraso{text-transform:none;letter-spacing:0;font-size:12px;color:var(--warn)}
+.okr-tec-atraso[hidden]{display:none}
+.okr-tec-eprow.atrasou .okr-tec-ep-datas:last-child input[aria-label="Fim atual"]{border-color:var(--warn);color:var(--warn)}
+.okr-tec-modal .okr-list-item .okr-list-item-text{flex:1;min-width:0}
+.okr-tec-modal .pc-footer .okr-tec-status.erro{color:var(--danger)}
+@media (max-width:640px){
+  .okr-tec-farois{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .okr-tec-g2,.okr-tec-mcards{grid-template-columns:1fr}
+  .okr-tec-ep1{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"dot nome mais" "pct pct pct" "farol farol farol"}
+  .okr-tec-ep1>.okr-tec-dot{grid-area:dot}.okr-tec-ep1>.nome{grid-area:nome}.okr-tec-ep1>.pct{grid-area:pct}.okr-tec-ep1>.farol{grid-area:farol}.okr-tec-ep1>.okr-tec-mais-btn{grid-area:mais}.okr-tec-ep1>.okr-tec-herd{grid-column:1/-1}
+  .okr-tec-ep2{padding-left:0}
+  .okr-tec-ep-datas{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+}
+/* ⋯ + menu de contexto + toast com Desfazer */
+.okr-tec-mais-btn{background:none;border:1px solid transparent;border-radius:8px;color:var(--txt2);min-width:32px;min-height:32px;font-size:18px;line-height:1;padding:0 6px;cursor:pointer}
+.okr-tec-mais-btn:hover,.okr-tec-mais-btn[aria-expanded=true]{border-color:var(--glass-b);color:var(--txt);background:rgba(var(--slate-rgb),.6)}
+.okr-tec-menu{position:fixed;z-index:1000;min-width:210px;max-width:min(300px,calc(100vw - 16px));padding:6px;border:1px solid var(--glass-b);border-radius:12px;background:rgba(var(--ink-rgb),.98);box-shadow:0 10px 30px rgba(0,0,0,.35);display:grid;gap:2px}
+.okr-tec-menu button{font:inherit;font-size:13px;text-align:left;display:grid;gap:1px;padding:8px 10px;border:0;border-radius:8px;background:none;color:var(--txt);cursor:pointer}
+.okr-tec-menu button small{font-size:11px;color:var(--txt2)}
+.okr-tec-menu button:hover:not(:disabled),.okr-tec-menu button:focus{background:rgba(56,182,255,.16);outline:none}
+.okr-tec-menu button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.okr-tec-menu button:disabled{opacity:.55;cursor:default}
+.okr-tec-menu button.perigo{color:var(--danger)}
+.okr-tec-menu hr{border:0;border-top:1px solid var(--glass-b);margin:4px 2px}
+.toast.okr-tec-toast-acao{pointer-events:auto}
+.okr-tec-desfazer{background:none;border:0;color:var(--accent);font:inherit;font-weight:700;text-decoration:underline;margin-left:8px;cursor:pointer;padding:4px}
+body:has(.pc-modal-ov.open) .toast.okr-tec-toast-acao{bottom:84px}
+@media (hover:none) and (pointer:coarse){.okr-tec-mais-btn{min-width:44px;min-height:44px}.okr-tec-menu button{min-height:44px}.okr-tec-pill{min-height:44px}
+  /* toque: campos de 16 px (o iOS não dá zoom ao focar) e alvos de 44 px no modal da squad */
+  .okr-tec-modal .okr-input,.okr-tec-modal select{font-size:16px;min-height:44px}
+  .okr-tec-modal .okr-tec-tbtn,.okr-tec-modal .okr-tec-fbtn,.okr-tec-modal .btn,.okr-tec-modal .x-btn,.okr-tec-modal .okr-nav-chip{min-height:44px}
+  .okr-tec-modal .x-btn{min-width:44px}
+  #okr-tec-wrap .okr-tec-filtros .pt-filter-input{font-size:16px;min-height:44px}}
+</style>
 </head>
 <body>
 
@@ -1722,7 +1927,12 @@ window.MARE_SO_HERING = true;
          OKR (Objetivos · Calendário · Dashboard · Anotações · Agente Ágil — uma por vez, via _okrSetView), (3) filtros/estatísticas (só na aba Objetivos). Ajuda, guia, visualizadores e gerências
          ficam no menu ⋯ Mais. Os ids dos botões foram mantidos (okr-cal-btn, okr-historico-btn, okr-notas-btn, okr-novo-btn, okr-viewers-btn). -->
     <div class="okr-head">
-      <div class="okr-head-tit"><div class="okr-head-k">🎯 Objetivos estratégicos</div><h2 id="okr-titulo-aba" class="okr-head-t"><img class="rdr-logo" src="radar-logo.png" alt="📡"> Radar — Objetivos estratégicos</h2></div>
+      <div class="okr-head-tit">
+        <!-- 🗂️ Quadros (30/11/2026, pedido do Caio: "visões separadas, como no Maré, e quem está nos dois passeia entre eles"): Digital e Tecnologia. O botão só aparece para quem tem acesso à Tecnologia (OkrTec). -->
+        <div class="okr-head-k okr-so-digital">🎯 Objetivos estratégicos</div><div class="okr-head-k okr-so-tec">🛰️ Acompanhamento de entregas</div>
+        <div class="okr-head-linha"><h2 id="okr-titulo-aba" class="okr-head-t okr-so-digital"><img class="rdr-logo" src="radar-logo.png" alt="📡"> Radar — Objetivos estratégicos</h2><h2 class="okr-head-t okr-so-tec">Tecnologia</h2>
+        <button type="button" class="okr-espaco-btn" id="okr-espaco-btn" hidden aria-haspopup="menu" aria-expanded="false" aria-label="Trocar de quadro: Digital ou Tecnologia">🗂️ Trocar quadro ▾</button></div>
+      </div>
       <div class="okr-head-acoes">
         <a href="okr-apresentacao.slide.html" target="_blank" rel="noopener" class="btn btn-sm okr-btn-apr" title="Abre a tela de apresentação (1 slide por Objetivo) em outra aba">🎥 Apresentação</a>
         <button type="button" class="btn btn-sm" id="okr-sonar-btn" onclick="_okrSonarAbrir()" aria-haspopup="dialog" title="Sonar: buscar Objetivos, Marcos, cards do Maré e a Ajuda (Ctrl+K)" aria-label="Sonar: buscar">🔍 Sonar</button>
@@ -1748,6 +1958,7 @@ window.MARE_SO_HERING = true;
       <button type="button" role="tab" id="okr-notas-btn" aria-selected="false" onclick="_okrSetView('notas')">📋 Anotações</button>
       <button type="button" role="tab" id="okr-cards-btn" aria-selected="false" onclick="_okrSetView('cards')" title="Cards do board marcados com o badge 🎯 OKR">🔗 Cards</button>
       <button type="button" role="tab" id="okr-ds-btn" aria-selected="false" onclick="_okrSetView('datastudio')" title="Painéis do Looker Studio (Data Studio) ao vivo">📈 Data Studio</button>
+      <button type="button" role="tab" id="okr-tec-btn" aria-selected="false" aria-controls="okr-tec-wrap" onclick="_okrSetView('tecnologia')" hidden>🛰️ Tecnologia</button>
     </div>
     <div class="okr-toolbar" id="okr-toolbar">
       <input type="text" id="okr-filter-texto" class="pt-filter-input" placeholder="🔎 Buscar objetivo…" oninput="_okrSetFilter('texto', this.value)" style="flex:1;min-width:200px;">
@@ -1810,6 +2021,7 @@ window.MARE_SO_HERING = true;
 
     <!-- 📈 Data Studio (Looker Studio incorporado) — lê kanban/okr/datastudio SÓ quando a aba é aberta (zero bytes no boot do Radar). -->
     <div id="okr-ds-wrap" style="display:none;"><div id="okr-ds-root"></div></div>
+    <section id="okr-tec-wrap" role="tabpanel" aria-labelledby="okr-tec-btn" hidden></section>
 
   </div><!-- /ppane-okr -->
 
@@ -2118,7 +2330,7 @@ window.MARE_SO_HERING = true;
   </div>
 </div>
 
-<div class="version">v2.155 · okr</div>
+<div class="version">v2.162 · okr</div>
 
 <!-- FIREBASE SDK -->
 <script type="module">
@@ -2170,7 +2382,7 @@ window.dispatchEvent(new Event('fb-ready'));
 onAuthStateChanged(auth,user=>{ window.dispatchEvent(new CustomEvent('auth-change',{detail:user})); });
 </script>
 <script src="mare-notif.js?v=54"></script>
-<script src="mare-dicas.js?v=20"></script>
+<script src="mare-dicas.js?v=21"></script>
 <script src="mare-sonar.js?v=8"></script>
 
 <script>
@@ -2943,7 +3155,12 @@ function _okrTryOpenFromUrl(){
     _okrAbrirAgente();
     return;
   }
-  if(alvo==='notas'){ _okrIrParaNotas(); return; }   // notificação de @menção nas Anotações da reunião
+  if(alvo==='notas'){ _okrIrParaNotas(); return; }
+  if(alvo==='tecnologia'){   // 🔗 okr.html?okr=tecnologia[&per=<id>] — link próprio da aba Tecnologia
+    if(!OkrTec.decidido){ _okrUrlOpenAttempted = false; return; }   // ainda não se sabe se a pessoa tem acesso: o OkrTec chama de novo
+    if(document.getElementById('okr-tec-btn').hidden){ showToast('🛰️ O acompanhamento de Tecnologia é restrito: peça acesso a um gestor (Caio ou Rafael).'); return; }
+    _okrEntrarTorre(_okrMinhaEhGeral() ? 'global' : _okrMinhaTorre(), false); _okrSetView('tecnologia'); return;
+  }   // notificação de @menção nas Anotações da reunião
   if(alvo==='datastudio'){ _okrEntrarTorre(_okrMinhaEhGeral() ? 'global' : _okrMinhaTorre(), false); _okrSetView('datastudio'); return; }
   if(okrObjetivos[alvo]){ _okrEntrarTorre(_okrTorreDe(okrObjetivos[alvo]), false); openOkrObjetivo(alvo); }   // a torre do Objetivo fica por trás do modal
   else showToast('⚠ Esse Objetivo não foi encontrado — pode ter sido excluído ou arquivado.');
@@ -3877,8 +4094,582 @@ function _okrNotifyMencao(uids, texto, data){
 // / Central Agente Ágil / Anotações da reunião) — nunca duas juntas.
 // _okrSetView() é o único ponto que decide isso; os toggles individuais só
 // chamam ela.
+// 🛰️ Acompanhamento de Tecnologia. A autorização final é do RTDB.
+const OkrTec = (()=>{
+  const base='kanban/tec', idOk=/^[a-z0-9_-]{1,40}$/;
+  const areas=['Varejo Físico, B2B e Digital','RetailSync','Cross','Dados','Sistemas internos','Governança de TI'];
+  const farois={ok:'No prazo',watch:'Em atenção',risk:'Crítico',block:'Impedido'};   // a ORDEM é o peso na tendência: Impedido é o pior (T7)
+  const tipos={Run:'Run',Grow:'Grow',Transform:'Transform'};
+  const textos=[['po','PO / PM',80],['techLead','Tech lead',80],['objetivo','Objetivo',160],['iniciativa','Iniciativa',120],['valorEsperado','Valor esperado',120],['valorRealizado','Valor realizado',120],['decisao','Decisão pendente',200]];
+  const metricas=[['entrega','Entrega',[['previsib','Previsibilidade (%)',100],['leadTime','Lead time (dias)',365]]],['estabilidade','Estabilidade',[['incidentes','Incidentes',999],['falhaMudanca','Falha em mudanças (%)',100]]],['custo','Custo',[['usado','Orçamento usado (%)',500],['avanco','Avanço do escopo (%)',100]]]];
+  const listas=[['entregas','Entregas do período'],['proximas','Próximas entregas'],['riscos','Riscos, bloqueios e decisões']];
+  const tab=document.getElementById('okr-tec-btn'), host=document.getElementById('okr-tec-wrap');
+  let sessao=null;
+  const ref=path=>window._ref(window._db,path);
+  const ler=path=>window._get(ref(path)).then(s=>s.val()||{});
+  const get=path=>ler(base+'/'+path);
+  const valido=s=>sessao===s && window._currentUser?.uid===s.uid;
+  function el(tag,pai,texto,classe){
+    const node=document.createElement(tag);
+    if(texto!=null) node.textContent=texto;
+    if(classe) node.className=classe;
+    pai.append(node);
+    return node;
+  }
+  function botao(pai,texto,acao){
+    const b=el('button',pai,texto,'btn btn-sm');
+    b.type='button'; b.onclick=acao;
+    return b;
+  }
+  function campo(pai,nome,valor,opts={}){
+    const label=el('label',pai,nome);
+    const node=el(opts.opcoes?'select':opts.lista?'textarea':'input',label,null,'pt-filter-input');
+    if(opts.opcoes) for(const [id,txt] of Object.entries(opts.opcoes)) el('option',node,txt).value=id;
+    else if(!opts.lista) node.type=opts.tipo||'text';
+    if(opts.max!=null){
+      if(opts.tipo==='number'){ node.min=0; node.max=opts.max; node.step='any'; }
+      else node.maxLength=opts.max;
+    }
+    node.setAttribute('aria-label',nome);
+    node.required=!!opts.obrigatorio;
+    node.value=valor??'';
+    return node;
+  }
+  function validarOrdem(inicio,fim){
+    const verifica=()=>fim.setCustomValidity(inicio.value && fim.value && inicio.value>fim.value?'O fim deve ser igual ou posterior ao início.':'');
+    inicio.oninput=fim.oninput=verifica; verifica();
+  }
+  function grupo(pai,nome){
+    const box=el('fieldset',pai,null,'okr-tec-box');
+    el('legend',box,nome);
+    return el('div',box,null,'okr-tec-grid');
+  }
+  function formulario(pai,s,titulo,salvar){
+    const form=el('form',pai,null,'okr-tec-form');
+    const status=el('p',form,null,'okr-tec-status'); status.setAttribute('role','status');
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      if(!valido(s) || s.salvando) return;
+      s.salvando=true;
+      const b=form.querySelector('button[type=submit]'); b.disabled=true;
+      try{ await salvar(); }
+      catch(err){ status.textContent=err instanceof TypeError?err.message:'Não foi possível salvar. Confira seu acesso e se o período continua aberto.'; }
+      finally{ s.salvando=false; b.disabled=false; }
+    };
+    const concluir=()=>{
+      const b=el('button',form,titulo,'btn btn-p btn-sm'); b.type='submit';
+    };
+    return {form,status,concluir};
+  }
+  function gravar(path,value){ return window._set(ref(base+'/'+path),value); }
+  function atualizar(mapa){ return window._update(ref(base),mapa); }
+  function ordenar(periodos){
+    return Object.entries(periodos).sort((a,b)=>b[1].inicio.localeCompare(a[1].inicio)||b[1].criadoEm-a[1].criadoEm);
+  }
+  function limpar(){
+    sessao=null; tab.hidden=true; host.hidden=true; host.replaceChildren();
+    espBtn.hidden=true; document.body.classList.remove('okr-espaco-tec');
+  }
+  // 🗂️ Trocar quadro (Digital × Tecnologia), no padrão do seletor de squad do Maré: lembra o último quadro (por navegador) e põe/tira ?okr=tecnologia da URL
+  const espBtn=document.getElementById('okr-espaco-btn');
+  function trocarQuadro(q){
+    try{ localStorage.setItem('okr_quadro',q); }catch(e){}
+    try{ const u=new URL(location.href); if(q==='tecnologia') u.searchParams.set('okr','tecnologia'); else { u.searchParams.delete('okr'); u.searchParams.delete('per'); } history.replaceState(history.state,'',u); }catch(e){}
+    _okrSetView(q==='tecnologia'?'tecnologia':'objetivos');
+  }
+  espBtn.onclick=()=>{
+    if(menuAberto?.origem===espBtn){ fecharMenu(true); return; }
+    const s=sessao, noTec=document.body.classList.contains('okr-espaco-tec');
+    const papel=!s?'':s.gestor?'gestor':Object.values(s.config?.editores||{}).some(x=>x?.[s.uid]===true)?'edita':'leitura';
+    abrirMenu(espBtn,[
+      {rot:(noTec?'':'✓ ')+'🎯 Digital · Objetivos estratégicos',off:noTec?false:'Você está aqui',ao:()=>trocarQuadro('digital')},
+      {rot:(noTec?'✓ ':'')+'🛰️ Tecnologia · Acompanhamento de entregas'+(papel?' ('+papel+')':''),off:noTec?'Você está aqui':false,ao:()=>trocarQuadro('tecnologia')}]);
+  };
+  // 🔗 Link próprio da aba (?okr=tecnologia[&per=<id>]): a aba só aparece depois de saber se a pessoa tem acesso (assíncrono),
+  // então o link espera essa decisão (decidido) — e _okrTryOpenFromUrl é chamado de novo quando ela sai.
+  let decidido=false;
+  const decidir=()=>{ decidido=true; try{ if(typeof _okrTryOpenFromUrl==='function') _okrTryOpenFromUrl(); }catch(e){}
+    try{ if(!tab.hidden && !new URLSearchParams(location.search).get('okr') && localStorage.getItem('okr_quadro')==='tecnologia' && host.hidden) _okrSetView('tecnologia'); }catch(e){} };
+  function link(per){
+    const u=new URL(location.pathname, location.origin);
+    u.searchParams.set('okr','tecnologia'); if(per) u.searchParams.set('per',per);
+    return u.href;
+  }
+  async function iniciar(user){
+    if(sessao?.uid===user.uid) return;
+    limpar();
+    try{ await iniciarSessao(user); } finally { decidir(); }
+  }
+  async function iniciarSessao(user){
+    if(window._isPainelViewer || !user.email?.endsWith('@ciahering.com.br')) return;
+    const s=sessao={uid:user.uid,config:null,periodos:{},per:'',rel:{},anterior:{},gestor:false,adm:false};
+    // Somente o próprio papel pode habilitar o fechamento. O acesso a config
+    // vem da regra, com a exceção explícita de ADM que só lê períodos.
+    const [config,perfil]=await Promise.all([
+      get('config').catch(()=>null),
+      ler('kanban/usuarios/'+user.uid+'/role').catch(()=>null)
+    ]);
+    if(!valido(s)) return;
+    s.gestor=config!==null && (config.gestores?.[s.uid]===true || user.email==='caio.soares@ciahering.com.br');
+    s.adm=perfil==='adm';
+    s.config=config;
+    if(!config){
+      if(!s.adm || !await get('periodos').catch(()=>null) || !valido(s)) return;
+    }
+    tab.hidden=false; espBtn.hidden=false;
+  }
+  async function abrir(){
+    const s=sessao;
+    if(!s || tab.hidden || s.salvando) return;
+    const req={}; s.req=req;
+    s.abertosK=new Set([...host.querySelectorAll('details[data-k][open]')].map(d=>d.dataset.k));   // o "Carregando…" limpa a aba antes do render
+    host.replaceChildren(); el('p',host,'Carregando acompanhamento…');
+    try {
+      const periodos=await get('periodos');
+      if(!valido(s)||s.req!==req) return;
+      s.periodos=periodos;
+      if(!s.per && !s.linkUsado){ s.linkUsado=true; const q=new URLSearchParams(location.search); if(q.get('okr')==='tecnologia' && idOk.test(q.get('per')||'') && s.periodos[q.get('per')]) s.per=q.get('per'); }   // ?per= do link
+      if(!s.periodos[s.per]) s.per=ordenar(s.periodos).find(([,p])=>p.status==='aberto')?.[0]||ordenar(s.periodos)[0]?.[0]||'';
+      const anterior=s.periodos[s.per]?.anterior;
+      const [rel,ant]=s.config && s.per ? await Promise.all([get('relatorios/'+s.per),anterior?get('relatorios/'+anterior):{}]) : [{},{}];
+      if(!valido(s)||s.req!==req) return;
+      s.rel=rel; s.anterior=ant; render(s);
+    }catch(err){
+      if(!valido(s)||s.req!==req) return;
+      if(/permission.denied/i.test(String(err?.code||err?.message||''))){
+        const estavaAberta=!host.hidden;
+        limpar();
+        if(estavaAberta) _okrSetView('objetivos');
+        return;
+      }
+      host.replaceChildren();
+      el('p',host,'Não foi possível carregar o acompanhamento.');
+      botao(host,'Tentar novamente',abrir);
+    }
+  }
+  // ═══ Ficha viva + Gestão numa tela (decisões T8/T9, 30/11/2026) ═══
+  // Cada valor se edita no lugar e grava sozinho ao sair do campo; a ficha NÃO é redesenhada depois da própria gravação
+  // (redesenhar a cada Tab perdia foco e o que já se digitava no campo seguinte). Escrita por campo: info/<campo> + autor/hora,
+  // assim gestor e responsável mexendo em campos diferentes não se sobrescrevem.
+  const meta=s=>({atualizadoPor:s.uid,atualizadoEm:Date.now()});
+  function marca(pai){ const m=el('span',pai,null,'okr-tec-salvo'); m.setAttribute('role','status'); m.setAttribute('aria-live','polite'); return m; }
+  async function salvarCom(s,m,mapa,depois){
+    if(!valido(s)) return false;
+    m.textContent='salvando…'; m.dataset.e='ok';
+    try{ await atualizar(mapa); if(!valido(s)) return false; m.textContent='✓ salvo'; if(depois) depois(); return true; }
+    catch(err){
+      if(!valido(s)) return false;
+      const fechado=/permission/i.test(String(err?.code||err?.message||''));
+      m.replaceChildren(); m.dataset.e='erro'; m.append(fechado?'⚠ não salvo: o banco recusou (confira o período e o plano)':'⚠ não salvo');
+      const b=el('button',m,'tentar de novo','okr-tec-link'); b.type='button'; b.onclick=()=>salvarCom(s,m,mapa,depois);
+      return false;
+    }
+  }
+  function vivo(node,ao){   // grava ao sair do campo (ou ao mudar um select), só se o valor mudou
+    let antes=node.value;
+    const ir=()=>{ if(node.value===antes) return; if(node.checkValidity && !node.checkValidity()){ node.reportValidity?.(); return; } const v=node.value; ao(v).then(ok=>{ if(ok) antes=v; }); };
+    node.addEventListener(node.tagName==='SELECT'?'change':'blur',ir);
+    return node;
+  }
+  function listaTxt(o){ return Object.values(o||{}).join('\n'); }
+  function listaArr(v){ const it=v.split('\n').map(t=>t.trim()).filter(Boolean); if(it.length>100 || it.some(t=>t.length>200)) throw new TypeError('Use até 100 linhas de 200 caracteres.'); return it.length?it:null; }
+
+  // ═══ Lista de squads no padrão da aba Digital + modal no padrão do Objetivo (30/11/2026) ═══
+  // Pedido do Caio: "uma experiência muito parecida com a aba Digital, mas em formato de lista" e "usa as cores para diferenciar, que nem no Radar".
+  // O modal usa as classes REAIS do Radar (pc-modal, okr-nav-chip, okr-sec + okr-sec-ind/ating/marco/prog/next/risco), então as cores são as do Radar nos 3 temas.
+  // Salvar grava SÓ o que mudou, campo a campo (info/<campo> e epics/<eN>) — duas pessoas em campos diferentes não se sobrescrevem.
+  const FAROL_DICA={ok:'Andando como planejado',watch:'Há risco, ainda sem atraso',risk:'Atrasou ou vai atrasar',block:'Parado por algo de fora'};
+  const TIPO_DICA={Run:'mantém',Grow:'melhora',Transform:'cria'};
+  const iniciais=n=>String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join('')||'?';
+  const filtro={q:'',area:'',farol:'',minhas:false};
+  const podeEditar=(s,id,per)=>per?.status==='aberto' && (s.gestor || (s.config?.acesso?.[s.uid]===true && s.config?.editores?.[id]?.[s.uid]===true));
+  function haQuanto(ts){ if(typeof ts!=='number' || ts<1e12) return ''; const d=Math.floor((Date.now()-ts)/86400000); return d<=0?'hoje':d===1?'ontem':'há '+d+' dias'; }
+  // ─── Menu de contexto (⋯ e botão direito) e toast com "Desfazer" — mesmo desenho da página de teste (#2077) ───
+  let menuAberto=null;
+  function fecharMenu(focar){ if(!menuAberto) return; const {node,origem}=menuAberto; menuAberto=null; node.remove(); origem.setAttribute('aria-expanded','false'); if(focar) origem.focus({preventScroll:true}); }
+  function abrirMenu(origem,itens,x,y){
+    fecharMenu(false);
+    const m=el('div',document.body,null,'okr-tec-menu'); m.setAttribute('role','menu'); m.setAttribute('aria-label',origem.getAttribute('aria-label')||'Ações');
+    for(const it of itens){ if(it==='-'){ el('hr',m); continue; }
+      const b=el('button',m,it.rot,it.perigo?'perigo':null); b.type='button'; b.setAttribute('role','menuitem');
+      if(it.off){ b.disabled=true; if(typeof it.off==='string'){ b.title=it.off; el('small',b,it.off); } }
+      b.onclick=()=>{ fecharMenu(false); it.ao(); }; }
+    const r=origem.getBoundingClientRect(); let left=x ?? r.right-m.offsetWidth, top=y ?? r.bottom+4;
+    left=Math.max(8,Math.min(left,innerWidth-m.offsetWidth-8));
+    if(top+m.offsetHeight>innerHeight-8) top=Math.max(8,(y ?? r.top)-m.offsetHeight-4);
+    m.style.left=left+'px'; m.style.top=top+'px';
+    menuAberto={node:m,origem,dx:left-r.left,dy:top-r.top}; origem.setAttribute('aria-expanded','true');
+    const bs=[...m.querySelectorAll('button:not(:disabled)')]; bs[0]?.focus({preventScroll:true});
+    m.addEventListener('keydown',e=>{ const i=bs.indexOf(document.activeElement);
+      if(e.key==='ArrowDown'){ e.preventDefault(); bs[(i+1)%bs.length]?.focus({preventScroll:true}); }
+      else if(e.key==='ArrowUp'){ e.preventDefault(); bs[(i-1+bs.length)%bs.length]?.focus({preventScroll:true}); }
+      else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); fecharMenu(true); }
+      else if(e.key==='Tab'){ e.preventDefault(); fecharMenu(true); } });
+  }
+  document.addEventListener('pointerdown',e=>{ if(menuAberto && !menuAberto.node.contains(e.target) && !menuAberto.origem.contains(e.target)) fecharMenu(false); },true);
+  // rolar a ficha leva o menu junto com o ⋯ (fecha só se o ⋯ sair da tela)
+  document.addEventListener('scroll',e=>{ if(!menuAberto || menuAberto.node.contains(e.target)) return; const r=menuAberto.origem.getBoundingClientRect();
+    if(r.bottom<0 || r.top>innerHeight){ fecharMenu(false); return; } menuAberto.node.style.left=(r.left+menuAberto.dx)+'px'; menuAberto.node.style.top=(r.top+menuAberto.dy)+'px'; },true);
+  addEventListener('resize',()=>fecharMenu(false));
+  function maisBtn(linha,nome,itens){
+    const b=el('button',linha,'⋯','okr-tec-mais-btn'); b.type='button'; b.setAttribute('aria-label','Mais ações: '+nome); b.setAttribute('aria-haspopup','menu'); b.setAttribute('aria-expanded','false');
+    b.onclick=()=>{ if(menuAberto?.origem===b) fecharMenu(true); else abrirMenu(b,itens()); };
+    linha.addEventListener('contextmenu',e=>{ if(e.target.closest('input,select,textarea')) return; e.preventDefault(); const teclado=!e.clientX&&!e.clientY; abrirMenu(b,itens(),teclado?undefined:e.clientX,teclado?undefined:e.clientY); });
+    return b;
+  }
+  function toastDesfazer(txt,desfazer){
+    const t=document.getElementById('toast'); t.replaceChildren(txt); const b=el('button',t,'Desfazer','okr-tec-desfazer'); b.type='button';
+    b.onclick=()=>{ t.classList.remove('show','okr-tec-toast-acao'); desfazer(); };
+    t.classList.add('show','okr-tec-toast-acao'); clearTimeout(t._timer); t._timer=setTimeout(()=>t.classList.remove('show','okr-tec-toast-acao'),6000);
+  }
+  function listaSquads(pai,s,per){
+    const todas=Object.entries(s.config?.squads||{}).filter(([id,q])=>q.ativo!==false || s.rel[id]);
+    if(!todas.length){ el('p',pai,s.gestor?'Nenhuma squad cadastrada. Cadastre em ⚙️ Gestão do acompanhamento.':'Nenhuma squad cadastrada neste acompanhamento.','okr-tec-ctx'); return; }
+    const info=id=>s.rel[id]?.info||null;
+    // filtros (como a barra da Digital)
+    const fb=el('div',pai,null,'okr-tec-filtros');
+    const busca=el('input',fb,null,'pt-filter-input'); busca.type='search'; busca.placeholder='🔎 Buscar squad…'; busca.setAttribute('aria-label','Buscar squad'); busca.value=filtro.q;
+    const fa=el('select',fb,null,'pt-filter-input'); fa.setAttribute('aria-label','Filtrar por área'); el('option',fa,'Todas as áreas').value='';
+    for(const a of areas) if(todas.some(([,q])=>q.area===a)) el('option',fa,a).value=a; fa.value=filtro.area;
+    const ff=el('select',fb,null,'pt-filter-input'); ff.setAttribute('aria-label','Filtrar por farol');
+    for(const [v,t] of [['','Todos os faróis'],['ok','🟢 No prazo'],['watch','🟡 Em atenção'],['risk','🔴 Crítico'],['block','🟣 Impedido'],['alerta','⚠️ Atenção, crítica ou impedida'],['none','⚪ Sem relatório']]) el('option',ff,t).value=v; ff.value=filtro.farol;
+    // ⭐ Pra você
+    const pv=el('div',pai,null,'okr-tec-pravoce'); el('b',pv,'⭐ PRA VOCÊ');
+    const minhas=todas.filter(([id])=>s.config?.editores?.[id]?.[s.uid]===true);
+    const alerta=todas.filter(([id])=>['watch','risk','block'].includes(info(id)?.farol));
+    const sem=todas.filter(([id])=>!info(id)?.farol);
+    const pill=(txt,ao)=>{ const b=el('button',pv,txt,'okr-tec-pill'); b.type='button'; b.onclick=ao; return b; };
+    // 1 squad sua: abre direto; várias: liga/desliga o filtro "só as minhas" (aria-pressed mostra o estado)
+    if(minhas.length){ const b=pill('✏️ '+minhas.length+(minhas.length>1?' squads suas':' squad sua'),()=>{ if(minhas.length===1){ abrirModal(s,minhas[0][0]); return; } filtro.minhas=!filtro.minhas; b.setAttribute('aria-pressed',String(filtro.minhas)); desenhar(); });
+      if(minhas.length>1) b.setAttribute('aria-pressed',String(filtro.minhas)); }
+    pill('⚠️ '+alerta.length+' em atenção, crítica ou impedida',()=>{ filtro.farol='alerta'; ff.value='alerta'; desenhar(); });
+    pill('⚪ '+sem.length+' sem relatório',()=>{ filtro.farol='none'; ff.value='none'; desenhar(); });
+    // contadores por farol
+    const cont=el('div',pai,null,'okr-tec-cont');
+    const c=(n,t,f)=>{ const x=el('span',cont); if(f) el('i',x,null,'okr-tec-dot').dataset.f=f; el('b',x,String(n),'tabnum'); x.append(' '+t); };
+    c(todas.length,'squads'); for(const [f,t] of Object.entries(farois)) c(todas.filter(([id])=>info(id)?.farol===f).length,t.toLowerCase(),f); c(sem.length,'sem relatório','none');
+    const corpo=el('div',pai,null,'okr-tec-lista');
+    function desenhar(){
+      corpo.replaceChildren();
+      const q=filtro.q.trim().toLocaleLowerCase('pt-BR');
+      const casa=id=>{ const f=info(id)?.farol, v=filtro.farol; return !v || (v==='none'?!f : v==='alerta'?['watch','risk','block'].includes(f) : f===v); };
+      const vis=todas.filter(([id,sq])=>(!q||String(sq.nome).toLocaleLowerCase('pt-BR').includes(q)) && (!filtro.area||sq.area===filtro.area) && casa(id) && (!filtro.minhas||s.config?.editores?.[id]?.[s.uid]===true));
+      if(!vis.length){ el('p',corpo,'Nenhuma squad com esses filtros.','okr-tec-ctx'); return; }
+      const idx=a=>{const i=areas.indexOf(a);return i<0?99:i;};
+      vis.sort((a,b)=>idx(a[1].area)-idx(b[1].area)||(a[1].ordem||0)-(b[1].ordem||0)||a[1].nome.localeCompare(b[1].nome));
+      let box=null, areaAtual=null;
+      for(const [id,sq] of vis){
+        if(sq.area!==areaAtual){ areaAtual=sq.area; box=el('section',corpo,null,'okr-tec-areabox'); const t=el('h3',box,(sq.area||'Sem área')+' '); el('span',t,String(vis.filter(([,x])=>x.area===sq.area).length),'okr-sec-count'); }
+        const i=info(id)||{}, eps=Object.values(s.rel[id]?.epics||{}), f=i.farol||'none';
+        const r=el('button',box,null,'okr-tec-row'); r.type='button'; r.dataset.f=f; r.dataset.sq=id; r.onclick=()=>abrirModal(s,id);
+        r.setAttribute('aria-label','Abrir '+sq.nome+' — '+(farois[i.farol]||'sem relatório'));
+        const nm=el('span',r,null,'okr-tec-lnome'); el('b',nm,sq.nome+(s.config?.editores?.[id]?.[s.uid]?' ✏️':''));
+        const es=el('span',nm,null,'okr-tec-lestado'); el('i',es,null,'okr-tec-dot').dataset.f=f; const quando=haQuanto(i.atualizadoEm); es.append((farois[i.farol]||'Sem relatório')+(quando?' · atualizado '+quando:''));
+        const tp=el('span',r,i.tipo||'—','okr-tec-tipo'); tp.dataset.t=i.tipo||''; if(i.tipo) tp.title=i.tipo+' '+TIPO_DICA[i.tipo];
+        const ps=el('span',r,null,'okr-tec-lpessoas'); if(i.po){ el('span',ps,iniciais(i.po),'okr-tec-av'); el('span',ps,i.po+(i.techLead?' · '+i.techLead:'')); } else ps.textContent='—';
+        const br=el('span',r,null,'okr-tec-lbarra'); br.append(eps.length? eps.length+' epic'+(eps.length>1?'s':'')+' · '+eps.filter(e=>e.farol==='ok').length+' no prazo' : 'Sem epics');
+        const tr=el('span',br,null,'okr-tec-trilho'); for(const k of Object.keys(farois)){ const n=eps.filter(e=>e.farol===k).length; if(n){ const x=el('i',tr); x.dataset.f=k; x.style.width=(100*n/eps.length)+'%'; } }
+        const d=el('span',r,null,'okr-tec-ldecisao'); if(i.decisao){ el('b',d,'Decisão: '); d.append(i.decisao); } else if(i.riscos && Object.values(i.riscos)[0]) d.textContent='Risco: '+Object.values(i.riscos)[0];
+      }
+    }
+    busca.oninput=()=>{ filtro.q=busca.value; desenhar(); };
+    fa.onchange=()=>{ filtro.area=fa.value; desenhar(); };
+    ff.onchange=()=>{ filtro.farol=ff.value; desenhar(); };
+    desenhar();
+  }
+
+  // ─── Modal da squad ───
+  let modal=null, aberto=null;
+  function garantirModal(){
+    if(modal) return modal;
+    const ov=document.createElement('div'); ov.className='pc-modal-ov'; ov.id='okr-tec-ov'; ov.onclick=e=>{ if(e.target===ov) fecharModal(); };
+    const m=el('div',ov,null,'pc-modal okr-tec-modal'); m.style.width='min(820px,96vw)'; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); m.setAttribute('aria-labelledby','okr-tec-mtit');
+    const hd=el('div',m,null,'pc-modal-hd'); const tit=el('div',hd,null,'pc-modal-hd-title'); tit.id='okr-tec-mtit';
+    const x=el('button',hd,'✕','x-btn'); x.type='button'; x.setAttribute('aria-label','Fechar'); x.onclick=()=>fecharModal();
+    const nav=el('div',m,null,'okr-nav'); const body=el('div',m,null,'pc-modal-body'); body.classList.add('okr-tec-mbody'); const ft=el('div',m,null,'pc-footer');
+    document.body.append(ov);
+    document.addEventListener('keydown',e=>{ if(e.key==='Escape' && ov.classList.contains('open')) fecharModal(); });
+    return modal={ov,m,tit,nav,body,ft,x};
+  }
+  async function fecharModal(forcar){
+    if(!aberto) return;
+    fecharMenu(false);
+    if(!forcar && aberto.mudou() && !await uiConfirm('Descartar o que você mudou nesta squad?',{danger:true,okText:'Descartar'})) return;
+    modal.ov.classList.remove('open'); const volta=aberto.volta; aberto=null; volta?.focus?.();
+  }
+  function abrirModal(s,id){
+    const M=garantirModal(), per=s.periodos[s.per], q=s.config?.squads?.[id]||{nome:id};
+    const rel=s.rel[id]||{}, ant=s.anterior[id]||{}, editar=podeEditar(s,id,per);
+    const orig=JSON.parse(JSON.stringify(rel.info||{})), origEp=JSON.parse(JSON.stringify(rel.epics||{}));
+    const r={...JSON.parse(JSON.stringify(orig))};
+    if(!r.tipo) r.tipo=ant.info?.tipo||'Run';
+    for(const [k] of listas) r[k]=Object.values(r[k]||{});
+    const eps=JSON.parse(JSON.stringify(origEp));
+    const herdados=new Set(); if(editar) for(const [eid,e] of Object.entries(ant.epics||{})) if(!eps[eid]){ eps[eid]={...e}; herdados.add(eid); }   // os epics do período anterior vêm com o mesmo id e o mesmo plano
+    const apagados=new Set();
+    const mudou=()=>JSON.stringify(normInfo(r))!==JSON.stringify(normInfo(orig)) || Object.keys(eps).some(k=>!origEp[k]&&!herdados.has(k) || (origEp[k] && JSON.stringify(eps[k])!==JSON.stringify(origEp[k]))) || apagados.size>0;
+    const mudouRef=mudou; aberto={volta:document.activeElement,mudou};
+    const P='relatorios/'+s.per+'/'+id;
+    function secao(cls,ico,titulo,ajuda,cont){ const sec=el('section',M.body,null,'okr-sec '+cls); sec.id='okr-tec-sec-'+cls; const hd=el('div',sec,null,'okr-sec-hd'); el('span',hd,ico,'okr-sec-ico'); el('span',hd,titulo); if(cont!=null) el('span',hd,String(cont),'okr-sec-count'); if(ajuda) el('p',sec,ajuda,'okr-tec-ajuda'); return sec; }
+    function inp(pai,rot,val,tipo,ao,opts={}){ const l=el('label',pai,rot,'okr-tec-campo'+(opts.cls?' '+opts.cls:'')); const n=el('input',l,null,'okr-input'); n.type=tipo||'text'; n.setAttribute('aria-label',rot); n.value=val??''; if(opts.max) n.maxLength=opts.max; if(tipo==='number'){ n.min=0; if(opts.lim) n.max=opts.lim; } if(!editar||opts.ro){ n.readOnly=true; n.tabIndex=opts.ro&&editar?0:-1; } n.oninput=()=>ao(n.value); if(opts.dica){ const d=el('span',l,opts.dica,'okr-tec-dica'); } return n; }
+    function montar(){
+      M.tit.replaceChildren(); M.tit.append('🛰️ '+q.nome+' '); chip(M.tit,r.farol);
+      if(!editar) el('span',M.tit,per?.status==='fechado'?'🔒 período fechado':'👁️ só leitura','okr-tec-chip');
+      M.nav.replaceChildren(); M.body.replaceChildren(); M.ft.replaceChildren();
+      const SEC=[['okr-sec-ind','🎯','Objetivo e valor'],['okr-sec-ating','📊','Métricas'],['okr-sec-marco','🧩','Epics',Object.keys(eps).length],['okr-sec-prog','✅','Entregas do período',r.entregas.length],['okr-sec-next','➡️','Próximas entregas',r.proximas.length],['okr-sec-risco','⚠️','Riscos e decisão',r.riscos.length+(r.decisao?1:0)]];
+      for(const [cls,ico,nome,n] of SEC){ const b=el('button',M.nav,null,'okr-nav-chip '+cls); b.type='button'; el('span',b,ico); el('span',b,nome); if(n) el('span',b,String(n),'okr-sec-count'); b.onclick=()=>M.body.querySelector('#okr-tec-sec-'+cls)?.scrollIntoView({behavior:'smooth',block:'start'}); }
+      // contexto + situação
+      const ctx=el('section',M.body,null,'okr-sec okr-sec-neutro');
+      el('p',ctx,'🧭 '+(q.area||'')+' · 📅 '+(per?.rotulo||'')+(haQuanto(orig.atualizadoEm)?' · atualizado '+haQuanto(orig.atualizadoEm):''),'okr-tec-ctx');
+      el('div',ctx,'Como está a squad neste período?','okr-tec-rot');
+      const fs=el('div',ctx,null,'okr-tec-farois'); fs.setAttribute('role','radiogroup'); fs.setAttribute('aria-label','Farol da squad');
+      for(const [f,nome] of Object.entries(farois)){ const b=el('button',fs,null,'okr-tec-fbtn'); b.type='button'; b.dataset.f=f; b.setAttribute('role','radio'); b.setAttribute('aria-checked',r.farol===f?'true':'false'); b.disabled=!editar;
+        el('i',b,null,'okr-tec-dot').dataset.f=f; el('b',b,nome); el('small',b,FAROL_DICA[f]); b.onclick=()=>{ r.farol=f; montar(); }; }
+      el('div',ctx,'Tipo de trabalho','okr-tec-rot');
+      const ts=el('div',ctx,null,'okr-tec-tipos');
+      for(const [t,d] of Object.entries(TIPO_DICA)){ const b=el('button',ts,t+' · '+d,'okr-tec-tbtn'); b.type='button'; b.dataset.t=t; b.setAttribute('aria-pressed',r.tipo===t?'true':'false'); b.disabled=!editar; b.onclick=()=>{ r.tipo=t; montar(); }; }
+      const pp=el('div',ctx,null,'okr-tec-g2'); inp(pp,'PO / PM',r.po,'text',v=>r.po=v,{max:80}); inp(pp,'Tech lead',r.techLead,'text',v=>r.techLead=v,{max:80});
+      // 🎯 objetivo e valor
+      let sec=secao('okr-sec-ind','🎯','Objetivo e valor','Para que a squad existe neste trimestre e que ganho ela promete. Aparece no topo do slide da squad.');
+      let g=el('div',sec,null,'okr-tec-g2');
+      inp(g,'Objetivo (vira KR em 2027)',r.objetivo,'text',v=>r.objetivo=v,{max:160,cls:'cheio'}); inp(g,'Iniciativa estratégica',r.iniciativa,'text',v=>r.iniciativa=v,{max:120,cls:'cheio'});
+      inp(g,'Valor esperado',r.valorEsperado,'text',v=>r.valorEsperado=v,{max:120}); inp(g,'Valor realizado até agora',r.valorRealizado,'text',v=>r.valorRealizado=v,{max:120});
+      // 📊 métricas
+      sec=secao('okr-sec-ating','📊','Métricas','Três números que mostram se a squad entrega no prazo, sem quebrar e dentro do orçamento. O "antes" é do período anterior.');
+      const mc=el('div',sec,null,'okr-tec-mcards'); const a=ant.info||{};
+      const DICAS={previsib:'% das entregas que saíram na data prevista',leadTime:'dias, em média, do início à entrega',incidentes:'problemas em produção no período',falhaMudanca:'% das mudanças que deram problema',usado:'quanto do orçamento já foi gasto',avanco:'quanto do trabalho já foi feito'};
+      for(const [k,t,fields] of metricas){
+        const card=el('div',mc,null,'okr-tec-mcard'); el('h5',card,t); r[k]=r[k]||{};
+        const cmp=el('div',card,null,'okr-tec-cmp');
+        const atual=()=>{ let txt='', ruim=false;
+          if(k==='custo'){ const u=r.custo.usado, av=r.custo.avanco; if(u!=null&&av!=null&&u!==''&&av!==''){ ruim=Number(u)>Number(av); txt=ruim?'⚠ gastando mais rápido do que avança':'gasto acompanha o avanço'; } }
+          else { const ch=k==='entrega'?'previsib':'incidentes', v=r[k][ch], vA=a[k]?.[ch], maior=k==='entrega';
+            if(vA==null||v==null||v==='') txt=vA==null?'sem período anterior para comparar':''; else if(Number(v)===vA) txt='► igual ao anterior ('+vA+(maior?'%':'')+')'; else { const melhor=(Number(v)>vA)===maior; ruim=!melhor; txt=(melhor?'▲ melhorou':'▼ piorou')+' · antes '+vA+(maior?'%':''); } }
+          cmp.textContent=txt; cmp.classList.toggle('ruim',ruim); };
+        for(const [ch,n,lim] of fields) inp(card,n,r[k][ch],'number',v=>{ r[k][ch]=v===''?null:Number(v); atual(); },{lim,dica:DICAS[ch]});
+        card.append(cmp); atual();
+      }
+      // 🧩 epics
+      sec=secao('okr-sec-marco','🧩','Epics','As grandes entregas da squad no trimestre. O plano original não muda (só um gestor ajusta); a data atual mostra o atraso no roadmap.',Object.keys(eps).length);
+      const ids=Object.keys(eps).sort((x,y)=>+x.slice(1)-+y.slice(1));
+      if(!ids.length) el('p',sec,'Nenhum epic ainda.','okr-tec-ctx');
+      const livre=()=>{ for(let k=0;k<100;k++){ const eid='e'+k; if(!eps[eid] && !origEp[eid] && !(ant.epics||{})[eid]) return eid; } return null; };   // id novo: nunca reaproveita um do período anterior (o plano trava pelo id)
+      for(const eid of ids){ const e=eps[eid], novo=!origEp[eid], herd=herdados.has(eid);
+        const row=el('div',sec,null,'okr-tec-eprow'); row.dataset.ep=eid; row.dataset.f=e.farol||'ok';
+        const l1=el('div',row,null,'okr-tec-ep1');
+        el('i',l1,null,'okr-tec-dot').dataset.f=e.farol||'ok';
+        const nm=inp(l1,'Nome do epic',e.nome,'text',v=>e.nome=v,{max:120,cls:'nome'});
+        const av=inp(l1,'Avanço (%)',e.avanco,'number',v=>{ e.avanco=v===''?0:Number(v); barra.style.width=Math.max(0,Math.min(100,e.avanco))+'%'; },{lim:100,cls:'pct'});
+        const tr=el('span',av.parentNode,null,'okr-tec-trilho'); const barra=el('i',tr); barra.style.width=Math.max(0,Math.min(100,Number(e.avanco)||0))+'%';
+        const lf=el('label',l1,'Farol','okr-tec-campo farol'); const sel=el('select',lf,null,'okr-input'); sel.setAttribute('aria-label','Farol do epic'); for(const [k,t] of Object.entries(farois)) el('option',sel,t).value=k; sel.value=e.farol||'ok'; sel.disabled=!editar;
+        sel.onchange=()=>{ e.farol=sel.value; row.dataset.f=sel.value; l1.querySelector('.okr-tec-dot').dataset.f=sel.value; };
+        if(editar) maisBtn(l1,'epic '+(e.nome||eid),()=>{
+          const motivo=herd?'Veio do período anterior: para encerrar, marque 100% ou mude o farol':(!s.gestor && !novo)?'Epic já salvo: só um gestor exclui':false;
+          return [
+            {rot:'✏️ Renomear',ao:()=>{ nm.focus(); nm.select(); }},
+            {rot:'📄 Duplicar',ao:()=>{ const id2=livre(); if(!id2){ showToast('Limite de 100 epics por squad.'); return; } eps[id2]={...e,nome:(e.nome||'Epic')+' (cópia)'}; montar(); M.body.querySelector('[data-ep="'+id2+'"] input')?.focus({preventScroll:false}); }},
+            '-',
+            {rot:'🗑️ Excluir epic',perigo:true,off:motivo,ao:()=>{ const copia=eps[eid]; delete eps[eid]; if(origEp[eid]) apagados.add(eid); montar();
+              toastDesfazer('🗑️ Epic "'+(copia.nome||eid)+'" excluído. Só vale quando você salvar.',()=>{ if(aberto?.mudou!==mudouRef) return; eps[eid]=copia; apagados.delete(eid); montar(); }); }}]; });
+        if(herd) el('span',l1,'↩ do período anterior','okr-tec-chip okr-tec-herd');
+        const l2=el('div',row,null,'okr-tec-ep2');
+        const planoRO=!s.gestor && (!novo || herd);
+        const gp=el('div',l2,null,'okr-tec-ep-datas'); el('b',gp,planoRO?'🔒 Plano original':'Plano original');
+        inp(gp,'Início planejado',e.planoIni,'date',v=>e.planoIni=v,{ro:planoRO}); inp(gp,'Fim planejado',e.planoFim,'date',v=>{ e.planoFim=v; marcaAtraso(); },{ro:planoRO});
+        const ga=el('div',l2,null,'okr-tec-ep-datas'); el('b',ga,'Previsão atual');
+        inp(ga,'Início atual',e.ini,'date',v=>e.ini=v); inp(ga,'Fim atual',e.fim,'date',v=>{ e.fim=v; marcaAtraso(); });
+        const atraso=el('span',ga,'⏰ atrasou em relação ao plano','okr-tec-atraso');
+        function marcaAtraso(){ const late=!!(e.planoFim&&e.fim&&e.fim>e.planoFim); row.classList.toggle('atrasou',late); atraso.hidden=!late; }
+        marcaAtraso();
+      }
+      if(editar){ const add=el('button',sec,'+ Adicionar epic','btn btn-sm okr-tec-addep'); add.type='button';
+        add.onclick=()=>{ const eid=livre(); if(!eid){ showToast('Limite de 100 epics por squad.'); return; } eps[eid]={nome:'',avanco:0,planoIni:'',planoFim:'',ini:'',fim:'',farol:'ok'}; montar(); M.body.querySelector('[data-ep="'+eid+'"] input')?.focus(); };
+        if(!s.gestor) el('p',sec,'🔒 O plano original de um epic já criado só um gestor muda. Epic novo: confira o plano antes de salvar.','okr-tec-ajuda'); }
+      // listas (como Progressos / Próximos passos / Riscos)
+      function lista(cls,ico,titulo,ajuda,k,ph){
+        const sc=secao(cls,ico,titulo,ajuda,r[k].length);
+        const box=el('div',sc,null,'okr-list-editable');
+        r[k].forEach((txt,i)=>{ const it=el('div',box,null,'okr-list-item'); const sp=el('span',it,txt,'okr-list-item-text');
+          if(!editar) return;
+          sp.title='Clique para editar'; sp.style.cursor='text';
+          sp.onclick=()=>{ const n=el('input',it,null,'okr-input'); n.value=txt; n.maxLength=200; n.setAttribute('aria-label','Editar: '+txt); sp.replaceWith(n); n.focus();
+            const ok=()=>{ const v=n.value.trim(); if(v) r[k][i]=v; montar(); }; n.onblur=ok; n.onkeydown=e=>{ if(e.key==='Enter') n.blur(); if(e.key==='Escape'){ e.stopPropagation(); n.value=txt; n.blur(); } }; };
+          const mover=d=>{ const j=i+d; [r[k][i],r[k][j]]=[r[k][j],r[k][i]]; montar(); };
+          maisBtn(it,txt,()=>[
+            {rot:'✏️ Editar',ao:()=>sp.onclick()},
+            {rot:'⬆️ Subir',off:i===0,ao:()=>mover(-1)},
+            {rot:'⬇️ Descer',off:i===r[k].length-1,ao:()=>mover(1)},
+            '-',
+            {rot:'🗑️ Excluir',perigo:true,ao:()=>{ const [x]=r[k].splice(i,1); montar(); toastDesfazer('🗑️ Item excluído. Só vale quando você salvar.',()=>{ if(aberto?.mudou!==mudouRef) return; r[k].splice(i,0,x); montar(); }); }}]); });
+        if(editar){ const ad=el('div',sc,null,'okr-list-add'); const n=el('input',ad,null,'okr-input'); n.placeholder=ph; n.maxLength=200; n.setAttribute('aria-label',titulo+': novo item');
+          const b=el('button',ad,'+ Add','btn btn-sm'); b.type='button'; const add=()=>{ const v=n.value.trim(); if(!v) return; if(r[k].length>=100){ showToast('Até 100 itens.'); return; } r[k].push(v); montar(); M.body.querySelector('#okr-tec-sec-'+cls+' .okr-list-add input')?.focus(); };
+          b.onclick=add; n.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); add(); } }; }
+        else if(!r[k].length) el('p',sc,'Nada registrado.','okr-tec-ctx');
+        return sc;
+      }
+      lista('okr-sec-prog','✅','Entregas do período','O que ficou pronto neste período.','entregas','O que foi entregue…');
+      lista('okr-sec-next','➡️','Próximas entregas','O que vem no próximo período.','proximas','O que vem a seguir…');
+      const rk=lista('okr-sec-risco','⚠️','Riscos e decisão','O que pode atrasar e o que precisa de decisão de alguém. A decisão pendente aparece em destaque na visão consolidada.','riscos','Descrever um risco…');
+      const dg=el('div',rk,null,'okr-tec-g2'); inp(dg,'Decisão pendente (quem precisa decidir o quê)',r.decisao,'text',v=>r.decisao=v,{max:200,cls:'cheio'});
+      // rodapé
+      const st=el('span',M.ft,null,'okr-tec-status'); st.setAttribute('role','status'); st.style.marginRight='auto';
+      if(!editar){ st.textContent=per?.status==='fechado'?'🔒 Período fechado: só leitura.':'👁️ Você lê esta squad; quem edita são os responsáveis e os gestores.'; const f=el('button',M.ft,'Fechar','btn'); f.type='button'; f.onclick=()=>fecharModal(true); return; }
+      if(!r.farol) st.textContent='Escolha o farol para salvar.';
+      const cancelar=el('button',M.ft,'Cancelar','btn'); cancelar.type='button'; cancelar.onclick=()=>fecharModal();
+      const salvar=el('button',M.ft,'💾 Salvar','btn btn-p'); salvar.type='button'; salvar.disabled=!r.farol;
+      salvar.onclick=async()=>{
+        const erro=t=>{ st.textContent='⚠ '+t; st.classList.add('erro'); };
+        for(const [k,t,fields] of metricas){ const vs=fields.map(([ch])=>r[k][ch]); const tem=vs.filter(v=>v!=null&&v!=='').length; if(tem===1) return erro(t+': preencha os dois valores ou deixe os dois em branco.'); for(const [ch,n,lim] of fields){ const v=r[k][ch]; if(v!=null&&v!==''&&(v<0||v>lim)) return erro(n+' fora do limite (0 a '+lim+').'); } }
+        for(const [eid,e] of Object.entries(eps)){ if(!e.nome.trim()) return erro('Dê um nome para cada epic.'); for(const c of ['planoIni','planoFim','ini','fim']) if(!e[c]) return erro('Epic "'+e.nome+'": preencha as quatro datas.'); if(e.planoIni>e.planoFim||e.ini>e.fim) return erro('Epic "'+e.nome+'": o fim vem antes do início.'); if(!(e.avanco>=0&&e.avanco<=100)) return erro('Epic "'+e.nome+'": avanço entre 0 e 100.'); }
+        const mapa={}, ni=normInfo(r), no=normInfo(orig);
+        for(const k of new Set([...Object.keys(ni),...Object.keys(no)])) if(JSON.stringify(ni[k])!==JSON.stringify(no[k])) mapa[P+'/info/'+k]=ni[k]??null;
+        for(const [eid,e] of Object.entries(eps)){ const v={nome:e.nome.trim(),avanco:Number(e.avanco)||0,planoIni:e.planoIni,planoFim:e.planoFim,ini:e.ini,fim:e.fim,farol:e.farol||'ok'}; if(!origEp[eid] || JSON.stringify(v)!==JSON.stringify(origEp[eid])) mapa[P+'/epics/'+eid]=v; }
+        for(const eid of apagados) mapa[P+'/epics/'+eid]=null;
+        if(!Object.keys(mapa).length){ fecharModal(true); return; }
+        if(!orig.farol){ mapa[P+'/info/farol']=r.farol; mapa[P+'/info/tipo']=r.tipo; }
+        mapa[P+'/info/atualizadoPor']=s.uid; mapa[P+'/info/atualizadoEm']=Date.now();
+        salvar.disabled=true; st.classList.remove('erro'); st.textContent='Salvando…';
+        try{ await atualizar(mapa); }
+        catch(err){ salvar.disabled=false; return erro(/permission/i.test(String(err?.code||err?.message||''))?'O banco recusou: confira se o período continua aberto e se o plano original não mudou.':'Não foi possível salvar. Tente de novo.'); }
+        if(!valido(s)) return;
+        const novoRel=s.rel[id]=s.rel[id]||{}; novoRel.info=Object.assign({},orig,ni,{atualizadoPor:s.uid,atualizadoEm:Date.now()}); for(const k of Object.keys(novoRel.info)) if(novoRel.info[k]==null) delete novoRel.info[k];
+        novoRel.epics=Object.fromEntries(Object.entries(eps).map(([eid,e])=>[eid,{nome:e.nome.trim(),avanco:Number(e.avanco)||0,planoIni:e.planoIni,planoFim:e.planoFim,ini:e.ini,fim:e.fim,farol:e.farol||'ok'}]));
+        aberto.mudou=()=>false; await fecharModal(true); showToast('💾 '+q.nome+' salva.'); render(s);
+      };
+    }
+    function normInfo(x){ const o={}; for(const k of ['farol','tipo','po','techLead','objetivo','iniciativa','valorEsperado','valorRealizado','decisao']){ const v=typeof x[k]==='string'?x[k].trim():x[k]; if(v) o[k]=v; }
+      for(const [k,,fields] of metricas){ const m=x[k]||{}; const vs=fields.map(([ch])=>m[ch]); if(vs.every(v=>v!=null&&v!=='')) o[k]=Object.fromEntries(fields.map(([ch])=>[ch,Number(m[ch])])); }
+      for(const [k] of listas){ const arr=Object.values(x[k]||{}).map(t=>String(t).trim()).filter(Boolean); if(arr.length) o[k]=arr; }
+      return o; }
+    montar(); M.ov.classList.add('open'); M.x.focus();
+  }
+
+  // ═══ Gestão numa tela só (T9) ═══
+  function slug(t){ return String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40); }
+  let diretorio=null;
+  async function carregarDiretorio(){ if(diretorio) return diretorio; diretorio=await ler('kanban/usuarios_publicos').catch(()=>({})); return diretorio; }
+  const nomeDe=uid=>String(diretorio?.[uid]?.nome||uid);
+  function escolherPessoa(pai,rotulo,aoEscolher){   // busca no diretório público, aberta só quando a pessoa clica
+    const b=el('button',pai,'＋ '+rotulo,'btn btn-sm okr-tec-mais'); b.type='button';
+    b.onclick=async ()=>{ await carregarDiretorio(); b.hidden=true;
+      const w=el('span',pai,null,'okr-tec-busca'); const inp=el('input',w,null,'pt-filter-input'); inp.placeholder='Nome da pessoa'; inp.setAttribute('aria-label',rotulo+': buscar no diretório');
+      const lista=el('span',w,null,'okr-tec-sugestoes');
+      const fechar=()=>{ w.remove(); b.hidden=false; b.focus(); };
+      inp.oninput=()=>{ lista.replaceChildren(); const q=inp.value.trim().toLocaleLowerCase('pt-BR'); if(q.length<2) return;
+        for(const [uid,p] of Object.entries(diretorio).filter(([,p])=>String(p.nome||'').toLocaleLowerCase('pt-BR').includes(q)).slice(0,8)){
+          const o=el('button',lista,p.nome||uid,'okr-tec-chip okr-tec-sug'); o.type='button'; o.onclick=async ()=>{ fechar(); await aoEscolher(uid); }; } };
+      inp.onkeydown=e=>{ if(e.key==='Escape') fechar(); };
+      el('button',w,'cancelar','okr-tec-link').onclick=fechar; inp.focus(); };
+  }
+  function gestao(pai,s){
+    const g=caixa(pai,'gestao','okr-tec-gestao'); el('summary',g,'⚙️ Gestão do acompanhamento');
+    if(!s.per || !Object.keys(s.config?.squads||{}).length) g.open=true;   // 1º uso: o caminho é por aqui
+    g.addEventListener('toggle',()=>{ if(g.open) carregarDiretorio().then(()=>{ if(valido(s)) for(const n of g.querySelectorAll('[data-uid]')) n.firstChild.textContent=nomeDe(n.dataset.uid); }); });
+    const cfg=s.config, refazer=()=>{ if(valido(s)) render(s); };
+    // Períodos: faixa de chips
+    el('h3',g,'Períodos','okr-tec-epics-tit');
+    const faixa=el('div',g,null,'okr-tec-faixa');
+    for(const [id,p] of ordenar(s.periodos)){ const c=el('button',faixa,(p.status==='fechado'?'🔒 ':'✏️ ')+p.rotulo,'okr-tec-chip okr-tec-per-chip'+(id===s.per?' on':'')); c.type='button'; c.setAttribute('aria-pressed',id===s.per?'true':'false'); c.onclick=()=>{ s.per=id; abrir(); }; }
+    const novoP=el('button',faixa,'＋ Período','btn btn-sm'); novoP.type='button';
+    const formP=el('div',g,null,'okr-tec-linha'); formP.hidden=true;
+    const ultimo=ordenar(s.periodos)[0]?.[1];
+    const dIni=ultimo? new Date(Date.parse(ultimo.fim+'T00:00:00Z')+86400000).toISOString().slice(0,10) : new Date().toISOString().slice(0,10);
+    const dFim=new Date(Date.parse(dIni+'T00:00:00Z')+13*86400000).toISOString().slice(0,10);
+    const rot=campo(formP,'Rótulo do período','',{max:40,obrigatorio:true}), ini=campo(formP,'Início do período',dIni,{tipo:'date',obrigatorio:true}), fim=campo(formP,'Fim do período',dFim,{tipo:'date',obrigatorio:true});
+    validarOrdem(ini,fim);
+    const criarP=el('button',formP,'Criar período','btn btn-p btn-sm'); criarP.type='button'; const mP=marca(formP);
+    novoP.onclick=()=>{ formP.hidden=!formP.hidden; if(!formP.hidden) rot.focus(); };
+    criarP.onclick=async ()=>{ for(const n of [rot,ini,fim]) if(!n.checkValidity()){ n.reportValidity?.(); return; }
+      if(!rot.value.trim()){ rot.setCustomValidity('Informe o rótulo.'); rot.reportValidity?.(); rot.setCustomValidity(''); return; }
+      const anterior=Object.entries(s.periodos).filter(([,p])=>p.status==='fechado').sort((a,b)=>b[1].fechadoEm-a[1].fechadoEm)[0]?.[0];
+      const id='p-'+crypto.randomUUID(), dados=Object.assign({rotulo:rot.value.trim(),inicio:ini.value,fim:fim.value,status:'aberto',criadoPor:s.uid,criadoEm:Date.now()},anterior?{anterior}:{});
+      if(await salvarCom(s,mP,{['periodos/'+id]:dados})){ s.per=id; abrir(); } };
+    const atual=s.periodos[s.per];
+    if(atual?.status==='aberto'){   // o período escolhido, aberto: rótulo e datas editáveis no lugar
+      const ed=el('div',g,null,'okr-tec-linha'); el('span',ed,'Período '+atual.rotulo+':','okr-tec-ctx');
+      const r2=campo(ed,'Rótulo',atual.rotulo,{max:40,obrigatorio:true}), i2=campo(ed,'Início',atual.inicio,{tipo:'date',obrigatorio:true}), f2=campo(ed,'Fim',atual.fim,{tipo:'date',obrigatorio:true}); validarOrdem(i2,f2);
+      const m2=marca(ed); const grava=()=>{ if(!r2.value.trim() || !i2.checkValidity() || !f2.checkValidity()){ f2.reportValidity?.(); return Promise.resolve(false); } const d={...atual,rotulo:r2.value.trim(),inicio:i2.value,fim:f2.value}; return salvarCom(s,m2,{['periodos/'+s.per]:d},()=>{ Object.assign(atual,d); }); };
+      vivo(r2,grava); vivo(i2,grava); vivo(f2,grava);
+    }
+    // Squads: uma tabela, edição no lugar; responsáveis em chips
+    el('h3',g,'Squads e responsáveis','okr-tec-epics-tit');
+    const tb=el('div',g,null,'okr-tec-squads'); tb.setAttribute('role','table'); tb.setAttribute('aria-label','Squads e responsáveis');
+    const ord=Object.entries(cfg.squads||{}).sort((a,b)=>areas.indexOf(a[1].area)-areas.indexOf(b[1].area)||(a[1].ordem||0)-(b[1].ordem||0));
+    for(const [id,q] of ord){
+      const row=el('div',tb,null,'okr-tec-sqrow'+(q.ativo===false?' arquivada':'')); row.setAttribute('role','row'); row.dataset.sq=id;
+      const nome=campo(row,'Nome da squad',q.nome,{max:60,obrigatorio:true}), area=campo(row,'Área',q.area,{opcoes:Object.fromEntries(areas.map(a=>[a,a]))});
+      const m=marca(row);
+      const grava=()=>{ if(!nome.value.trim()) return Promise.resolve(false); const d={nome:nome.value.trim(),area:area.value,ordem:q.ordem||0,ativo:q.ativo!==false}; return salvarCom(s,m,{['config/squads/'+id]:d},()=>{ Object.assign(q,d); }); };
+      vivo(nome,grava); vivo(area,grava);
+      const pessoas=el('span',row,null,'okr-tec-pessoas');
+      for(const uid of Object.keys(cfg.editores?.[id]||{})){ const c=el('span',pessoas,null,'okr-tec-chip'); c.dataset.uid=uid; c.append(nomeDe(uid));
+        const x=el('button',c,'✕','okr-tec-x'); x.type='button'; x.setAttribute('aria-label','Tirar '+nomeDe(uid)+' dos responsáveis de '+q.nome);
+        x.onclick=async ()=>{ if(await salvarCom(s,m,{['config/editores/'+id+'/'+uid]:null},()=>{ delete cfg.editores[id][uid]; })) refazer(); }; }
+      escolherPessoa(pessoas,'Responsável',async uid=>{ if(await salvarCom(s,m,{['config/acesso/'+uid]:true,['config/editores/'+id+'/'+uid]:true},()=>{ (cfg.acesso=cfg.acesso||{})[uid]=true; ((cfg.editores=cfg.editores||{})[id]=cfg.editores[id]||{})[uid]=true; })) refazer(); });
+      const arq=el('button',row,q.ativo===false?'Reativar':'Arquivar','btn btn-sm'); arq.type='button';
+      arq.onclick=async ()=>{ const d={nome:q.nome,area:q.area,ordem:q.ordem||0,ativo:q.ativo===false}; if(await salvarCom(s,m,{['config/squads/'+id]:d},()=>{ Object.assign(q,d); })) refazer(); };
+    }
+    const nova=el('div',tb,null,'okr-tec-sqrow okr-tec-sqnova');
+    const nn=campo(nova,'Nova squad','',{max:60}); nn.placeholder='Nome da nova squad'; const na=campo(nova,'Área da nova squad',areas[0],{opcoes:Object.fromEntries(areas.map(a=>[a,a]))});
+    const cria=el('button',nova,'＋ Squad','btn btn-sm'); cria.type='button'; const mn=marca(nova);
+    cria.onclick=async ()=>{ const nomeN=nn.value.trim(); let id=slug(nomeN); if(!nomeN||!idOk.test(id)){ nn.setCustomValidity('Informe o nome da squad.'); nn.reportValidity?.(); nn.setCustomValidity(''); return; }
+      for(let k=2;cfg.squads?.[id];k++) id=slug(nomeN).slice(0,36)+'-'+k;
+      if(await salvarCom(s,mn,{['config/squads/'+id]:{nome:nomeN,area:na.value,ordem:Object.keys(cfg.squads||{}).length,ativo:true}},()=>{ (cfg.squads=cfg.squads||{})[id]={nome:nomeN,area:na.value,ordem:0,ativo:true}; })) refazer(); };
+    // Leitura (diretoria e quem acompanha): tirar o acesso tira também a edição
+    el('h3',g,'Quem lê o acompanhamento','okr-tec-epics-tit');
+    const lei=el('div',g,null,'okr-tec-pessoas'); const ml=marca(lei);
+    for(const uid of Object.keys(cfg.acesso||{})){ const c=el('span',lei,null,'okr-tec-chip'); c.dataset.uid=uid; c.append(nomeDe(uid));
+      const x=el('button',c,'✕','okr-tec-x'); x.type='button'; x.setAttribute('aria-label','Tirar o acesso de '+nomeDe(uid));
+      x.onclick=async ()=>{ const sqs=Object.keys(cfg.editores||{}).filter(sq=>cfg.editores[sq]?.[uid]);
+        if(!await uiConfirm('Tirar o acesso de '+nomeDe(uid)+'?'+(sqs.length?' Ela também deixa de editar: '+sqs.map(sq=>cfg.squads?.[sq]?.nome||sq).join(', ')+'.':''),{danger:true,okText:'Tirar acesso'})) return;
+        const mapa={['config/acesso/'+uid]:null}; for(const sq of sqs) mapa['config/editores/'+sq+'/'+uid]=null;
+        if(await salvarCom(s,ml,mapa,()=>{ delete cfg.acesso[uid]; for(const sq of sqs) delete cfg.editores[sq][uid]; })) refazer(); }; }
+    escolherPessoa(lei,'Leitura',async uid=>{ if(await salvarCom(s,ml,{['config/acesso/'+uid]:true},()=>{ (cfg.acesso=cfg.acesso||{})[uid]=true; })) refazer(); });
+    el('p',g,'Responsável também lê. Tirar o acesso de leitura tira a edição.','okr-tec-ctx');
+  }
+
+  const dataBr=iso=>String(iso||'').split('-').reverse().join('/');
+  const ddmm=iso=>iso?String(iso).slice(8,10)+'/'+String(iso).slice(5,7):'—';
+  function chip(pai,f,texto){ const c=el('span',pai,null,'okr-tec-chip'); c.dataset.f=f in farois?f:'none'; el('i',c).setAttribute('aria-hidden','true'); c.append(texto||farois[f]||'Sem relatório'); return c; }
+  function caixa(pai,chave,classe){ const d=el('details',pai,null,'okr-tec-box'+(classe?' '+classe:'')); d.dataset.k=chave; return d; }
+  function render(s){
+    const abertos=new Set([...(s.abertosK||[]),...[...host.querySelectorAll('details[data-k][open]')].map(d=>d.dataset.k)]); s.abertosK=null;
+    host.replaceChildren();
+    const barra=el('div',host,null,'okr-tec-topo');
+    const per=s.periodos[s.per], soFecha=s.adm&&!s.gestor&&!s.config;   // "só fecha" = ADM SEM acesso
+    const seletor=campo(barra,'Período',s.per,{opcoes:{'':'Selecione',...Object.fromEntries(ordenar(s.periodos).map(([id,p])=>[id,p.rotulo+' · '+(p.status==='fechado'?'Fechado':'Aberto')]))}});
+    seletor.onchange=()=>{s.per=seletor.value;abrir();};
+    if(per) el('span',barra,dataBr(per.inicio)+' a '+dataBr(per.fim)+' · '+(per.status==='fechado'?'🔒 Fechado':'✏️ Em preenchimento'),'okr-tec-per tabnum');
+    el('span',barra,null,'okr-tec-esp');
+    if(per && s.config && !soFecha){
+      const url=new URL('okr-apresentacao.slide.html',location.href);
+      url.search=new URLSearchParams({deck:'tecnologia',per:s.per});
+      const a=el('a',barra,'🎥 Apresentar','btn btn-p btn-sm'); a.href=url.href;a.target='_blank';a.rel='noopener';
+      botao(barra,'🔗 Copiar link',async()=>{ const u=link(s.per); try{ await navigator.clipboard.writeText(u); showToast('🔗 Link do quadro Tecnologia copiado (período '+(per.rotulo||'')+').'); }catch(e){ window.prompt('Copie o link do quadro Tecnologia:', u); } }).setAttribute('aria-label','Copiar link deste quadro no período escolhido');
+    }
+    if((s.adm || s.gestor) && per?.status==='aberto') botao(barra,'Fechar período',async()=>{
+      if(s.salvando || !await uiConfirm('Fechado é final. Ninguém poderá editar o período depois.',{danger:true,okText:'Fechar período'})) return;
+      if(!valido(s) || s.salvando || s.periodos[s.per]!==per) return;
+      s.salvando=true;
+      try{await gravar('periodos/'+s.per,{...per,status:'fechado',fechadoPor:s.uid,fechadoEm:Date.now()});}
+      catch{if(valido(s)) showToast('Não foi possível fechar o período.');}
+      finally{s.salvando=false;if(valido(s)) abrir();}
+    });
+    if(!per) el('p',host,s.gestor?'Nenhum período ainda. Crie o primeiro em ⚙️ Gestão do acompanhamento, logo abaixo.':'Nenhum período disponível ainda. Um gestor cria o período.','okr-tec-ctx');
+    else if(!soFecha) listaSquads(host,s,per);   // lista no padrão da aba Digital; clicar abre o modal da squad
+    if(s.gestor && s.config) gestao(host,s);
+    for(const d of host.querySelectorAll('details[data-k]')) if(abertos.has(d.dataset.k)) d.open=true;
+  }
+  return {iniciar,abrir,limpar,link,get decidido(){return decidido;}};
+})();
+
 function _okrSetView(view){ // 'objetivos' | 'historico' | 'notas' | 'calendario' | 'cards' | 'datastudio'  ('agente' = legado: abre o painel flutuante e não troca de tela)
   if(view==='agente'){ _okrAbrirAgente(); return; }
+  const tec=document.getElementById('okr-tec-wrap');
+  if(view==='tecnologia' && document.getElementById('okr-tec-btn').hidden) return;
+  tec.hidden=view!=='tecnologia';
+  document.body.classList.toggle('okr-espaco-tec', view==='tecnologia');   // 🗂️ quadro da Tecnologia: o CSS esconde o que é só do Digital
+  if(!tec.hidden) OkrTec.abrir();
   try{ window.MareDicas && MareDicas.gatilho('view:'+view); }catch(e){}   // 💡 dica do lugar onde a pessoa chegou (só abre se houver uma não vista)
   _okrShowCal = view==='calendario';
   if(!_okrShowCal) { window.MareGCal?.leituraFechar?.(); window.MareGCal?.diaPopFechar?.(); }   // 📱 leitor do Gantt fica no <body>: não sobra sobre outra tela
@@ -3889,7 +4680,7 @@ function _okrSetView(view){ // 'objetivos' | 'historico' | 'notas' | 'calendario
   if(!_okrShowDataStudio){ const w = document.getElementById('okr-ds-wrap'); if(w) w.classList.remove('okr-ds-fs'); }
   if(!_okrShowHistorico) _okrHistMetricaManual = false;   // saiu do Histórico: na próxima abertura a aba é escolhida de novo
   // abas: a ativa fica marcada (os textos dos botões não mudam mais — antes viravam "◀ Ver Objetivos")
-  const abas = {objetivos:'okr-tab-obj', calendario:'okr-cal-btn', historico:'okr-historico-btn', notas:'okr-notas-btn', cards:'okr-cards-btn', datastudio:'okr-ds-btn'};
+  const abas = {objetivos:'okr-tab-obj', calendario:'okr-cal-btn', historico:'okr-historico-btn', notas:'okr-notas-btn', cards:'okr-cards-btn', datastudio:'okr-ds-btn', tecnologia:'okr-tec-btn'};
   Object.entries(abas).forEach(([v,id])=>{ const b = document.getElementById(id); if(b){ b.classList.toggle('on', v===view); b.setAttribute('aria-selected', v===view ? 'true' : 'false'); } });
   const calWrap = document.getElementById('okr-cal-wrap'); if(calWrap) calWrap.style.display = _okrShowCal ? '' : 'none';
   document.getElementById('okr-historico-wrap').style.display = _okrShowHistorico ? '' : 'none';
@@ -10406,6 +11197,7 @@ function _painelViewerKey(email){ return String(email||'').trim().toLowerCase().
 window.addEventListener('auth-change',e=>{
   const user=e.detail;
   window._currentUser=user||null;
+  if(!user) OkrTec.limpar();
   if(user){
     const _mismatchMsg=_loginProviderMismatchMsg(user);
     if(_mismatchMsg){
@@ -10525,6 +11317,7 @@ function _finishOkrLogin(user){
   _okrSetCurrentInit(user);
   if(!window._isPainelViewer) _okrEnsureUserRecord(user).then(_okrAposCadastro);
   _okrApplyViewerLock();
+  OkrTec.iniciar(user);
   if(_okrBootedUid) return;
   _okrBootedUid = user.uid;
   loadExtraSquads();

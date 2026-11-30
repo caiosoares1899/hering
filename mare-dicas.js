@@ -59,6 +59,7 @@
       {id:'desfazer', gatilho:'boot',      texto:'Mexeu sem querer? Ctrl+Z desfaz a última mudança no board.', saiba:{tab:'board', q:'Desfazer'}, ajuda:'Desfazer (Ctrl+Z)'},
       {id:'meus',     gatilho:'boot',      texto:'Quer achar o que é seu? Em Filtros, 💡 Meus cards põe um brilho nos seus cards.', saiba:{tab:'board', q:'Meus cards'}, ajuda:'Meus cards'},
       {id:'oceano',   gatilho:'boot',      texto:'O botão ⋮⋮⋮ do topo leva ao Radar e à página Oceano.', saiba:{tab:'board', q:'Menu de produtos'}, ajuda:'Menu de produtos (⋮⋮⋮) e a página Oceano'},
+      {id:'boasvindas', gatilho:'boot', texto:'Quer um passo a passo do Maré? Em ❓ Ajuda → 🧭 Boas-vindas tem o guia: ⚡ Resumido (5 min) ou 📚 Completo.', saiba:{tab:'board', q:'Programa de boas-vindas'}, ajuda:'Programa de boas-vindas (guia do Maré)'},
       {id:'mencao',   gatilho:'card-open', texto:'Digite @ na descrição ou num comentário pra chamar alguém. A pessoa recebe um aviso.', saiba:{tab:'cards', q:'Menções'}, ajuda:'Menções'},
       {id:'checklist',gatilho:'card-open', texto:'No checklist, cole uma lista: cada linha vira um item.', saiba:{tab:'cards', q:'Checklist'}, ajuda:'Checklist'},
       {id:'timer',    gatilho:'card-open', texto:'Quer saber quanto tempo uma atividade leva? Use ⏲ Timer e Produtividade, logo abaixo do checklist.', saiba:{tab:'cards', q:'Timer e Produtividade'}, ajuda:'Timer e Produtividade'},
