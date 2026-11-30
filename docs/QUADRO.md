@@ -30,7 +30,6 @@ Contratos prontos, na ordem. O Caio manda uma linha ("pegue o próximo da sua fi
 | Quem achou | O que | Detalhe | Data |
 |---|---|---|---|
 | Codex → Claude | R3 · #oceano: avisos de promoção enviados pelo perfil de sistema Agente Ágil, com publicação acionada por ADM. | [escopo](quadro/escalados.md#concha-agente-ágil-como-remetente) | 26/11/2026 |
-| Codex · Claude | 🔴 **`kanban/usuarios` legível por toda conta Hering** (`.read` no nó-pai): notificações, `fcm_tokens` e `notif_prefs` de todo mundo. Já expõe o `travessia_apoio` ("{nome} marcou que não está bem hoje"). Achado na revisão do Cardume (#1931); correção mexe no Maré inteiro (Painel lê o nó) — R3 à parte. **Plano aprovado em 24/11** (só ADM lê o cadastro completo; torre/Gestor OKR no diretório): [desenho](ideias/usuarios-leitura-fechar.md), fases A → B → C | [escalados](quadro/escalados.md#usuarios-leitura-ampla) | 24/11/2026 |
 | Codex | 🏖️ UI/UX Férias: **UI01, UI02 e UI04 resolvidos em 16/11** (tela cheia); faltam UI03 (foco preso na 🧳), UI05 (títulos cortados na 🧳), UI06 (alvos de toque) e UI07 (fonte no tablet do Radar) — módulo é do Claude | [auditoria](FERIAS_UI_AUDITORIA_2026-11-13.md) | 13/11/2026 |
 | Claude | `okr-dev.html` sem `prefers-reduced-motion`: o `okrPulse` do "digitando…" do Agente roda com movimento reduzido | [escalados](quadro/escalados.md#radar-reduced-motion) | 09/11/2026 |
 | Claude | `test_dicas.js` desatualizado: espera 33–35 dicas no Painel, hoje são 38 (falha também na `main`); e tem caminho do Playwright/porta fixos do Linux | `docs/arezzo/testes/test_dicas.js` L133 | 13/11/2026 |
@@ -48,7 +47,6 @@ Só o Caio roda, depois do resync do clone. O agente que deixa um deploy para tr
 
 | Quem adicionou | O que mudou | Comando | Data |
 |---|---|---|---|
-| Claude | 🔒 **Fase C** de `kanban/usuarios` (nó-pai só ADM) — ⛔ **NÃO mergear nem subir antes do checklist** "Antes da fase C" do [desenho](ideias/usuarios-leitura-fechar.md) (deploy sobe o arquivo inteiro). Depois de no ar, todo deploy de regras sai de branch com a fase C | `firebase deploy --only database` | 30/11/2026 |
 | Claude | 🧠 Conhecimento do Agente Ágil com o FAQ do Oceano de prod (👤 cartão), da promoção de 28/11 — **depois do merge** | `firebase deploy --only functions:agenteAgilMencao,functions:agenteAgilMencaoDados,functions:agenteAgilIntake,functions:agenteAgilAnalisePO,functions:okrAgenteChat --project hering-onboarding` | 28/11/2026 |
 | Antigravity | 🐙 Oceano · Polvo (`oceanoGenie` + nó fechado `kanban/genie`): **1)** regras **antes do merge** a partir de `antigravity/oceano-genie`; **2)** 4 segredos no Secret Manager; **3)** função após o merge ([desenho](ideias/genie-oceano.md)) | `firebase deploy --only database --project hering-onboarding` · `firebase functions:secrets:set DATABRICKS_HOST` (e `GENIE_SPACE_ID`, `DATABRICKS_CLIENT_ID`, `DATABRICKS_CLIENT_SECRET`) · `firebase deploy --only functions:oceanoGenie --project hering-onboarding` | 27/11/2026 |
 | Claude | 🏷️ Concha: regra das Etiquetas (`etiquetas/{canal}/{uid}`) — **antes do merge**, a partir da branch `claude/concha-etiquetas` | `firebase deploy --only database --project hering-onboarding` | 27/11/2026 |

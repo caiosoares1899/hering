@@ -364,3 +364,9 @@ Caio confirmou `firebase deploy --only database` da regra de edição em 15 min 
 ## Confirmação de deploy — 26/11/2026 (⏩ encaminhar da Concha)
 
 Caio confirmou o merge e o deploy da #1986 (regras do `enc` e `functions:conchaAvisoMsg`). Saiu de *Pendente de deploy*.
+
+## Confirmação de deploy — 30/11/2026 (fase C de `kanban/usuarios`)
+- **Regras:** `firebase deploy --only database` rodado pelo Caio (Mac) logo após o merge da #2045. O nó-pai `kanban/usuarios` passou a ser lido só por ADM (`role === 'adm'` no próprio cadastro) e pelo e-mail do Caio. Fecha o escalado 🔴 de 24/11 (achado na #1931).
+- **Antes do deploy, no prod:** carga A3 do diretório, com 14 espelhos de torre/Gestor OKR e mais 9 espelhos sem nome completados (#2047); régua de ADM ✅ (Rafael Passos ganhou `adm`; Aline Kammer, Caroline Rodrigues e Thais Matoso mantêm `adm` fora de `adm_emails`, por decisão do Caio); B8, a apresentação do Radar no diretório (#2044); varredura de boot (#2046).
+- **Daqui em diante:** todo deploy de regras sai de uma branch rebaseada numa `main` que já contenha a fase C, senão reabre a leitura.
+
