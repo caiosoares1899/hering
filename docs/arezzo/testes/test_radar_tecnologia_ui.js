@@ -53,7 +53,11 @@ async function abrir(b,uid,vp,tema,muda,qs){ const data=seed(); if(muda) muda(da
    t('filtro "sem relatório"', await p.locator('.okr-tec-row').count()===5);
    await p.locator('.okr-tec-filtros select[aria-label="Filtrar por farol"]').selectOption('');
    await p.screenshot({path:path.join(CAP,'gestor-1280.png'),fullPage:true});
-   await p.click('#okr-espaco-btn'); await p.getByRole('menuitem',{name:/Digital/}).click(); await p.waitForTimeout(300);
+   const seta=p.getByRole('button',{name:/Trocar de quadro/});
+   t('Seletor mostra só a seta ao lado do título',await seta.textContent()==='▾' && await seta.evaluate(b=>b.previousElementSibling.textContent.trim()==='Tecnologia'));
+   await seta.focus(); await seta.press('Enter');
+   t('A seta abre o menu pelo teclado',await seta.getAttribute('aria-expanded')==='true');
+   await p.getByRole('menuitem',{name:/Digital/}).click(); await p.waitForTimeout(300);
    const v=await p.evaluate(()=>({ tec:document.body.classList.contains('okr-espaco-tec'), abas:getComputedStyle(document.getElementById('okr-tabs')).display, url:location.search, mem:localStorage.getItem('okr_quadro'), wrap:document.getElementById('okr-tec-wrap').hidden }));
    t('volta ao Digital: abas de volta, Tecnologia escondida, URL sem ?okr, lembra "digital"', !v.tec && v.abas!=='none' && !/okr=/.test(v.url) && v.mem==='digital' && v.wrap, v);
    t('sem erro de JS (gestor)', !errs.length, errs); await ctx.close(); }
