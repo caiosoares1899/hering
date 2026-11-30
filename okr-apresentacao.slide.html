@@ -769,6 +769,139 @@ body.live-palco-limpo :is(#live-box,#live-passador,#live-toast,#notes-fab,#notes
 .lp-lista button{text-align:left;background:var(--glass);border:1px solid var(--glass-b);border-radius:9px;color:var(--txt);font-size:12.5px;padding:7px 10px;cursor:pointer;font-family:inherit;}
 .lp-lista button:hover{border-color:var(--accent);background:rgba(56,182,255,.14);}
 .lp-vazio{font-size:11.5px;color:var(--txt3);line-height:1.5;}
+
+/* ══ DECK "carta náutica" — tudo sob .tec-deck, tokens próprios (não toca :root/body) ══ */
+.tec-deck{
+  --tc-papel:#f4f7fa;      /* papel de carta: branco com azul, nunca branco puro */
+  --tc-papel2:#e8eff6;     /* faixa das raias / blocos de apoio */
+  --tc-tinta:#10294a;      /* tinta principal (azul-marinho) */
+  --tc-tinta2:#3c5675;     /* texto secundário */
+  --tc-tinta3:#5f7389;     /* apoio (rótulos) — contraste ≥ 4,5 sobre o papel */
+  --tc-marinho:#17406d;    /* títulos (o azul dos slides da Hering) */
+  --tc-grade:rgba(16,41,74,.09);
+  --tc-grade2:rgba(16,41,74,.22);
+  --tc-ok:#1f8a55; --tc-watch:#d39a00; --tc-risk:#c2363a;
+  --tc-ok-txt:#16673f; --tc-watch-txt:#7a5600; --tc-risk-txt:#a12a2e;   /* rótulos de farol em texto: contraste AA sobre o papel */
+  --tc-plano:#8a99aa;      /* traço do plano original */
+  --tc-serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;   /* números grandes = sondagens da carta */
+  --tc-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;                     /* só datas, % e marcas da régua */
+  --u:1cqw;                /* 1 unidade de slide = 1% da largura do palco (16:9) */
+  container-type:inline-size;
+}
+.tec-stage{position:relative;aspect-ratio:16/9;width:min(100%,calc((100vh - 120px)*16/9));margin:0 auto;background:var(--tc-papel);color:var(--tc-tinta);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:calc(var(--u)*1.2);line-height:1.35;overflow:hidden;border-radius:4px;
+  box-shadow:0 1px 2px rgba(16,41,74,.12),0 8px 28px rgba(16,41,74,.10);}
+.tec-stage:focus{outline:none;}   /* o palco recebe foco só para as setas valerem; não é controle */
+.tec-stage:fullscreen{width:100vw;height:100vh;aspect-ratio:auto;border-radius:0;}
+.tec-slide{position:absolute;inset:0;padding:calc(var(--u)*2.4) calc(var(--u)*4) calc(var(--u)*2);display:flex;flex-direction:column;gap:calc(var(--u)*1.2);}
+/* Moldura da carta (neatline): fio duplo fino; não é enfeite — delimita a área impressa, como na carta */
+.tec-slide::before{content:"";position:absolute;inset:calc(var(--u)*1.1);border:1px solid var(--tc-grade2);outline:1px solid var(--tc-grade);outline-offset:calc(var(--u)*-.35);pointer-events:none;}
+.tc-topo{display:flex;align-items:center;justify-content:space-between;gap:var(--u);font-size:calc(var(--u)*1);color:var(--tc-tinta2);}
+.tc-marca{font-weight:800;letter-spacing:.16em;color:var(--tc-marinho);font-size:calc(var(--u)*1.25);}
+.tc-deck-rot{font-family:var(--tc-mono);font-variant-numeric:tabular-nums;letter-spacing:.04em;}
+.tc-titulo{display:flex;align-items:flex-start;justify-content:space-between;gap:calc(var(--u)*2);}
+.tc-titulo h2{margin:0;font-size:calc(var(--u)*2.7);line-height:1.1;font-weight:700;color:var(--tc-marinho);letter-spacing:-.005em;}
+.tc-sub{margin:calc(var(--u)*.4) 0 0;color:var(--tc-tinta2);font-size:calc(var(--u)*1.15);}
+.tc-nota{margin-top:auto;display:flex;justify-content:space-between;gap:var(--u);color:var(--tc-tinta3);font-size:calc(var(--u)*.95);}
+.tc-mono{font-family:var(--tc-mono);font-variant-numeric:tabular-nums;}
+
+/* Farol: a luz (círculo com anel de lente) + o rótulo em texto — estado nunca só pela cor */
+.tc-farol{display:inline-flex;align-items:center;gap:calc(var(--u)*.5);font-weight:600;white-space:nowrap;}
+.tc-farol i{width:calc(var(--u)*.95);height:calc(var(--u)*.95);border-radius:50%;background:currentColor;box-shadow:0 0 0 calc(var(--u)*.22) var(--tc-papel),0 0 0 calc(var(--u)*.34) currentColor;flex:none;}
+.tc-farol[data-f="ok"]{color:var(--tc-ok-txt);} .tc-farol[data-f="ok"] i{background:var(--tc-ok);}
+.tc-farol[data-f="watch"]{color:var(--tc-watch-txt);} .tc-farol[data-f="watch"] i{background:var(--tc-watch);}
+.tc-farol[data-f="risk"]{color:var(--tc-risk-txt);} .tc-farol[data-f="risk"] i{background:var(--tc-risk);}
+/* Selo do squad (protagonista do slide de detalhe): bloco cheio na cor do farol, como nos modelos */
+.tc-selo{padding:calc(var(--u)*.7) calc(var(--u)*1.6);border-radius:calc(var(--u)*.45);color:#fbfcfd;font-weight:700;font-size:calc(var(--u)*1.25);white-space:nowrap;}
+.tc-selo[data-f="ok"]{background:var(--tc-ok);} .tc-selo[data-f="watch"]{background:var(--tc-watch);color:var(--tc-tinta);} .tc-selo[data-f="risk"]{background:var(--tc-risk);}
+
+/* Tabelas: fio fino de carta, sem zebra pesada */
+.tc-tab{width:100%;border-collapse:collapse;font-size:calc(var(--u)*1.1);}
+.tc-tab th{text-align:left;font-weight:700;color:var(--tc-tinta);padding:calc(var(--u)*.6) calc(var(--u)*.8);border-top:2px solid var(--tc-tinta);border-bottom:1px solid var(--tc-grade2);font-size:calc(var(--u)*1);}
+.tc-tab td{padding:calc(var(--u)*.65) calc(var(--u)*.8);border-bottom:1px solid var(--tc-grade2);vertical-align:top;}
+.tc-tab td.num,.tc-tab th.num{text-align:right;font-family:var(--tc-mono);font-variant-numeric:tabular-nums;}
+.tc-tab tr.tc-area-1st td{border-top:1px solid var(--tc-grade2);}
+.tc-tab td.tc-area{color:var(--tc-tinta2);}
+.tc-tab td.tc-sq{font-weight:700;}
+.tc-tend{font-family:var(--tc-mono);white-space:nowrap;}
+
+/* Consolidado: contadores (o número dentro do anel, como nos modelos) */
+.tc-cont{display:flex;gap:calc(var(--u)*3.2);align-items:center;}
+.tc-cont div{display:flex;align-items:center;gap:calc(var(--u)*.9);color:var(--tc-tinta2);font-weight:600;}
+.tc-cont b{display:grid;place-items:center;width:calc(var(--u)*3.4);height:calc(var(--u)*3.4);border-radius:50%;font-family:var(--tc-serif);font-size:calc(var(--u)*1.8);font-weight:600;color:#fbfcfd;background:var(--tc-marinho);font-variant-numeric:tabular-nums;}
+.tc-cont [data-f="ok"] b{background:var(--tc-ok);} .tc-cont [data-f="watch"] b{background:var(--tc-watch);color:var(--tc-tinta);} .tc-cont [data-f="risk"] b{background:var(--tc-risk);}
+
+/* Roadmap: a grade É a escala (meses + semanas); "hoje" é a linha de rumo */
+.tc-road{display:grid;grid-template-columns:calc(var(--u)*13) 1fr;flex:1;min-height:0;padding-bottom:calc(var(--u)*1.7);grid-template-rows:auto;grid-auto-rows:1fr;}
+.tc-escala{grid-column:2;position:relative;height:calc(var(--u)*3.2);border-bottom:1px solid var(--tc-tinta);}
+.tc-mes{position:absolute;top:0;font-weight:700;font-size:calc(var(--u)*1.15);color:var(--tc-tinta);padding-left:calc(var(--u)*.4);}
+.tc-tick{position:absolute;bottom:0;width:1px;background:var(--tc-tinta);height:calc(var(--u)*.6);}
+.tc-tick.mes{height:calc(var(--u)*1.4);}
+.tc-tick-rot{position:absolute;bottom:calc(var(--u)*.75);transform:translateX(-50%);font-family:var(--tc-mono);font-size:calc(var(--u)*.78);color:var(--tc-tinta3);}
+.tc-raia-nome{grid-column:1;display:flex;align-items:center;padding:0 calc(var(--u)*1) 0 calc(var(--u)*.6);font-weight:700;color:var(--tc-tinta);font-size:calc(var(--u)*1.15);line-height:1.2;}
+.tc-raia{grid-column:2;position:relative;}
+.tc-raia-nome.par,.tc-raia.par{background:var(--tc-papel2);}
+.tc-raia .grade{position:absolute;top:0;bottom:0;width:1px;background:var(--tc-grade);}
+.tc-raia .grade.mes{background:var(--tc-grade2);}
+.tc-epic{position:relative;height:calc(var(--u)*3.1);}
+.tc-barra{position:absolute;top:calc(var(--u)*.55);height:calc(var(--u)*1.75);border-radius:calc(var(--u)*.3);color:#fbfcfd;font-weight:600;font-size:calc(var(--u)*1);display:flex;align-items:center;justify-content:center;padding:0 calc(var(--u)*.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tc-barra[data-f="ok"]{background:var(--tc-ok);} .tc-barra[data-f="watch"]{background:var(--tc-watch);color:var(--tc-tinta);} .tc-barra[data-f="risk"]{background:var(--tc-risk);}
+.tc-plano{position:absolute;top:calc(var(--u)*2.55);height:calc(var(--u)*.32);border-radius:2px;background:var(--tc-plano);}
+.tc-hoje{position:absolute;top:0;bottom:0;width:0;border-left:2px solid var(--tc-tinta);pointer-events:none;z-index:2;}
+.tc-hoje span{position:absolute;bottom:calc(var(--u)*-1.55);left:calc(var(--u)*.35);font-family:var(--tc-mono);font-size:calc(var(--u)*.85);font-weight:700;background:var(--tc-papel);padding:0 calc(var(--u)*.3);white-space:nowrap;}
+.tc-legenda{display:flex;gap:calc(var(--u)*2.4);align-items:center;flex-wrap:wrap;color:var(--tc-tinta2);font-size:calc(var(--u)*1);}
+.tc-legenda span{display:inline-flex;align-items:center;gap:calc(var(--u)*.6);}
+.tc-legenda i{display:inline-block;width:calc(var(--u)*2.4);height:calc(var(--u)*1);border-radius:2px;}
+.tc-legenda i.l-ok{background:var(--tc-ok);} .tc-legenda i.l-watch{background:var(--tc-watch);} .tc-legenda i.l-risk{background:var(--tc-risk);}
+.tc-legenda i.l-plano{height:calc(var(--u)*.32);background:var(--tc-plano);}
+
+/* Squad: faixa de contexto, epics + métricas à esquerda, entregas e riscos à direita */
+.tc-ctx{display:grid;grid-template-columns:1.4fr 1.3fr .6fr 1.6fr;gap:calc(var(--u)*1.6);background:var(--tc-papel2);padding:calc(var(--u)*1) calc(var(--u)*1.4);border-radius:calc(var(--u)*.4);}
+.tc-ctx dt{font-weight:700;color:var(--tc-tinta);font-size:calc(var(--u)*1.05);}
+.tc-ctx dd{margin:calc(var(--u)*.3) 0 0;color:var(--tc-tinta2);}
+.tc-corpo{display:grid;grid-template-columns:1.45fr 1fr;gap:calc(var(--u)*2.4);flex:1;min-height:0;}
+.tc-corpo>section{min-width:0;}   /* item de grid não cresce até a tabela (no celular ela rola dentro de .tc-rolar) */
+.tc-h3{margin:0 0 calc(var(--u)*.5);font-size:calc(var(--u)*1.2);color:var(--tc-marinho);font-weight:700;}
+.tc-metricas{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*1);margin-top:calc(var(--u)*1.2);}
+.tc-metrica{border-top:2px solid var(--tc-tinta);padding-top:calc(var(--u)*.6);}
+.tc-metrica h4{margin:0;font-size:calc(var(--u)*.95);letter-spacing:.06em;color:var(--tc-tinta);}
+.tc-metrica .v{font-family:var(--tc-serif);font-size:calc(var(--u)*3);line-height:1.05;color:var(--tc-tinta);font-variant-numeric:tabular-nums;}
+.tc-metrica p{margin:calc(var(--u)*.2) 0 0;color:var(--tc-tinta2);font-size:calc(var(--u)*.98);}
+.tc-metrica.alerta{border-top-color:var(--tc-risk);}
+.tc-metrica.alerta .v{color:var(--tc-risk-txt);}
+.tc-alerta{color:var(--tc-risk-txt);font-weight:700;}
+.tc-lista{margin:0 0 calc(var(--u)*1.2);padding-left:calc(var(--u)*1.4);color:var(--tc-tinta2);}
+.tc-lista li{margin:calc(var(--u)*.25) 0;}
+.tc-lista li::marker{color:var(--tc-marinho);}
+.tc-riscos{background:rgba(194,54,58,.07);border-left:3px solid var(--tc-risk);padding:calc(var(--u)*.8) calc(var(--u)*1.2);border-radius:0 calc(var(--u)*.4) calc(var(--u)*.4) 0;}
+.tc-riscos .tc-h3{color:var(--tc-risk-txt);}
+.tc-vazio{color:var(--tc-tinta3);font-style:italic;}
+.tc-so-cel{display:none;margin:0;color:var(--tc-tinta3);font-size:12px;}
+
+/* Celular (sala ao vivo no telefone): o palco deixa de ser 16:9 e o conteúdo reflui em uma coluna */
+@media (max-width:700px){
+  .tec-deck{--u:9.5px;}
+  .tec-stage{aspect-ratio:auto;width:100%;overflow:visible;}
+  .tec-slide{position:relative;padding:22px 18px 18px;}
+  .tec-slide::before{inset:6px;}
+  .tc-titulo{flex-direction:column;gap:10px;}
+  .tc-cont{flex-wrap:wrap;gap:12px 20px;}
+  .tc-ctx,.tc-corpo,.tc-metricas{grid-template-columns:1fr;}
+  .tc-rolar{overflow-x:auto;margin:0 -18px;padding:0 18px;}
+  .tc-rolar>.tc-road{min-width:680px;}
+  .tc-rolar>.tc-tab{min-width:620px;}
+  .tc-nota{flex-direction:column;}
+  .tc-so-cel{display:block;}
+}
+@media (prefers-reduced-motion:no-preference){ .tec-slide{animation:tcEntra .22s ease-out;} }
+@keyframes tcEntra{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+/* ══ 🛰️ Deck de Tecnologia no motor (só com body.modo-tec / ?deck=tecnologia) ══ */
+body.modo-tec #tb-filter, body.modo-tec #tb-filter-torre{display:none !important;}
+body.modo-tec .slide{padding:0;}
+.tec-motor{position:absolute;inset:0;display:grid;place-items:center;padding:clamp(8px,1.2vw,20px);container-type:size;}
+.tec-motor .tec-stage{width:min(100cqw,calc(100cqh*16/9));container-type:inline-size;}
+@media (max-width:700px){ body.modo-tec .slide{overflow-y:auto;} .tec-motor{position:static;display:block;container-type:normal;padding:8px;} .tec-motor .tec-stage{width:100%;} }
 </style>
 </head>
 <body>
@@ -1079,7 +1212,213 @@ const PT_PALETTE=[
 ];
 
 let okrObjetivos = {}, okrMarcos = {}, okrTags = {}, usersCache = {}, okrNotas = {};
-let _loaded = {obj:false, marco:false, tag:false, users:false, ger:false};
+// ═══ 🛰️ APRESENTAÇÃO DE TECNOLOGIA — OUTRA apresentação no MESMO motor (docs/ideias/radar-follow-up-tecnologia.md, fase 3, 30/11/2026) ═══
+// Só liga com ?deck=tecnologia (amb=dev → kanban/tec_dev; per=<id do período>). Sem o parâmetro, NADA disto muda o deck de OKR.
+// Nesse modo: nenhum ouvinte do OKR; sala, anotações e agenda em kanban/tec…; os poderes de ADM do motor passam ao GESTOR de Tecnologia;
+// visualizador externo e tela para o público não existem (dado restrito). Slides: as funções puras do protótipo (chaves tec:*), CSS sob .tec-deck.
+const _tecQ = new URLSearchParams(location.search);
+const TEC_DECK = _tecQ.get('deck') === 'tecnologia';
+const TEC_NO = 'kanban/' + (_tecQ.get('amb') === 'dev' ? 'tec_dev' : 'tec');
+const TEC_PER = /^[a-z0-9_-]{1,40}$/.test(_tecQ.get('per') || '') ? _tecQ.get('per') : '';
+const TEC_MSG = '⚠️ A apresentação de Tecnologia é restrita: só quem está na lista de acesso (Tecnologia + diretoria) e os gestores. Peça acesso ao Caio ou ao Rafael.';
+const NOTAS_PATH = TEC_DECK ? TEC_NO + '/reuniao_notas' : 'kanban/okr/reuniao_notas';
+const AGENDA_PATH = TEC_DECK ? TEC_NO + '/reuniao_agenda' : 'kanban/okr/reuniao_agenda';
+let _tecCfg = null, _tecPeriodos = null, _tecRel = null, _tecRelAnt = null, _tecPerAtual = '', _tecOffRel = null, _tecOffAnt = null;
+const _tecSouGestor = () => { const u = window._currentUser; if(!u) return false; if(String(u.email||'').toLowerCase() === 'caio.soares@ciahering.com.br') return true; return !!(_tecCfg && _tecCfg.gestores && _tecCfg.gestores[u.uid] === true); };
+const _TEC = (function(){
+const pctTxt = v => v == null ? '—' : v + '%';   // métrica sem valor vira "—", nunca "null%"
+const FAROL = {ok:'No prazo', watch:'Atenção', risk:'Crítico'};
+const TIPO = {Run:'Run', Grow:'Grow', Transform:'Transform'};
+const TEND = {up:'▲ melhorou', same:'► estável', down:'▼ piorou', none:'— sem anterior'};
+// ════════ DECK (funções puras do estado → nós; nada global além do que recebem) ════════
+const DIA = 86400000;
+const hojeISO = (() => { const q = new URLSearchParams(location.search).get('hoje'); return /^\d{4}-\d{2}-\d{2}$/.test(q || '') ? q : new Date().toISOString().slice(0, 10); })();
+const ms = iso => Date.parse(iso + 'T00:00:00Z');
+const ddmm = iso => iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) : '—';
+function h(tag, cls, txt, pai) { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; if (pai) pai.append(n); return n; }
+function farol(f, pai) { const s = h('span', 'tc-farol', null, pai); s.dataset.f = f; h('i', null, null, s).setAttribute('aria-hidden', 'true'); s.append(FAROL[f] || '—'); return s; }
+function moldura(est, titulo, sub) {
+  const sl = h('article', 'tec-slide');
+  const topo = h('div', 'tc-topo', null, sl);
+  h('span', 'tc-marca', 'HERING', topo);
+  h('span', 'tc-deck-rot', 'TECNOLOGIA · ' + est.periodo.trimestre + ' · ' + est.periodo.rotulo, topo);
+  const t = h('div', 'tc-titulo', null, sl);
+  const bloco = h('div', null, null, t);
+  h('h2', null, titulo, bloco);
+  if (sub) h('p', 'tc-sub', sub, bloco);
+  return { sl, titulo: t };
+}
+function nota(sl, esq) { const n = h('div', 'tc-nota', null, sl); h('span', null, esq, n); h('span', null, 'Valores ilustrativos', n); }
+
+function slideConsolidado(est) {
+  const { sl } = moldura(est, 'Visão consolidada dos squads', est.periodo.intervalo);
+  const cont = h('div', 'tc-cont', null, sl);
+  const c = (n, rot, f) => { const d = h('div', null, null, cont); if (f) d.dataset.f = f; h('b', null, String(n), d); d.append(rot); };
+  c(est.squads.length, 'squads');
+  for (const f of ['ok', 'watch', 'risk']) c(est.squads.filter(s => s.farol === f).length, f === 'ok' ? 'no prazo' : f === 'watch' ? 'em atenção' : 'crítico', f);
+  const rolar = h('div', 'tc-rolar', null, sl);
+  const tab = h('table', 'tc-tab', null, rolar);
+  const cab = h('tr', null, null, h('thead', null, null, tab));
+  for (const t of ['Área', 'Squad', 'Epic principal', 'Tipo', 'Farol', 'Tend.', 'Ponto de atenção ou decisão']) h('th', null, t, cab).scope = 'col';
+  const corpo = h('tbody', null, null, tab);
+  let areaAnt = '';
+  for (const s of est.squads) {
+    const tr = h('tr', s.area !== areaAnt && areaAnt ? 'tc-area-1st' : null, null, corpo);
+    h('td', 'tc-area', s.area !== areaAnt ? s.area : '', tr); areaAnt = s.area;
+    h('td', 'tc-sq', s.nome, tr);
+    h('td', null, (s.epics[0] && s.epics[0].nome) || '—', tr);
+    h('td', null, TIPO[s.tipo] || '—', tr);
+    farol(s.farol, h('td', null, null, tr));
+    h('td', 'tc-tend', TEND[s.tendencia] || TEND.none, tr);
+    h('td', null, s.decisao || '—', tr);
+  }
+  nota(sl, 'Tipo: Run mantém, Grow melhora, Transform cria. Tendência em relação ao report anterior.');
+  return sl;
+}
+
+function slideRoadmap(est) {
+  const p = est.periodo, ini = ms(p.inicio), fim = ms(p.fim), pct = iso => (ms(iso) - ini) * 100 / (fim - ini);
+  const { sl } = moldura(est, 'Roadmap ' + p.trimestre + ': epics por área, planejado contra o real');
+  h('p', 'tc-so-cel', 'Deslize para o lado para ver o trimestre inteiro.', sl);
+  const rolar = h('div', 'tc-rolar', null, sl); rolar.style.flex = '1'; rolar.style.minHeight = '0'; rolar.style.display = 'flex';
+  const road = h('div', 'tc-road', null, rolar); road.style.flex = '1';
+  road.setAttribute('role', 'img');
+  // Escala: meses (fio longo) e semanas (fio curto, rotulado com o dia da segunda-feira) — a grade da carta
+  const esc = h('div', 'tc-escala', null, road);
+  const semanas = [];
+  for (let t = ini; t < fim; t += DIA) { const d = new Date(t); if (d.getUTCDay() === 1) semanas.push(new Date(t).toISOString().slice(0, 10)); }
+  p.meses.forEach(([nome, de]) => { h('span', 'tc-mes', nome, esc).style.left = pct(de) + '%'; const tk = h('span', 'tc-tick mes', null, esc); tk.style.left = pct(de) + '%'; });
+  semanas.forEach(w => { h('span', 'tc-tick', null, esc).style.left = pct(w) + '%'; if (w.slice(8, 10) !== '01') h('span', 'tc-tick-rot', w.slice(8, 10), esc).style.left = pct(w) + '%'; });   // dia 1º já é o fio do mês
+  const hojeP = pct(hojeISO), mostraHoje = hojeP >= 0 && hojeP < 100;
+  const areas = [...new Set(est.squads.map(s => s.area))];
+  const resumo = [];
+  areas.forEach((area, i) => {
+    const par = i % 2 === 0 ? ' par' : '';
+    h('div', 'tc-raia-nome' + par, area, road);
+    const raia = h('div', 'tc-raia' + par, null, road);
+    p.meses.forEach(([, de]) => { h('span', 'grade mes', null, raia).style.left = pct(de) + '%'; });
+    semanas.forEach(w => { h('span', 'grade', null, raia).style.left = pct(w) + '%'; });
+    for (const s of est.squads.filter(x => x.area === area)) for (const e of s.epics.filter(x => x.ini && x.fim)) {
+      const linha = h('div', 'tc-epic', null, raia);
+      const plano = h('span', 'tc-plano', null, linha);
+      const a = Math.max(0, pct(e.planoIni)), b = Math.min(100, pct(e.planoFim) + 100 * DIA / (fim - ini));
+      plano.style.left = a + '%'; plano.style.width = Math.max(0, b - a) + '%';
+      const bar = h('span', 'tc-barra', e.nome, linha); bar.dataset.f = e.farol;
+      const a2 = Math.max(0, pct(e.ini)), b2 = Math.min(100, pct(e.fim) + 100 * DIA / (fim - ini));
+      bar.style.left = a2 + '%'; bar.style.width = Math.max(0, b2 - a2) + '%';
+      bar.title = e.nome + ' · ' + s.nome + ' · ' + FAROL[e.farol] + ' · atual ' + ddmm(e.ini) + '–' + ddmm(e.fim) + ' · plano ' + ddmm(e.planoIni) + '–' + ddmm(e.planoFim);
+      resumo.push(bar.title);
+    }
+    if (mostraHoje) { const r = h('span', 'tc-hoje', null, raia); r.style.left = hojeP + '%'; if (i === areas.length - 1) h('span', null, 'hoje · ' + ddmm(hojeISO), r); }   // rótulo no pé da linha de rumo (no topo ele brigava com a régua das semanas)
+  });
+  road.setAttribute('aria-label', 'Linha do tempo do ' + p.trimestre + '. ' + resumo.join('. '));
+  const leg = h('div', 'tc-legenda', null, sl);
+  for (const [cls, rot] of [['l-ok', 'No prazo'], ['l-watch', 'Atenção'], ['l-risk', 'Crítico'], ['l-plano', 'Plano original']]) { const s = h('span', null, null, leg); h('i', cls, null, s); s.append(rot); }
+  if (!mostraHoje) h('span', null, 'Hoje (' + ddmm(hojeISO) + ') fora do trimestre', leg);
+  nota(sl, 'Barra: previsão atual, na cor do farol do epic. Traço: plano original. Grade: semanas (segundas-feiras).');
+  return sl;
+}
+
+function slideSquad(est, s) {
+  const { sl, titulo } = moldura(est, 'Squad ' + s.nome, ['PO/PM: ' + (s.po || '—'), 'Tech lead: ' + (s.techLead || '—'), 'Período: ' + est.periodo.intervalo].join('  ·  '));
+  const selo = h('span', 'tc-selo', FAROL[s.farol], titulo); selo.dataset.f = s.farol;
+  const ctx = h('dl', 'tc-ctx', null, sl);
+  for (const [k, v] of [['Objetivo', s.objetivo], ['Iniciativa estratégica', s.iniciativa], ['Tipo', TIPO[s.tipo]], ['Ganho de valor', 'Esperado: ' + (s.valorEsperado || '—') + '  ·  Realizado: ' + (s.valorRealizado || '—')]]) {
+    const d = h('div', null, null, ctx); h('dt', null, k, d); h('dd', null, v || '—', d);
+  }
+  const corpo = h('div', 'tc-corpo', null, sl);
+  const esq = h('section', null, null, corpo);
+  h('h3', 'tc-h3', 'Epics em andamento', esq);
+  const rolar = h('div', 'tc-rolar', null, esq);
+  const tab = h('table', 'tc-tab', null, rolar);
+  const cab = h('tr', null, null, h('thead', null, null, tab));
+  [['Epic', ''], ['%', 'num'], ['Previsto', 'num'], ['Atual', 'num'], ['Farol', '']].forEach(([t, c]) => { const th = h('th', c || null, t, cab); th.scope = 'col'; });
+  const tb = h('tbody', null, null, tab);
+  if (!s.epics.length) { const tr = h('tr', null, null, tb); const td = h('td', 'tc-vazio', 'Nenhum epic no período', tr); td.colSpan = 5; }
+  for (const e of s.epics) {
+    const tr = h('tr', null, null, tb);
+    h('td', null, e.nome, tr); h('td', 'num', (e.avanco ?? '—') + (e.avanco != null ? '%' : ''), tr);
+    h('td', 'num', ddmm(e.planoFim), tr); h('td', 'num', ddmm(e.fim), tr); farol(e.farol, h('td', null, null, tr));
+  }
+  const met = h('div', 'tc-metricas', null, esq);
+  const m = (rot, v, linhas, alerta) => { const d = h('div', 'tc-metrica' + (alerta ? ' alerta' : ''), null, met); h('h4', null, rot, d); h('div', 'v', v, d); linhas.forEach(l => { const p = h('p', null, null, d); if (l && l.alerta) { p.className = 'tc-alerta'; p.textContent = l.alerta; } else p.textContent = l; }); return d; };
+  const varia = (atual, ant, maiorMelhor) => ant == null ? 'sem anterior' : atual === ant ? '► igual ao anterior (' + ant + ')' : ((atual > ant) === maiorMelhor ? '▲' : '▼') + ' ant. ' + ant;
+  m('ENTREGA', pctTxt(s.entrega.previsib), ['previsib. · ' + varia(s.entrega.previsib, s.entrega.anterior, true), 'lead time: ' + (s.entrega.leadTime == null ? '—' : s.entrega.leadTime + ' dias')]);
+  m('ESTABILIDADE', s.estabilidade.incidentes == null ? '—' : String(s.estabilidade.incidentes), ['incidentes · ' + varia(s.estabilidade.incidentes, s.estabilidade.anterior, false), 'falha de mudança: ' + pctTxt(s.estabilidade.falhaMudanca)]);
+  const alertaCusto = s.custo.usado != null && s.custo.avanco != null && s.custo.usado > s.custo.avanco;   // regra dos modelos: acende quando o consumo do orçamento passa o avanço do epic
+  m('CUSTO', pctTxt(s.custo.usado), ['orçamento usado', 'avanço do epic: ' + pctTxt(s.custo.avanco), alertaCusto ? { alerta: '⚠ consumo acima do avanço' } : null].filter(Boolean), alertaCusto);
+  const dir = h('section', null, null, corpo);
+  const lista = (titulo, itens, pai) => { h('h3', 'tc-h3', titulo, pai); const ul = h('ul', 'tc-lista', null, pai); if (!itens.length) h('li', 'tc-vazio', 'Sem registros', ul); itens.forEach(i => h('li', null, i, ul)); };
+  lista('Entregas do período', s.entregas, dir);
+  lista('Próximas entregas', s.proximas, dir);
+  const rk = h('div', 'tc-riscos', null, dir);
+  lista('Riscos, bloqueios e decisões', [...(s.decisao ? ['Decisão: ' + s.decisao] : []), ...s.riscos.map(r => 'Risco: ' + r)], rk);
+  nota(sl, 'Custo acende alerta quando o consumo do orçamento passa o avanço do epic.');
+  return sl;
+}
+
+// O deck: o motor do Radar recebe esta lista (chaves com prefixo tec: — sala ao vivo e anotações usam a chave)
+function slidesTecnologia(est) {
+  return [
+    { key: 'tec:consolidado', title: 'Consolidado', render: () => slideConsolidado(est) },
+    { key: 'tec:roadmap', title: 'Roadmap', render: () => slideRoadmap(est) },
+    ...est.squads.map(s => ({ key: 'tec:squad:' + s.id, title: s.nome, render: () => slideSquad(est, s) })),
+  ];
+}
+
+  return { slidesTecnologia, ddmm };
+})();
+const _TEC_AREAS = ['Varejo Físico, B2B e Digital', 'RetailSync', 'Cross', 'Dados', 'Sistemas internos', 'Governança de TI'];
+const _TEC_MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+function _tecLista(o){ return o && typeof o === 'object' ? Object.keys(o).filter(k=>/^[0-9]{1,2}$/.test(k)).sort((a,b)=>a-b).map(k=>String(o[k])) : []; }
+const _tecNum = v => typeof v === 'number' && isFinite(v) ? v : null;
+const _tecISO = v => /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(v||'') ? v : '';
+function _tecPeriodoView(p){
+  const ini = _tecISO(p.inicio), fim = _tecISO(p.fim) || ini, y = +ini.slice(0,4), q = Math.floor((+ini.slice(5,7)-1)/3);
+  const d = m => new Date(Date.UTC(y, q*3+m, 1)).toISOString().slice(0,10);
+  return { rotulo: String(p.rotulo||''), intervalo: _TEC.ddmm(ini) + ' a ' + _TEC.ddmm(fim) + '/' + fim.slice(0,4), trimestre: (q+1) + 'T' + String(y).slice(2),
+    inicio: d(0), fim: d(3), meses: [0,1,2].map(m => [_TEC_MESES[(q*3+m)%12], d(m)]) };
+}
+function _tecEstado(){
+  const per = (_tecPeriodos||{})[_tecPerAtual], rank = {ok:0, watch:1, risk:2};
+  const squads = Object.entries((_tecCfg && _tecCfg.squads) || {}).filter(([,x]) => x && x.ativo !== false).map(([id, x]) => {
+    const i = ((_tecRel||{})[id]||{}).info || {}, a = ((_tecRelAnt||{})[id]||{}).info || null, ep = ((_tecRel||{})[id]||{}).epics || {};
+    const tend = !a || !(i.farol in rank) || !(a.farol in rank) ? 'none' : rank[i.farol] < rank[a.farol] ? 'up' : rank[i.farol] > rank[a.farol] ? 'down' : 'same';
+    const e = i.entrega||{}, st = i.estabilidade||{}, c = i.custo||{};
+    return { id, nome: String(x.nome||id), area: String(x.area||''), ordem: _tecNum(x.ordem) ?? 999,
+      tipo: i.tipo||'', farol: i.farol||'', tendencia: tend, decisao: String(i.decisao||''), po: String(i.po||''), techLead: String(i.techLead||''),
+      objetivo: String(i.objetivo||''), iniciativa: String(i.iniciativa||''), valorEsperado: String(i.valorEsperado||''), valorRealizado: String(i.valorRealizado||''),
+      entrega: { previsib: _tecNum(e.previsib), anterior: a && a.entrega ? _tecNum(a.entrega.previsib) : null, leadTime: _tecNum(e.leadTime) },   // "ant." CALCULADO do período anterior
+      estabilidade: { incidentes: _tecNum(st.incidentes), anterior: a && a.estabilidade ? _tecNum(a.estabilidade.incidentes) : null, falhaMudanca: _tecNum(st.falhaMudanca) },
+      custo: { usado: _tecNum(c.usado), avanco: _tecNum(c.avanco) },
+      entregas: _tecLista(i.entregas), proximas: _tecLista(i.proximas), riscos: _tecLista(i.riscos),
+      epics: Object.entries(ep).filter(([k]) => /^e[0-9]{1,2}$/.test(k)).sort((p,q) => +p[0].slice(1) - +q[0].slice(1)).map(([k, v]) => ({ id: k, nome: String((v&&v.nome)||''),
+        avanco: _tecNum(v&&v.avanco), planoIni: _tecISO(v&&v.planoIni), planoFim: _tecISO(v&&v.planoFim), ini: _tecISO(v&&v.ini), fim: _tecISO(v&&v.fim), farol: (v&&v.farol)||'' })) };
+  }).sort((p,q) => { const ia = _TEC_AREAS.indexOf(p.area), ib = _TEC_AREAS.indexOf(q.area); return ((ia<0?99:ia) - (ib<0?99:ib)) || (p.ordem - q.ordem) || p.nome.localeCompare(q.nome); });
+  return { periodo: _tecPeriodoView(per), squads };
+}
+function _tecBuildSlides(){
+  const per = (_tecPeriodos||{})[_tecPerAtual];
+  if(!per) return [{ key: 'tec:vazio', title: 'Tecnologia', html: '<div class="tec-deck tec-motor"><div class="tec-stage"><article class="tec-slide"><div class="tc-titulo"><div><h2>Nenhum período de Tecnologia ainda</h2><p class="tc-sub">Um gestor cria o período na aba 🛰️ Tecnologia do Radar.</p></div></div></article></div></div>' }];
+  return _TEC.slidesTecnologia(_tecEstado()).map(d => ({ key: d.key, title: d.title, html: '<div class="tec-deck tec-motor"><div class="tec-stage">' + d.render().outerHTML + '</div></div>' }));
+}
+function _tecEscolherPeriodo(onErr){
+  const ps = _tecPeriodos || {}, ord = Object.keys(ps).filter(k => ps[k] && _tecISO(ps[k].inicio)).sort((a,b) => String(ps[b].inicio).localeCompare(String(ps[a].inicio)));
+  const id = (TEC_PER && ps[TEC_PER]) ? TEC_PER : (ord.find(k => ps[k].status === 'aberto') || ord[0] || '');
+  if(id === _tecPerAtual && (_tecOffRel || !id)) return;
+  if(_tecOffRel) _tecOffRel(); if(_tecOffAnt) _tecOffAnt(); _tecOffRel = _tecOffAnt = null;
+  _tecPerAtual = id; _tecRel = {}; _tecRelAnt = null;
+  if(!id){ _loaded.tecRel = true; return; }
+  _loaded.tecRel = false;
+  _tecOffRel = window._onValue(window._ref(window._db, TEC_NO + '/relatorios/' + id), snap => { _tecRel = snap.val() || {}; _loaded.tecRel = true; scheduleRebuild(); }, onErr);
+  const ant = ps[id].anterior;
+  if(ant && /^[a-z0-9_-]{1,40}$/.test(ant)) _tecOffAnt = window._onValue(window._ref(window._db, TEC_NO + '/relatorios/' + ant), snap => { _tecRelAnt = snap.val() || {}; scheduleRebuild(); }, () => { _tecRelAnt = null; });
+}
+function _tecStartListeners(onErr){
+  window._onValue(window._ref(window._db, TEC_NO + '/config'), snap => { _tecCfg = snap.val() || {}; _loaded.tecCfg = true; scheduleRebuild(); liveRender(); renderNotas(); }, onErr);
+  window._onValue(window._ref(window._db, TEC_NO + '/periodos'), snap => { _tecPeriodos = snap.val() || {}; _loaded.tecPer = true; _tecEscolherPeriodo(onErr); scheduleRebuild(); }, onErr);
+}
+let _loaded = TEC_DECK ? {tecCfg:false, tecPer:false, tecRel:false} : {obj:false, marco:false, tag:false, users:false, ger:false};
 let _lastUpdate = null;
 // Preview direto de 1 Objetivo (botão "👁" no card do painel-dev.html, aba
 // OKR) — ?preview=<id> abre esta apresentação já com o detalhe desse
@@ -1123,6 +1462,7 @@ const _okrTelaPublico = _okrModoTela==='publico', _okrTelaBastidor = _okrModoTel
 document.body.classList.toggle('live-tela-publico', _okrTelaPublico);
 document.body.classList.toggle('live-bastidor', _okrTelaBastidor);
 if(_okrTelaBastidor) document.title = 'Bastidor do Radar';
+if(TEC_DECK){ document.body.classList.add('modo-tec'); document.title = (_okrTelaBastidor ? 'Bastidor · ' : '') + 'Tecnologia · Radar'; const lg = document.querySelector('.tb-logo'); if(lg && lg.lastChild) lg.lastChild.textContent = ' Tecnologia'; }
 let _okrFiltroTag = _okrTelaPublico ? (new URLSearchParams(location.search).get('tag')||'') : '';
 // 🏛️ Filtro por torre (2026-10-07): apresentar só UMA torre (reunião da Comercial, por ex.). Também por URL: ?torre=comercial. Mesma regra da tag — vale pra
 // capa, torres, gerências, panorama e o Anterior/Próximo do detalhe, porque tudo parte de _okrObjetivosAtivos().
@@ -1525,6 +1865,7 @@ function _okrLegendaHtml(st){
 window._okrGoToKey = k => { const i = slides.findIndex(x=>x.key===k); if(i>=0) window._okrGoTo(i); };
 
 function buildSlides(){
+  if(TEC_DECK) return _tecBuildSlides();   // 🛰️ outra apresentação: só os slides de Tecnologia
   const ativos = _okrObjetivosAtivos();
   const grupos = _okrGruposGerencia(ativos);
   const torresComObj = OKR_TORRES.filter(t=>ativos.some(o=>_okrTorreDe(o)===t.id));
@@ -2372,7 +2713,7 @@ async function _okrSalvarNota(texto){
   const usuario = window._currentUser;
   if(!texto || !usuario || window._okrIsViewer) throw new Error('Anotação indisponível');
   const id = 'nota_'+Date.now()+Math.random().toString(36).slice(2,6);
-  await window._set(window._ref(window._db, 'kanban/okr/reuniao_notas/'+_hojeStr()+'/'+id), {
+  await window._set(window._ref(window._db, NOTAS_PATH+'/'+_hojeStr()+'/'+id), {
     texto, autorUid: usuario.uid, ts: new Date().toISOString(),
   });
 }
@@ -2388,7 +2729,7 @@ window._okrDelNota = id => {
   const hoje = _hojeStr();
   const n = (okrNotas[hoje]||{})[id];
   if(!n || (n.autorUid!==window._currentUser?.uid && !_isAdmOkr())) return; // autor ou ADM apaga na reunião de hoje (ver readonly acima)
-  window._remove(window._ref(window._db, 'kanban/okr/reuniao_notas/'+hoje+'/'+id)).catch(err=>console.error('[notas] falha ao excluir:', err));
+  window._remove(window._ref(window._db, NOTAS_PATH+'/'+hoje+'/'+id)).catch(err=>console.error('[notas] falha ao excluir:', err));
 };
 // Enter envia (Shift+Enter quebra linha) — stopPropagation() em TODA tecla
 // (não só Enter) pra não vazar pro handler global de navegação de slides
@@ -2416,7 +2757,7 @@ function _okrAgendaPopulateInputs(){
   document.getElementById('agenda-inicio').value = ag?.inicio || agora;
   document.getElementById('agenda-fim').value = ag?.fim || '';
 }
-const _okrPodeConfigurarAgenda = () => !window._okrIsViewer && !_okrPauta && (!_okrTelaBastidor || liveSouAdm());
+const _okrPodeConfigurarAgenda = () => (!TEC_DECK || _tecSouGestor()) && !window._okrIsViewer && !_okrPauta && (!_okrTelaBastidor || liveSouAdm());
 window._okrToggleAgendaCfg = () => {
   if(!_okrPodeConfigurarAgenda()) return;   // horário da reunião é de quem organiza; visualizador só vê a contagem
   const ov = document.getElementById('agenda-cfg-ov');
@@ -2429,7 +2770,7 @@ window._okrAgendaSalvar = () => {
   const inicio = document.getElementById('agenda-inicio').value;
   const fim = document.getElementById('agenda-fim').value;
   if(!inicio || !fim) return;
-  window._set(window._ref(window._db,'kanban/okr/reuniao_agenda/'+_hojeStr()), {
+  window._set(window._ref(window._db,AGENDA_PATH+'/'+_hojeStr()), {
     inicio, fim, ts: new Date().toISOString(),
   }).catch(err=>console.error('[agenda] falha ao salvar:', err));
   liveAjustarTermino(fim);
@@ -2437,7 +2778,7 @@ window._okrAgendaSalvar = () => {
 };
 window._okrAgendaLimpar = () => {
   if(!_okrPodeConfigurarAgenda()){ window._okrCloseAgendaCfg(); return; }
-  window._remove(window._ref(window._db,'kanban/okr/reuniao_agenda/'+_hojeStr())).catch(err=>console.error('[agenda] falha ao limpar:', err));
+  window._remove(window._ref(window._db,AGENDA_PATH+'/'+_hojeStr())).catch(err=>console.error('[agenda] falha ao limpar:', err));
   window._okrCloseAgendaCfg();
 };
 function _okrAtualizaOrigemAgenda(){
@@ -2508,6 +2849,7 @@ let ADM_EMAILS = ['caio.soares@ciahering.com.br'];
 let _okrMeuRole = null;
 function _isAdmOkr(){
   if(window._okrIsViewer) return false;
+  if(TEC_DECK) return _tecSouGestor();   // 🛰️ no deck de Tecnologia o "ADM" do motor é o gestor (as regras de kanban/tec não têm ramo de ADM)
   const u = window._currentUser; if(!u) return false;
   const em = String(u.email||'').toLowerCase();
   if(em && ADM_EMAILS.some(e=>String(e||'').toLowerCase()===em)) return true;
@@ -2544,7 +2886,10 @@ function _okrDenyAccess(msg){
 function startListeners(){
   if(listenersStarted) return;
   listenersStarted = true;
-  const onErr = () => _okrDenyAccess('⚠️ Sua conta entrou, mas não tem permissão pra ver os dados do Radar (precisa ser @ciahering.com.br ou ter acesso liberado no painel).');
+  const onErr = () => _okrDenyAccess(TEC_DECK ? TEC_MSG : '⚠️ Sua conta entrou, mas não tem permissão pra ver os dados do Radar (precisa ser @ciahering.com.br ou ter acesso liberado no painel).');
+  if(TEC_DECK && _okrTelaPublico){ _okrDenyAccess('📺 A apresentação de Tecnologia não tem tela para o público: o conteúdo é restrito.'); return; }
+  if(TEC_DECK) _tecStartListeners(onErr);   // 🛰️ nenhum ouvinte do OKR neste modo
+  else {
   window._onValue(window._ref(window._db,'kanban/okr/objetivos'), snap=>{
     const id = _okrAtingAbertoId;
     const anterior = okrObjetivos[id];
@@ -2558,6 +2903,7 @@ function startListeners(){
   window._onValue(window._ref(window._db,'kanban/okr/marcos'), snap=>{ okrMarcos = snap.val()||{}; _loaded.marco=true; scheduleRebuild(); }, onErr);
   window._onValue(window._ref(window._db,'kanban/okr/tags'), snap=>{ okrTags = snap.val()||{}; _loaded.tag=true; scheduleRebuild(); }, onErr);
   window._onValue(window._ref(window._db,'kanban/okr/gerencias'), snap=>{ okrGerenciasCfg = snap.val()||{}; _loaded.ger=true; scheduleRebuild(); }, ()=>{ _loaded.ger=true; scheduleRebuild(); });   // sem leitura: segue com o padrão
+  }
   // 🔒 Todo mundo lê o diretório magro (usuarios_publicos): nome, foto e iniciais bastam aqui. O nó kanban/usuarios inteiro (notificações,
   // tokens de push de todos) só o ADM lê depois da fase C (docs/ideias/usuarios-leitura-fechar.md, B8 de 30/11/2026); o visualizador externo já era assim desde 07/10.
   if(!window._okrIsViewer && !_okrTelaPublico && window._currentUser){
@@ -2578,7 +2924,7 @@ function startListeners(){
   // pessoas na sala chegando em tempo real. onErr real (não mais callback
   // vazio) — achado real via análise de segurança, 2026-09-17: um erro de
   // permissão aqui ficava mudo, sem avisar a pessoa nem fechar a tela.
-  window._onValue(window._ref(window._db,'kanban/okr/reuniao_notas'), snap=>{
+  window._onValue(window._ref(window._db,NOTAS_PATH), snap=>{
     okrNotas = snap.val()||{};
     renderNotas();
   }, onErr);
@@ -2586,7 +2932,7 @@ function startListeners(){
   // carrossel, segmentado por reunião/dia); o setInterval do relógio (mais
   // abaixo) lê okrAgendas[_hojeStr()] a cada tick pra desenhar a contagem
   // regressiva, sem precisar de outro timer.
-  window._onValue(window._ref(window._db,'kanban/okr/reuniao_agenda'), snap=>{
+  window._onValue(window._ref(window._db,AGENDA_PATH), snap=>{
     okrAgendas = snap.val()||{};
   }, onErr);
 }
@@ -2597,7 +2943,7 @@ function startListeners(){
 //   • Todo mundo que abrir a página acompanha sozinho; mexer nos slides por conta própria sai da sincronização ("Voltar a seguir" volta).
 //   • O apresentador (e qualquer ADM, a qualquer momento) tem 🔴 laser (L), 🖍️ caneta (P), passar/assumir o controle, sincronizar slide e ⏹ encerrar.
 // ═════════════════════════════════════════════════════════════════
-const LIVE_PATH = 'kanban/okr/apresentacao_live', LIVE_CORES = ['#ff4d4d','#ffd166','#1de9b6','#ffffff'];
+const LIVE_PATH = TEC_DECK ? TEC_NO + '/apresentacao_live' : 'kanban/okr/apresentacao_live', LIVE_CORES = ['#ff4d4d','#ffd166','#1de9b6','#ffffff'];
 let liveTipo = 'f', _liveRaf = 0, liveVisto = {}, liveMeus = [], live = null, liveSeguindo = true, liveFerr = '', liveCor = LIVE_CORES[0], _liveAplicando = false, _livePend = false, _liveSyncT = null, liveStroke = null, _liveStrokeT = 0, _liveLaserT = 0, _liveHb = null, _liveEntrou = false, _liveUltNavKey = '', _liveUltHostUid = '', _liveMeuNavId = '', _liveMeuNavTs = 0;
 const liveEu = () => window._currentUser || {};
 const liveRef = sub => window._ref(window._db, LIVE_PATH + (sub ? '/'+sub : ''));
@@ -2923,6 +3269,7 @@ window._liveDesfazer = () => {
 };
 function liveUrlCompartilhavel(){
   const url = new URL(location.pathname, location.origin);
+  if(TEC_DECK){ url.searchParams.set('deck','tecnologia'); if(_tecQ.get('amb') === 'dev') url.searchParams.set('amb','dev'); if(_tecPerAtual) url.searchParams.set('per', _tecPerAtual); }   // 🛰️ convite e Bastidor continuam no deck de Tecnologia
   if(_okrPauta) url.hash = new URLSearchParams({
     reuniao:_okrPauta.reuniao, data:_okrPauta.data, objetivos:JSON.stringify([..._okrPauta.ids]),
     inicio:_okrPauta.inicio, fim:_okrPauta.fim
@@ -2930,6 +3277,7 @@ function liveUrlCompartilhavel(){
   return url;
 }
 window._liveCopiarTelaPublico = async () => {
+  if(TEC_DECK){ liveToast('📺 A apresentação de Tecnologia não tem tela para o público: o conteúdo é restrito.'); return; }
   if(!liveSouHost() && !(_okrTelaBastidor && livePodeControlar())) return;
   const url = liveUrlCompartilhavel();
   url.searchParams.set('tela','publico');
@@ -3313,6 +3661,7 @@ document.getElementById('bastidor-iniciar').addEventListener('click', ()=>{
 });
 window._liveAbrirPaginaBastidor = () => {
   if(!liveSouAdm()) return;
+  if(TEC_DECK){ const u = liveUrlCompartilhavel(); u.searchParams.set('tela','bastidor'); window.open(u.href, '_blank', 'noopener'); return; }   // 🛰️ o okr-bastidor.html redireciona sem a query
   const url = new URL('okr-bastidor.html', location.href);
   url.hash = liveUrlCompartilhavel().hash;
   window.open(url.href, '_blank', 'noopener');
@@ -3538,6 +3887,7 @@ window._okrHandleAuth = user => {
     _okrShowApp(user);
     return;
   }
+  if(TEC_DECK){ window._okrIsViewer = false; _okrDenyAccess(TEC_MSG); return; }   // 🛰️ visualizador externo não entra no deck de Tecnologia
   const cacheKey = 'okr_viewer_ok_'+user.email;
   const cached = parseInt(localStorage.getItem(cacheKey)||'0', 10);
   if(cached && (Date.now()-cached) < 900000){

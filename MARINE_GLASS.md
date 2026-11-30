@@ -392,8 +392,8 @@ que o torna um sistema de marca, não uma feature de um produto só.
 ### Exceção deliberada: o deck de Tecnologia do Radar é "carta náutica" (30/11/2026)
 
 A apresentação do **acompanhamento de entregas de Tecnologia** (protótipo em
-`docs/ideias/radar-follow-up-tecnologia.html`; vai para o motor da
-`okr-apresentacao.slide.html` como um segundo deck) **não** usa vidro sobre oceano,
+`docs/ideias/radar-follow-up-tecnologia.html`; no ar desde 30/11 como segundo deck da
+`okr-apresentacao.slide.html`, com `?deck=tecnologia`) **não** usa vidro sobre oceano,
 por decisão do Caio: ela precisa se diferenciar do deck de OKR do Radar à primeira
 vista. A família continua marinha, mas é a **carta náutica**:
 - papel com um toque de azul (`#f4f7fa`, nunca branco puro) e tinta azul-marinho;
