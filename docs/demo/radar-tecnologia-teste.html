@@ -153,9 +153,150 @@ button{font:inherit;cursor:pointer}
   .ep-novo{grid-template-columns:1fr 1fr}
   .modal{max-height:100vh;border-radius:14px}
 }
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(var(--ink-rgb),.96);border:1px solid var(--glass-b);border-radius:10px;padding:8px 14px;z-index:20}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;background:rgba(var(--ink-rgb),.96);border:1px solid var(--glass-b);border-radius:10px;padding:8px 14px}
 .toast[hidden]{display:none}
 .tema{position:fixed;right:14px;bottom:14px}
+/* ══ DECK "carta náutica" — tudo sob .tec-deck, tokens próprios (não toca :root/body) ══ */
+.tec-deck{
+  --tc-papel:#f4f7fa;      /* papel de carta: branco com azul, nunca branco puro */
+  --tc-papel2:#e8eff6;     /* faixa das raias / blocos de apoio */
+  --tc-tinta:#10294a;      /* tinta principal (azul-marinho) */
+  --tc-tinta2:#3c5675;     /* texto secundário */
+  --tc-tinta3:#5f7389;     /* apoio (rótulos) — contraste ≥ 4,5 sobre o papel */
+  --tc-marinho:#17406d;    /* títulos (o azul dos slides da Hering) */
+  --tc-grade:rgba(16,41,74,.09);
+  --tc-grade2:rgba(16,41,74,.22);
+  --tc-ok:#1f8a55; --tc-watch:#d39a00; --tc-risk:#c2363a;
+  --tc-ok-txt:#16673f; --tc-watch-txt:#7a5600; --tc-risk-txt:#a12a2e; --tc-block:#6b3fa0; --tc-block-txt:#55307f;   /* Impedido (30/11): roxo, distinto do vermelho */   /* rótulos de farol em texto: contraste AA sobre o papel */
+  --tc-plano:#8a99aa;      /* traço do plano original */
+  --tc-serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;   /* números grandes = sondagens da carta */
+  --tc-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;                     /* só datas, % e marcas da régua */
+  --u:1cqw;                /* 1 unidade de slide = 1% da largura do palco (16:9) */
+  container-type:inline-size;
+}
+.tec-stage{position:relative;aspect-ratio:16/9;width:min(100%,calc((100vh - 120px)*16/9));margin:0 auto;background:var(--tc-papel);color:var(--tc-tinta);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:calc(var(--u)*1.2);line-height:1.35;overflow:hidden;border-radius:4px;
+  box-shadow:0 1px 2px rgba(16,41,74,.12),0 8px 28px rgba(16,41,74,.10);}
+.tec-stage:focus{outline:none;}   /* o palco recebe foco só para as setas valerem; não é controle */
+.tec-stage:fullscreen{width:100vw;height:100vh;aspect-ratio:auto;border-radius:0;}
+.tec-slide{position:absolute;inset:0;padding:calc(var(--u)*2.4) calc(var(--u)*4) calc(var(--u)*2);display:flex;flex-direction:column;gap:calc(var(--u)*1.2);}
+/* Moldura da carta (neatline): fio duplo fino; não é enfeite — delimita a área impressa, como na carta */
+.tec-slide::before{content:"";position:absolute;inset:calc(var(--u)*1.1);border:1px solid var(--tc-grade2);outline:1px solid var(--tc-grade);outline-offset:calc(var(--u)*-.35);pointer-events:none;}
+.tc-topo{display:flex;align-items:center;justify-content:space-between;gap:var(--u);font-size:calc(var(--u)*1);color:var(--tc-tinta2);}
+.tc-marca{font-weight:800;letter-spacing:.16em;color:var(--tc-marinho);font-size:calc(var(--u)*1.25);}
+.tc-deck-rot{font-family:var(--tc-mono);font-variant-numeric:tabular-nums;letter-spacing:.04em;}
+.tc-titulo{display:flex;align-items:flex-start;justify-content:space-between;gap:calc(var(--u)*2);}
+.tc-titulo h2{margin:0;font-size:calc(var(--u)*2.7);line-height:1.1;font-weight:700;color:var(--tc-marinho);letter-spacing:-.005em;}
+.tc-sub{margin:calc(var(--u)*.4) 0 0;color:var(--tc-tinta2);font-size:calc(var(--u)*1.15);}
+.tc-nota{margin-top:auto;display:flex;justify-content:space-between;gap:var(--u);color:var(--tc-tinta3);font-size:calc(var(--u)*.95);}
+.tc-mono{font-family:var(--tc-mono);font-variant-numeric:tabular-nums;}
+
+/* Farol: a luz (círculo com anel de lente) + o rótulo em texto — estado nunca só pela cor */
+.tc-farol{display:inline-flex;align-items:center;gap:calc(var(--u)*.5);font-weight:600;white-space:nowrap;}
+.tc-farol i{width:calc(var(--u)*.95);height:calc(var(--u)*.95);border-radius:50%;background:currentColor;box-shadow:0 0 0 calc(var(--u)*.22) var(--tc-papel),0 0 0 calc(var(--u)*.34) currentColor;flex:none;}
+.tc-farol[data-f="ok"]{color:var(--tc-ok-txt);} .tc-farol[data-f="ok"] i{background:var(--tc-ok);}
+.tc-farol[data-f="watch"]{color:var(--tc-watch-txt);} .tc-farol[data-f="watch"] i{background:var(--tc-watch);}
+.tc-farol[data-f="risk"]{color:var(--tc-risk-txt);} .tc-farol[data-f="risk"] i{background:var(--tc-risk);}
+.tc-farol:not([data-f="ok"]):not([data-f="watch"]):not([data-f="risk"]):not([data-f="block"]){color:var(--tc-tinta3);font-weight:400;} .tc-farol:not([data-f="ok"]):not([data-f="watch"]):not([data-f="risk"]):not([data-f="block"]) i{background:transparent;}
+.tc-farol[data-f="block"]{color:var(--tc-block-txt);} .tc-farol[data-f="block"] i{background:var(--tc-block);}
+/* Selo do squad (protagonista do slide de detalhe): bloco cheio na cor do farol, como nos modelos */
+.tc-selo{padding:calc(var(--u)*.7) calc(var(--u)*1.6);border-radius:calc(var(--u)*.45);color:#fbfcfd;font-weight:700;font-size:calc(var(--u)*1.25);white-space:nowrap;}
+.tc-selo[data-f="ok"]{background:var(--tc-ok);} .tc-selo[data-f="watch"]{background:var(--tc-watch);color:var(--tc-tinta);} .tc-selo[data-f="risk"]{background:var(--tc-risk);}
+
+/* Tabelas: fio fino de carta, sem zebra pesada */
+.tc-tab{width:100%;border-collapse:collapse;font-size:calc(var(--u)*1.1);}
+.tc-tab th{text-align:left;font-weight:700;color:var(--tc-tinta);padding:calc(var(--u)*.6) calc(var(--u)*.8);border-top:2px solid var(--tc-tinta);border-bottom:1px solid var(--tc-grade2);font-size:calc(var(--u)*1);}
+.tc-tab td{padding:calc(var(--u)*.65) calc(var(--u)*.8);border-bottom:1px solid var(--tc-grade2);vertical-align:top;}
+.tc-tab td.num,.tc-tab th.num{text-align:right;font-family:var(--tc-mono);font-variant-numeric:tabular-nums;}
+.tc-tab tr.tc-area-1st td{border-top:1px solid var(--tc-grade2);}
+.tc-tab td.tc-area{color:var(--tc-tinta2);}
+.tc-tab td.tc-sq{font-weight:700;}
+.tc-tend{font-family:var(--tc-mono);white-space:nowrap;}
+
+/* Consolidado: contadores (o número dentro do anel, como nos modelos) */
+.tc-cont{display:flex;gap:calc(var(--u)*3.2);align-items:center;}
+.tc-cont div{display:flex;align-items:center;gap:calc(var(--u)*.9);color:var(--tc-tinta2);font-weight:600;}
+.tc-cont b{display:grid;place-items:center;width:calc(var(--u)*3.4);height:calc(var(--u)*3.4);border-radius:50%;font-family:var(--tc-serif);font-size:calc(var(--u)*1.8);font-weight:600;color:#fbfcfd;background:var(--tc-marinho);font-variant-numeric:tabular-nums;}
+.tc-cont [data-f="ok"] b{background:var(--tc-ok);} .tc-cont [data-f="watch"] b{background:var(--tc-watch);color:var(--tc-tinta);} .tc-cont [data-f="risk"] b{background:var(--tc-risk);}
+
+/* Roadmap: a grade É a escala (meses + semanas); "hoje" é a linha de rumo */
+.tc-road{display:grid;grid-template-columns:calc(var(--u)*13) 1fr;flex:1;min-height:0;padding-bottom:calc(var(--u)*1.7);grid-template-rows:auto;grid-auto-rows:1fr;}
+.tc-escala{grid-column:2;position:relative;height:calc(var(--u)*3.2);border-bottom:1px solid var(--tc-tinta);}
+.tc-mes{position:absolute;top:0;font-weight:700;font-size:calc(var(--u)*1.15);color:var(--tc-tinta);padding-left:calc(var(--u)*.4);}
+.tc-tick{position:absolute;bottom:0;width:1px;background:var(--tc-tinta);height:calc(var(--u)*.6);}
+.tc-tick.mes{height:calc(var(--u)*1.4);}
+.tc-tick-rot{position:absolute;bottom:calc(var(--u)*.75);transform:translateX(-50%);font-family:var(--tc-mono);font-size:calc(var(--u)*.78);color:var(--tc-tinta3);}
+.tc-raia-nome{grid-column:1;display:flex;align-items:center;padding:0 calc(var(--u)*1) 0 calc(var(--u)*.6);font-weight:700;color:var(--tc-tinta);font-size:calc(var(--u)*1.15);line-height:1.2;}
+.tc-raia{grid-column:2;position:relative;}
+.tc-raia-nome.par,.tc-raia.par{background:var(--tc-papel2);}
+.tc-raia .grade{position:absolute;top:0;bottom:0;width:1px;background:var(--tc-grade);}
+.tc-raia .grade.mes{background:var(--tc-grade2);}
+.tc-epic{position:relative;height:calc(var(--u)*3.1);}
+.tc-barra{position:absolute;top:calc(var(--u)*.55);height:calc(var(--u)*1.75);border-radius:calc(var(--u)*.3);color:#fbfcfd;font-weight:600;font-size:calc(var(--u)*1);display:flex;align-items:center;justify-content:center;padding:0 calc(var(--u)*.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tc-barra[data-f="ok"]{background:var(--tc-ok);} .tc-barra[data-f="watch"]{background:var(--tc-watch);color:var(--tc-tinta);} .tc-barra[data-f="risk"]{background:var(--tc-risk);}
+.tc-plano{position:absolute;top:calc(var(--u)*2.55);height:calc(var(--u)*.32);border-radius:2px;background:var(--tc-plano);}
+.tc-hoje{position:absolute;top:0;bottom:0;width:0;border-left:2px solid var(--tc-tinta);pointer-events:none;z-index:2;}
+.tc-hoje span{position:absolute;bottom:calc(var(--u)*-1.55);left:calc(var(--u)*.35);font-family:var(--tc-mono);font-size:calc(var(--u)*.85);font-weight:700;background:var(--tc-papel);padding:0 calc(var(--u)*.3);white-space:nowrap;}
+.tc-legenda{display:flex;gap:calc(var(--u)*2.4);align-items:center;flex-wrap:wrap;color:var(--tc-tinta2);font-size:calc(var(--u)*1);}
+.tc-legenda span{display:inline-flex;align-items:center;gap:calc(var(--u)*.6);}
+.tc-legenda i{display:inline-block;width:calc(var(--u)*2.4);height:calc(var(--u)*1);border-radius:2px;}
+.tc-selo[data-f="block"],.tc-cont [data-f="block"] b,.tc-barra[data-f="block"],.tc-legenda i.l-block{background:var(--tc-block);color:#fbfcfd;}
+.tc-legenda i.l-ok{background:var(--tc-ok);} .tc-legenda i.l-watch{background:var(--tc-watch);} .tc-legenda i.l-risk{background:var(--tc-risk);}
+.tc-legenda i.l-plano{height:calc(var(--u)*.32);background:var(--tc-plano);}
+
+/* Squad: faixa de contexto, epics + métricas à esquerda, entregas e riscos à direita */
+.tc-ctx{display:grid;grid-template-columns:1.4fr 1.3fr .6fr 1.6fr;gap:calc(var(--u)*1.6);background:var(--tc-papel2);padding:calc(var(--u)*1) calc(var(--u)*1.4);border-radius:calc(var(--u)*.4);}
+.tc-ctx dt{font-weight:700;color:var(--tc-tinta);font-size:calc(var(--u)*1.05);}
+.tc-ctx dd{margin:calc(var(--u)*.3) 0 0;color:var(--tc-tinta2);}
+.tc-corpo{display:grid;grid-template-columns:1.45fr 1fr;gap:calc(var(--u)*2.4);flex:1;min-height:0;}
+.tc-corpo>section{min-width:0;}   /* item de grid não cresce até a tabela (no celular ela rola dentro de .tc-rolar) */
+.tc-h3{margin:0 0 calc(var(--u)*.5);font-size:calc(var(--u)*1.2);color:var(--tc-marinho);font-weight:700;}
+.tc-metricas{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*1);margin-top:calc(var(--u)*1.2);}
+.tc-metrica{border-top:2px solid var(--tc-tinta);padding-top:calc(var(--u)*.6);}
+.tc-metrica h4{margin:0;font-size:calc(var(--u)*.95);letter-spacing:.06em;color:var(--tc-tinta);}
+.tc-metrica .v{font-family:var(--tc-serif);font-size:calc(var(--u)*3);line-height:1.05;color:var(--tc-tinta);font-variant-numeric:tabular-nums;}
+.tc-metrica p{margin:calc(var(--u)*.2) 0 0;color:var(--tc-tinta2);font-size:calc(var(--u)*.98);}
+.tc-metrica.alerta{border-top-color:var(--tc-risk);}
+.tc-metrica.alerta .v{color:var(--tc-risk-txt);}
+.tc-alerta{color:var(--tc-risk-txt);font-weight:700;}
+.tc-lista{margin:0 0 calc(var(--u)*1.2);padding-left:calc(var(--u)*1.4);color:var(--tc-tinta2);}
+.tc-lista li{margin:calc(var(--u)*.25) 0;}
+.tc-lista li::marker{color:var(--tc-marinho);}
+.tc-riscos{background:rgba(194,54,58,.07);border-left:3px solid var(--tc-risk);padding:calc(var(--u)*.8) calc(var(--u)*1.2);border-radius:0 calc(var(--u)*.4) calc(var(--u)*.4) 0;}
+.tc-riscos .tc-h3{color:var(--tc-risk-txt);}
+.tc-vazio{color:var(--tc-tinta3);font-style:italic;}
+.tc-so-cel{display:none;margin:0;color:var(--tc-tinta3);font-size:12px;}
+
+/* Celular (sala ao vivo no telefone): o palco deixa de ser 16:9 e o conteúdo reflui em uma coluna */
+@media (max-width:700px){
+  .tec-deck{--u:9.5px;}
+  .tec-stage{aspect-ratio:auto;width:100%;overflow:visible;}
+  .tec-slide{position:relative;padding:22px 18px 18px;}
+  .tec-slide::before{inset:6px;}
+  .tc-titulo{flex-direction:column;gap:10px;}
+  .tc-cont{flex-wrap:wrap;gap:12px 20px;}
+  .tc-ctx,.tc-corpo,.tc-metricas{grid-template-columns:1fr;}
+  .tc-rolar{overflow-x:auto;margin:0 -18px;padding:0 18px;}
+  .tc-rolar>.tc-road{min-width:680px;}
+  .tc-rolar>.tc-tab{min-width:620px;}
+  .tc-nota{flex-direction:column;}
+  .tc-so-cel{display:block;}
+}
+@media (prefers-reduced-motion:no-preference){ .tec-slide{animation:tcEntra .22s ease-out;} }
+@keyframes tcEntra{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+/* ══ Apresentação da página de teste: o MESMO deck do Radar (okr-apresentacao.slide.html?deck=tecnologia), em papel de ponta a ponta ══ */
+.apres{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:#f4f7fa;color:#10294a}
+.apres[hidden]{display:none}
+.apres-nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:#10294a;color:#f4f7fa}
+.apres-nav .btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:#f4f7fa;min-height:34px}
+.apres-nav select{font:inherit;min-height:34px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:#17406d;color:#f4f7fa;padding:4px 8px;max-width:46vw}
+.apres-nav output{font-variant-numeric:tabular-nums;min-width:52px;text-align:center}
+.apres-nav .dica{opacity:.75;font-size:12px;margin-left:auto}
+.apres-palco{position:relative;flex:1;min-height:0}
+.apres-palco:focus{outline:none}
+.tec-motor{position:absolute;inset:0;display:grid;place-items:center;padding:0;container-type:size}
+.tec-motor .tec-stage{width:min(100cqw,calc(100cqh*16/9));container-type:inline-size;box-shadow:none;border-radius:0}
+@media (max-width:700px){ .apres-palco{overflow-y:auto} .tec-motor{position:static;display:block;container-type:normal;padding:8px} .tec-motor .tec-stage{width:100%} .apres-nav .dica{display:none} }
 .teste{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;margin-bottom:14px;border:1px dashed var(--accent);border-radius:var(--r2);background:rgba(56,182,255,.10);font-size:13px;color:var(--txt)}
 .teste b{white-space:nowrap}
 .passos{margin:4px 0 0;padding-left:18px;color:var(--txt2)}
@@ -167,9 +308,9 @@ button{font:inherit;cursor:pointer}
 <body>
 <main>
   <div class="teste" role="note"><span aria-hidden="true">🧪</span><div><b>Página de teste.</b> Tudo aqui é fictício e nada é gravado: recarregar a página volta ao início.
-    <ol class="passos"><li>Clique em uma squad da lista para abrir a ficha dela.</li><li>Mude o farol, preencha as métricas, adicione um epic ou uma entrega.</li><li>Clique em 💾 Salvar e veja a lista mudar.</li></ol></div></div>
+    <ol class="passos"><li>Clique em uma squad da lista para abrir a ficha dela.</li><li>Mude o farol, preencha as métricas, adicione um epic ou uma entrega.</li><li>Clique em 💾 Salvar e veja a lista mudar.</li><li>Clique em 🎥 Apresentar: os slides saem do que você acabou de salvar.</li></ol></div></div>
   <div class="topo">
-    <div><div class="sub">🛰️ Acompanhamento de entregas · Tecnologia</div><h1 id="titulo-per">jan/2027 · 1ª quinzena</h1></div>
+    <div><div class="sub">🛰️ Acompanhamento de entregas · Tecnologia</div><h1 id="titulo-per"></h1></div>
     <span class="esp"></span>
     <button class="btn" type="button" id="b-apres">🎥 Apresentar</button>
     <button class="btn" type="button" id="b-link">🔗 Copiar link</button>
@@ -192,6 +333,18 @@ button{font:inherit;cursor:pointer}
     <div class="mf"><span id="m-aviso" style="margin-right:auto;color:var(--txt2);font-size:12px;align-self:center"></span><button class="btn" type="button" id="m-cancelar">Cancelar</button><button class="btn btn-p" type="button" id="m-salvar">💾 Salvar</button></div>
   </div>
 </div>
+<section class="apres" id="apres" hidden aria-label="Apresentação de Tecnologia (teste)">
+  <div class="apres-nav">
+    <button class="btn" type="button" id="ap-sair">✕ Sair</button>
+    <select id="ap-sel" aria-label="Ir para slide"></select>
+    <button class="btn" type="button" id="ap-ant" aria-label="Slide anterior">←</button>
+    <output id="ap-conta" aria-live="polite"></output>
+    <button class="btn" type="button" id="ap-prox" aria-label="Próximo slide">→</button>
+    <button class="btn" type="button" id="ap-tela">⛶ Tela cheia</button>
+    <span class="dica">← → navegam · F tela cheia · Esc sai</span>
+  </div>
+  <div class="apres-palco" id="ap-palco" tabindex="-1"></div>
+</section>
 <div class="toast" id="toast" hidden></div>
 <button class="btn tema" type="button" id="tema">☀️ Lençóis</button>
 
@@ -200,18 +353,25 @@ button{font:inherit;cursor:pointer}
 const FAROL = {ok:['No prazo','Andando como planejado'],watch:['Em atenção','Há risco, ainda sem atraso'],risk:['Crítico','Atrasou ou vai atrasar'],block:['Impedido','Parado por algo de fora']};
 const TIPOS = {Run:'mantém',Grow:'melhora',Transform:'cria'};
 const AREAS = ['Canais de venda','Plataforma'];
-const ep = (nome,av,pf,f,farol) => ({nome,avanco:av,planoFim:pf,fim:f,farol});
+// Datas relativas ao trimestre de HOJE: quem abrir em qualquer dia vê a linha de "hoje" dentro do roadmap.
+const _hj=new Date(), _q=Math.floor(_hj.getMonth()/3), _Q0=Date.UTC(_hj.getFullYear(),_q*3,1);
+const D = n => new Date(_Q0+n*86400000).toISOString().slice(0,10);
+const MESES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'], MESES_L=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const PER=(()=>{ const y=_hj.getFullYear(), m=_hj.getMonth(), q1=_hj.getDate()<=15, ult=new Date(y,m+1,0).getDate(), mm=String(m+1).padStart(2,'0');
+  const d=k=>new Date(Date.UTC(y,_q*3+k,1)).toISOString().slice(0,10);
+  return {rotulo:MESES[m]+'/'+y+' · '+(q1?'1ª':'2ª')+' quinzena', intervalo:(q1?'01 a 15':'16 a '+ult)+'/'+mm+'/'+y, trimestre:(_q+1)+'T'+String(y).slice(2), inicio:d(0), fim:d(3), meses:[0,1,2].map(k=>[MESES_L[(_q*3+k)%12],d(k)])}; })();
+const ep = (nome,av,pi,pf,i,f,farol) => ({nome,avanco:av,planoIni:D(pi),planoFim:D(pf),ini:D(i),fim:D(f),farol});
 // Exemplos 100% fictícios: nomes de squads, pessoas e números inventados.
 const squads = [
-  {id:'vitrine',nome:'Squad Vitrine',area:AREAS[0],farol:'ok',tipo:'Grow',po:'Ana Exemplo',lead:'Beto Teste',objetivo:'Deixar a busca da loja mais rápida',iniciativa:'Experiência de compra',valorEsperado:'+5% de conversão na busca',valorRealizado:'+2%',decisao:'',
-   entrega:{previsib:86,leadTime:5},estab:{incidentes:1,falha:4},custo:{usado:40,avanco:48},ant:{previsib:80,incidentes:2},entregas:['Nova caixa de busca no ar','Filtro por tamanho'],proximas:['Sugestões enquanto digita'],riscos:[],
-   epics:[ep('Busca nova',70,'2027-02-12','2027-02-12','ok'),ep('Filtros por atributo',35,'2027-03-05','2027-03-05','ok')],atualizado:'hoje',sua:true},
-  {id:'pedidos',nome:'Squad Pedidos',area:AREAS[0],farol:'watch',tipo:'Run',po:'Carla Modelo',lead:'Duda Amostra',objetivo:'Zerar pedidos travados na integração',iniciativa:'Operação sem atrito',valorEsperado:'Menos de 10 pedidos travados por dia',valorRealizado:'25 por dia',decisao:'',
-   entrega:{previsib:72,leadTime:8},estab:{incidentes:3,falha:9},custo:{usado:55,avanco:50},ant:{previsib:78,incidentes:2},entregas:['Alerta de pedido travado'],proximas:['Reprocessamento automático'],riscos:['Fila de integração depende de outro time'],
-   epics:[ep('Monitor de pedidos',60,'2027-02-05','2027-02-19','watch'),ep('Reprocessamento automático',15,'2027-03-12','2027-03-12','ok')],atualizado:'há 3 dias'},
-  {id:'nuvem',nome:'Squad Nuvem',area:AREAS[1],farol:'block',tipo:'Transform',po:'Edu Fictício',lead:'Fê Simulada',objetivo:'Mudar os servidores antigos para a nuvem',iniciativa:'Modernização',valorEsperado:'-20% no custo de servidores',valorRealizado:'—',decisao:'Aprovar o contrato com o fornecedor de nuvem',
+  {id:'vitrine',nome:'Vitrine',area:AREAS[0],farol:'ok',tipo:'Grow',po:'Ana Exemplo',lead:'Beto Teste',objetivo:'Deixar a busca da loja mais rápida',iniciativa:'Experiência de compra',valorEsperado:'+5% de conversão na busca',valorRealizado:'+2%',decisao:'',
+   entrega:{previsib:86,leadTime:5},estab:{incidentes:1,falha:4},custo:{usado:40,avanco:48},ant:{previsib:80,incidentes:2,farol:'watch'},entregas:['Nova caixa de busca no ar','Filtro por tamanho'],proximas:['Sugestões enquanto digita'],riscos:[],
+   epics:[ep('Busca nova',70,5,50,5,50,'ok'),ep('Filtros por atributo',35,40,82,40,82,'ok')],atualizado:'hoje',sua:true},
+  {id:'pedidos',nome:'Pedidos',area:AREAS[0],farol:'watch',tipo:'Run',po:'Carla Modelo',lead:'Duda Amostra',objetivo:'Zerar pedidos travados na integração',iniciativa:'Operação sem atrito',valorEsperado:'Menos de 10 pedidos travados por dia',valorRealizado:'25 por dia',decisao:'',
+   entrega:{previsib:72,leadTime:8},estab:{incidentes:3,falha:9},custo:{usado:55,avanco:50},ant:{previsib:78,incidentes:2,farol:'ok'},entregas:['Alerta de pedido travado'],proximas:['Reprocessamento automático'],riscos:['Fila de integração depende de outro time'],
+   epics:[ep('Monitor de pedidos',60,8,40,8,56,'watch'),ep('Reprocessamento automático',15,45,85,45,85,'ok')],atualizado:'há 3 dias'},
+  {id:'nuvem',nome:'Nuvem',area:AREAS[1],farol:'block',tipo:'Transform',po:'Edu Fictício',lead:'Fê Simulada',objetivo:'Mudar os servidores antigos para a nuvem',iniciativa:'Modernização',valorEsperado:'-20% no custo de servidores',valorRealizado:'—',decisao:'Aprovar o contrato com o fornecedor de nuvem',
    entrega:{previsib:60,leadTime:11},estab:{incidentes:0,falha:3},custo:{usado:70,avanco:35},ant:null,entregas:['Inventário dos servidores'],proximas:['Primeira migração piloto'],riscos:['Contrato parado no jurídico'],
-   epics:[ep('Migração piloto',20,'2027-02-26','2027-03-19','block')],atualizado:'há 1 semana'},
+   epics:[ep('Migração piloto',20,20,60,28,84,'block')],atualizado:'há 1 semana'},
 ];
 const $ = id => document.getElementById(id);
 function h(tag,cls,txt,pai){ const n=document.createElement(tag); if(cls) n.className=cls; if(txt!=null) n.textContent=txt; if(pai) pai.append(n); return n; }
@@ -272,7 +432,7 @@ function montarModal(){
   const body=$('m-body'); body.replaceChildren();
   // contexto + situação (farol em botões grandes e tipo)
   const ctx=h('div','ctx',null,body);
-  const meta=h('div','meta',null,ctx); meta.append('🧭 '+rasc.area,' · 📅 jan/2027 · 1ª quinzena');
+  const meta=h('div','meta',null,ctx); meta.append('🧭 '+rasc.area,' · 📅 '+PER.rotulo);
   h('div','rot','Como está a squad nesta quinzena?',ctx);
   const fs=h('div','farois',null,ctx); fs.setAttribute('role','radiogroup'); fs.setAttribute('aria-label','Farol da squad');
   for(const [f,[nome,dica]] of Object.entries(FAROL)){ const b=h('button','f-'+f,null,fs); b.type='button'; b.setAttribute('aria-pressed',rasc.farol===f?'true':'false'); h('i','dot',null,b); h('span',null,nome,b); h('small',null,dica,b);
@@ -340,15 +500,196 @@ function novoEpic(sec){
   const fl=h('label',null,'Farol',f); const sel=h('select','inp',null,fl); for(const [k,[n]] of Object.entries(FAROL)){ const o=h('option',null,n,sel); o.value=k; }
   h('p','ajuda','Confira o plano original: depois de criado, só um gestor muda.',f).classList.add('cheio');
   const b=h('button','btn','Criar epic',f); b.type='button';
-  b.onclick=()=>{ if(!nm.value.trim()||!pi.value||!pf.value||pf.value<pi.value){ toast('Preencha nome e plano (fim depois do início).'); return; } rasc.epics.push(ep(nm.value.trim(),Number(av.value)||0,pf.value,pf.value,sel.value)); montarModal(); };
+  b.onclick=()=>{ if(!nm.value.trim()||!pi.value||!pf.value||pf.value<pi.value){ toast('Preencha nome e plano (fim depois do início).'); return; } rasc.epics.push({nome:nm.value.trim(),avanco:Number(av.value)||0,planoIni:pi.value,planoFim:pf.value,ini:pi.value,fim:pf.value,farol:sel.value}); montarModal(); };
 }
 $('m-x').onclick=fechar; $('m-cancelar').onclick=fechar;
 $('ov').addEventListener('click',e=>{ if(e.target===$('ov')) fechar(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('ov').hidden) fechar(); });
 $('m-salvar').onclick=()=>{ if(!rasc.farol) return; const nome=rasc.nome; Object.assign(alvo,rasc,{atualizado:'agora'}); fechar(); renderLista(); toast('💾 '+nome+' salva.'); };
 $('tema').onclick=()=>{ const d=document.documentElement, claro=d.dataset.theme!=='light'; if(claro) d.dataset.theme='light'; else delete d.dataset.theme; $('tema').textContent=claro?'🌙 Abrolhos':'☀️ Lençóis'; };
-$('b-apres').onclick=()=>toast('No Radar, este botão abre a apresentação das squads. Na página de teste ele fica desligado.');
+// ════ APRESENTAÇÃO: o mesmo código do deck do Radar (_TEC, copiado de okr-apresentacao.slide.html), lendo o que está na lista ════
+const _TEC = (function(){
+const pctTxt = v => v == null ? '—' : v + '%';   // métrica sem valor vira "—", nunca "null%"
+const FAROL = {ok:'No prazo', watch:'Atenção', risk:'Crítico', block:'Impedido'};
+const TIPO = {Run:'Run', Grow:'Grow', Transform:'Transform'};
+const TEND = {up:'▲ melhorou', same:'► estável', down:'▼ piorou', none:'— sem anterior'};
+// ════════ DECK (funções puras do estado → nós; nada global além do que recebem) ════════
+const DIA = 86400000;
+const hojeISO = (() => { const q = new URLSearchParams(location.search).get('hoje'); return /^\d{4}-\d{2}-\d{2}$/.test(q || '') ? q : new Date().toISOString().slice(0, 10); })();
+const ms = iso => Date.parse(iso + 'T00:00:00Z');
+const ddmm = iso => iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) : '—';
+function h(tag, cls, txt, pai) { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; if (pai) pai.append(n); return n; }
+function farol(f, pai) { const s = h('span', 'tc-farol', null, pai); s.dataset.f = f; h('i', null, null, s).setAttribute('aria-hidden', 'true'); s.append(FAROL[f] || 'sem relatório'); return s; }   // sem farol: texto apagado e anel vazio (não parece farol)
+function moldura(est, titulo, sub) {
+  const sl = h('article', 'tec-slide');
+  const topo = h('div', 'tc-topo', null, sl);
+  h('span', 'tc-marca', 'HERING', topo);
+  h('span', 'tc-deck-rot', 'TECNOLOGIA · ' + est.periodo.trimestre + ' · ' + est.periodo.rotulo, topo);
+  const t = h('div', 'tc-titulo', null, sl);
+  const bloco = h('div', null, null, t);
+  h('h2', null, titulo, bloco);
+  if (sub) h('p', 'tc-sub', sub, bloco);
+  return { sl, titulo: t };
+}
+function nota(sl, esq) { const n = h('div', 'tc-nota', null, sl); h('span', null, esq, n); }   // no motor os dados são reais: sem "Valores ilustrativos" (só no protótipo)
+
+function slideConsolidado(est) {
+  const { sl } = moldura(est, 'Visão consolidada das squads', est.periodo.intervalo);
+  const cont = h('div', 'tc-cont', null, sl);
+  const c = (n, rot, f) => { const d = h('div', null, null, cont); if (f) d.dataset.f = f; h('b', null, String(n), d); d.append(rot); };
+  c(est.squads.length, 'squads');
+  for (const f of ['ok', 'watch', 'risk', 'block']) c(est.squads.filter(s => s.farol === f).length, f === 'ok' ? 'no prazo' : f === 'watch' ? 'em atenção' : f === 'risk' ? 'crítico' : 'impedido', f);
+  const rolar = h('div', 'tc-rolar', null, sl);
+  const tab = h('table', 'tc-tab', null, rolar);
+  const cab = h('tr', null, null, h('thead', null, null, tab));
+  for (const t of ['Área', 'Squad', 'Epic principal', 'Tipo', 'Farol', 'Tend.', 'Ponto de atenção ou decisão']) h('th', null, t, cab).scope = 'col';
+  const corpo = h('tbody', null, null, tab);
+  let areaAnt = '';
+  for (const s of est.squads) {
+    const tr = h('tr', s.area !== areaAnt && areaAnt ? 'tc-area-1st' : null, null, corpo);
+    h('td', 'tc-area', s.area !== areaAnt ? s.area : '', tr); areaAnt = s.area;
+    h('td', 'tc-sq', s.nome, tr);
+    h('td', null, (s.epics[0] && s.epics[0].nome) || '—', tr);
+    h('td', null, TIPO[s.tipo] || '—', tr);
+    farol(s.farol, h('td', null, null, tr));
+    h('td', 'tc-tend', TEND[s.tendencia] || TEND.none, tr);
+    h('td', null, s.decisao || '—', tr);
+  }
+  nota(sl, 'Tipo: Run mantém, Grow melhora, Transform cria. Tendência em relação ao report anterior.');
+  return sl;
+}
+
+function slideRoadmap(est) {
+  const p = est.periodo, ini = ms(p.inicio), fim = ms(p.fim), pct = iso => (ms(iso) - ini) * 100 / (fim - ini);
+  const { sl } = moldura(est, 'Roadmap ' + p.trimestre + ': epics por área, planejado contra o real');
+  h('p', 'tc-so-cel', 'Deslize para o lado para ver o trimestre inteiro.', sl);
+  const rolar = h('div', 'tc-rolar', null, sl); rolar.style.flex = '1'; rolar.style.minHeight = '0'; rolar.style.display = 'flex';
+  const road = h('div', 'tc-road', null, rolar); road.style.flex = '1';
+  road.setAttribute('role', 'img');
+  // Escala: meses (fio longo) e semanas (fio curto, rotulado com o dia da segunda-feira) — a grade da carta
+  const esc = h('div', 'tc-escala', null, road);
+  const semanas = [];
+  for (let t = ini; t < fim; t += DIA) { const d = new Date(t); if (d.getUTCDay() === 1) semanas.push(new Date(t).toISOString().slice(0, 10)); }
+  p.meses.forEach(([nome, de]) => { h('span', 'tc-mes', nome, esc).style.left = pct(de) + '%'; const tk = h('span', 'tc-tick mes', null, esc); tk.style.left = pct(de) + '%'; });
+  semanas.forEach(w => { h('span', 'tc-tick', null, esc).style.left = pct(w) + '%'; if (w.slice(8, 10) !== '01') h('span', 'tc-tick-rot', w.slice(8, 10), esc).style.left = pct(w) + '%'; });   // dia 1º já é o fio do mês
+  const hojeP = pct(hojeISO), mostraHoje = hojeP >= 0 && hojeP < 100;
+  const areas = [...new Set(est.squads.map(s => s.area))];
+  const resumo = [];
+  areas.forEach((area, i) => {
+    const par = i % 2 === 0 ? ' par' : '';
+    h('div', 'tc-raia-nome' + par, area, road);
+    const raia = h('div', 'tc-raia' + par, null, road);
+    p.meses.forEach(([, de]) => { h('span', 'grade mes', null, raia).style.left = pct(de) + '%'; });
+    semanas.forEach(w => { h('span', 'grade', null, raia).style.left = pct(w) + '%'; });
+    for (const s of est.squads.filter(x => x.area === area)) for (const e of s.epics.filter(x => x.ini && x.fim)) {
+      const linha = h('div', 'tc-epic', null, raia);
+      const plano = h('span', 'tc-plano', null, linha);
+      const a = Math.max(0, pct(e.planoIni)), b = Math.min(100, pct(e.planoFim) + 100 * DIA / (fim - ini));
+      plano.style.left = a + '%'; plano.style.width = Math.max(0, b - a) + '%';
+      const bar = h('span', 'tc-barra', e.nome, linha); bar.dataset.f = e.farol;
+      const a2 = Math.max(0, pct(e.ini)), b2 = Math.min(100, pct(e.fim) + 100 * DIA / (fim - ini));
+      bar.style.left = a2 + '%'; bar.style.width = Math.max(0, b2 - a2) + '%';
+      bar.title = e.nome + ' · ' + s.nome + ' · ' + FAROL[e.farol] + ' · atual ' + ddmm(e.ini) + '–' + ddmm(e.fim) + ' · plano ' + ddmm(e.planoIni) + '–' + ddmm(e.planoFim);
+      resumo.push(bar.title);
+    }
+    if (mostraHoje) { const r = h('span', 'tc-hoje', null, raia); r.style.left = hojeP + '%'; if (i === areas.length - 1) h('span', null, 'hoje · ' + ddmm(hojeISO), r); }   // rótulo no pé da linha de rumo (no topo ele brigava com a régua das semanas)
+  });
+  road.setAttribute('aria-label', 'Linha do tempo do ' + p.trimestre + '. ' + resumo.join('. '));
+  const leg = h('div', 'tc-legenda', null, sl);
+  for (const [cls, rot] of [['l-ok', 'No prazo'], ['l-watch', 'Atenção'], ['l-risk', 'Crítico'], ['l-block', 'Impedido'], ['l-plano', 'Plano original']]) { const s = h('span', null, null, leg); h('i', cls, null, s); s.append(rot); }
+  if (!mostraHoje) h('span', null, 'Hoje (' + ddmm(hojeISO) + ') fora do trimestre', leg);
+  nota(sl, 'Barra: previsão atual, na cor do farol do epic. Traço: plano original. Grade: semanas (segundas-feiras).');
+  return sl;
+}
+
+function slideSquad(est, s) {
+  const { sl, titulo } = moldura(est, 'Squad ' + s.nome, ['PO/PM: ' + (s.po || '—'), 'Tech lead: ' + (s.techLead || '—'), 'Período: ' + est.periodo.intervalo].join('  ·  '));
+  const selo = h('span', 'tc-selo', FAROL[s.farol], titulo); selo.dataset.f = s.farol;
+  const ctx = h('dl', 'tc-ctx', null, sl);
+  for (const [k, v] of [['Objetivo', s.objetivo], ['Iniciativa estratégica', s.iniciativa], ['Tipo', TIPO[s.tipo]], ['Ganho de valor', 'Esperado: ' + (s.valorEsperado || '—') + '  ·  Realizado: ' + (s.valorRealizado || '—')]]) {
+    const d = h('div', null, null, ctx); h('dt', null, k, d); h('dd', null, v || '—', d);
+  }
+  const corpo = h('div', 'tc-corpo', null, sl);
+  const esq = h('section', null, null, corpo);
+  h('h3', 'tc-h3', 'Epics em andamento', esq);
+  const rolar = h('div', 'tc-rolar', null, esq);
+  const tab = h('table', 'tc-tab', null, rolar);
+  const cab = h('tr', null, null, h('thead', null, null, tab));
+  [['Epic', ''], ['%', 'num'], ['Previsto', 'num'], ['Atual', 'num'], ['Farol', '']].forEach(([t, c]) => { const th = h('th', c || null, t, cab); th.scope = 'col'; });
+  const tb = h('tbody', null, null, tab);
+  if (!s.epics.length) { const tr = h('tr', null, null, tb); const td = h('td', 'tc-vazio', 'Nenhum epic no período', tr); td.colSpan = 5; }
+  for (const e of s.epics) {
+    const tr = h('tr', null, null, tb);
+    h('td', null, e.nome, tr); h('td', 'num', (e.avanco ?? '—') + (e.avanco != null ? '%' : ''), tr);
+    h('td', 'num', ddmm(e.planoFim), tr); h('td', 'num', ddmm(e.fim), tr); farol(e.farol, h('td', null, null, tr));
+  }
+  const met = h('div', 'tc-metricas', null, esq);
+  const m = (rot, v, linhas, alerta) => { const d = h('div', 'tc-metrica' + (alerta ? ' alerta' : ''), null, met); h('h4', null, rot, d); h('div', 'v', v, d); linhas.forEach(l => { const p = h('p', null, null, d); if (l && l.alerta) { p.className = 'tc-alerta'; p.textContent = l.alerta; } else p.textContent = l; }); return d; };
+  const varia = (atual, ant, maiorMelhor) => ant == null ? 'sem anterior' : atual === ant ? '► igual ao anterior (' + ant + ')' : ((atual > ant) === maiorMelhor ? '▲' : '▼') + ' ant. ' + ant;
+  m('ENTREGA', pctTxt(s.entrega.previsib), ['previsib. · ' + varia(s.entrega.previsib, s.entrega.anterior, true), 'lead time: ' + (s.entrega.leadTime == null ? '—' : s.entrega.leadTime + ' dias')]);
+  m('ESTABILIDADE', s.estabilidade.incidentes == null ? '—' : String(s.estabilidade.incidentes), ['incidentes · ' + varia(s.estabilidade.incidentes, s.estabilidade.anterior, false), 'falha de mudança: ' + pctTxt(s.estabilidade.falhaMudanca)]);
+  const alertaCusto = s.custo.usado != null && s.custo.avanco != null && s.custo.usado > s.custo.avanco;   // regra dos modelos: acende quando o consumo do orçamento passa o avanço do epic
+  m('CUSTO', pctTxt(s.custo.usado), ['orçamento usado', 'avanço do epic: ' + pctTxt(s.custo.avanco), alertaCusto ? { alerta: '⚠ consumo acima do avanço' } : null].filter(Boolean), alertaCusto);
+  const dir = h('section', null, null, corpo);
+  const lista = (titulo, itens, pai) => { h('h3', 'tc-h3', titulo, pai); const ul = h('ul', 'tc-lista', null, pai); if (!itens.length) h('li', 'tc-vazio', 'Sem registros', ul); itens.forEach(i => h('li', null, i, ul)); };
+  lista('Entregas do período', s.entregas, dir);
+  lista('Próximas entregas', s.proximas, dir);
+  const rk = h('div', 'tc-riscos', null, dir);
+  lista('Riscos, bloqueios e decisões', [...(s.decisao ? ['Decisão: ' + s.decisao] : []), ...s.riscos.map(r => 'Risco: ' + r)], rk);
+  nota(sl, 'Custo acende alerta quando o consumo do orçamento passa o avanço do epic.');
+  return sl;
+}
+
+// O deck: o motor do Radar recebe esta lista (chaves com prefixo tec: — sala ao vivo e anotações usam a chave)
+function slidesTecnologia(est) {
+  return [
+    { key: 'tec:consolidado', title: 'Consolidado', render: () => slideConsolidado(est) },
+    { key: 'tec:roadmap', title: 'Roadmap', render: () => slideRoadmap(est) },
+    ...est.squads.map(s => ({ key: 'tec:squad:' + s.id, title: s.nome, render: () => slideSquad(est, s) })),
+  ];
+}
+
+  return { slidesTecnologia, ddmm };
+})();
+const RANK={ok:0,watch:1,risk:2,block:3};
+const nn=v=>typeof v==='number'&&isFinite(v)?v:null;
+function estadoDeck(){
+  return {periodo:PER, squads:squads.map(s=>({id:s.id,nome:s.nome,area:s.area,tipo:s.tipo,farol:s.farol||'',
+    tendencia:!s.ant?.farol||!(s.farol in RANK)?'none':RANK[s.farol]<RANK[s.ant.farol]?'up':RANK[s.farol]>RANK[s.ant.farol]?'down':'same',
+    decisao:s.decisao||'',po:s.po||'',techLead:s.lead||'',objetivo:s.objetivo||'',iniciativa:s.iniciativa||'',valorEsperado:s.valorEsperado||'',valorRealizado:s.valorRealizado||'',
+    entrega:{previsib:nn(s.entrega.previsib),anterior:nn(s.ant?.previsib),leadTime:nn(s.entrega.leadTime)},
+    estabilidade:{incidentes:nn(s.estab.incidentes),anterior:nn(s.ant?.incidentes),falhaMudanca:nn(s.estab.falha)},
+    custo:{usado:nn(s.custo.usado),avanco:nn(s.custo.avanco)},
+    entregas:s.entregas.slice(),proximas:s.proximas.slice(),riscos:s.riscos.slice(),
+    epics:s.epics.map((e,i)=>({id:'e'+i,nome:e.nome,avanco:nn(e.avanco),planoIni:e.planoIni,planoFim:e.planoFim,ini:e.ini,fim:e.fim,farol:e.farol}))}))};
+}
+let deck=[], di=0;
+function mostrarSlide(){
+  const pal=$('ap-palco'); const m=h('div','tec-deck tec-motor'); const st=h('div','tec-stage',null,m); st.append(deck[di].render());
+  pal.replaceChildren(m); pal.dataset.key=deck[di].key; pal.scrollTop=0;
+  $('ap-sel').value=String(di); $('ap-conta').textContent=(di+1)+' / '+deck.length; $('ap-ant').disabled=di===0; $('ap-prox').disabled=di===deck.length-1;
+}
+const irSlide=i=>{ if(i>=0&&i<deck.length&&i!==di){ di=i; mostrarSlide(); } };
+let voltaApres=null;
+function apresentar(){
+  deck=_TEC.slidesTecnologia(estadoDeck()); di=0; voltaApres=document.activeElement;
+  const sel=$('ap-sel'); sel.replaceChildren(); deck.forEach((d,i)=>{ h('option',null,d.title,sel).value=String(i); });
+  $('apres').hidden=false; document.body.style.overflow='hidden'; mostrarSlide(); $('ap-palco').focus({preventScroll:true});
+}
+function sairApres(){ if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); $('apres').hidden=true; document.body.style.overflow=''; voltaApres?.focus?.(); }
+$('b-apres').onclick=apresentar;
+$('ap-sair').onclick=sairApres;
+$('ap-sel').onchange=e=>irSlide(Number(e.target.value));
+$('ap-ant').onclick=()=>irSlide(di-1); $('ap-prox').onclick=()=>irSlide(di+1);
+$('ap-tela').onclick=()=>{ const a=$('apres'); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); else a.requestFullscreen?.().catch(()=>{}); };
+document.addEventListener('keydown',e=>{
+  if($('apres').hidden||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('select,input,textarea')) return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ e.preventDefault(); irSlide(di+(e.key==='ArrowRight'?1:-1)); }
+  else if(e.key==='f'||e.key==='F') $('ap-tela').click();
+  else if(e.key==='Escape'&&!document.fullscreenElement) sairApres();
+});
 $('b-link').onclick=async()=>{ try{ await navigator.clipboard.writeText(location.href); toast('🔗 Link desta página de teste copiado.'); }catch{ toast('Copie o endereço da barra do navegador.'); } };
+$('titulo-per').textContent=PER.rotulo;
 renderLista();
 </script>
 </body>
