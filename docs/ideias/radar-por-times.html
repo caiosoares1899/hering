@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar por times</title>
+<style>
+:root{color-scheme:dark;--deep:#061722;--glass:#0d2635;--glass-b:#2e5365;--txt:#edf9fe;--txt2:#afd0dc;--accent:#80e3d7;--warn:#ffd487;--danger:#ffabb0;font:16px/1.45 system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 86% 0%,#174454,transparent 48%),var(--deep);color:var(--txt)}
+main{width:min(100%,1280px);margin:auto;padding:clamp(16px,4vw,54px)}
+header,.toolbar,.head-actions,.stage-actions,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid var(--glass-b);padding-bottom:16px}
+.brand,.eyebrow{font:700 .8rem/1.4 ui-monospace,monospace;letter-spacing:.06em;color:var(--accent)}
+h1{font-size:clamp(2rem,5vw,4rem);letter-spacing:-.045em;line-height:1;margin:10px 0 14px;overflow-wrap:anywhere}
+h2,h3,p{margin:0}
+.hero{margin:27px 0 22px}
+button,select,input{font:inherit;color:inherit;background:var(--deep);border:1px solid var(--glass-b);border-radius:8px;padding:8px 11px;min-height:44px;min-width:0}
+button{cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--deep);font-weight:750}
+button[aria-pressed=true]{background:var(--glass);border-color:var(--accent);color:var(--accent)}
+button:disabled{opacity:.48;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.toolbar{justify-content:space-between;margin-bottom:18px}
+[role=group]{display:flex;gap:4px}
+#busca{flex:1;min-width:min(100%,210px);max-width:420px}
+#painel{min-width:0}
+.board{display:flex;align-items:flex-start;gap:12px;overflow:auto;padding:2px 2px 14px}
+.column{border:1px solid var(--glass-b);border-radius:14px;background:var(--glass);padding:12px;flex:1 0 230px}
+.column h2{font-size:1rem;margin-bottom:10px}
+.column h2 span{color:var(--txt2);font:700 .79rem ui-monospace,monospace;margin-left:8px}
+.ticket{background:var(--deep);border:1px solid var(--glass-b);border-radius:10px;padding:11px;margin:8px 0;overflow-wrap:anywhere}
+.ticket h3{font-size:.96rem;margin:4px 0}
+.meta,.empty{color:var(--txt2);font-size:.87rem}
+.ticket select,.table-list select{width:100%;margin-top:6px}
+.pill{color:var(--accent);font:700 .75rem ui-monospace,monospace}
+.pill[data-tone=watch]{color:var(--warn)}.pill[data-tone=risk]{color:var(--danger)}
+.table-list{width:100%;border-collapse:collapse;background:var(--glass);border:1px solid var(--glass-b);text-align:left;overflow-wrap:anywhere}
+.table-list th,.table-list td{padding:9px 12px;border-bottom:1px solid var(--glass-b)}
+.table-list th{font:700 .77rem ui-monospace,monospace;color:var(--txt2)}
+.table-list td:nth-child(2){min-width:125px}
+dialog{width:min(570px,calc(100% - 24px));max-height:85vh;background:var(--glass);color:var(--txt);border:1px solid var(--glass-b);border-radius:16px;padding:20px}
+dialog::backdrop{background:#00121bbe}
+form{display:grid;gap:13px}
+label{display:grid;gap:4px;color:var(--txt2);font-size:.9rem}
+form p:empty{display:none}
+form p[role=status]{color:var(--warn)}
+footer{justify-content:flex-end}
+fieldset{border:1px solid var(--glass-b);border-radius:10px;min-width:0;margin:0;display:grid;gap:6px}
+.stage-actions label{flex:1 1 130px}
+.stage-actions{align-items:end}
+@media(max-width:650px){
+  .table-list thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  .table-list,.table-list tbody{display:block}
+  .table-list tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-bottom:1px solid var(--glass-b)}
+  .table-list td{display:block;border:0;min-width:0!important}
+  .table-list td:first-child{grid-column:1/-1}
+  .table-list td::before{content:attr(data-label);display:block;font-size:.75rem;color:var(--txt2)}
+  .column{flex-basis:calc(100% - 25px)}
+  #busca{max-width:none}
+}
+</style>
+<main>
+  <header>
+    <span class="brand">RADAR / TIMES</span>
+    <div class="head-actions">
+      <select id="espaco" aria-label="Radar do time"></select>
+      <button id="novo-espaco" type="button">Adicionar time</button>
+    </div>
+  </header>
+  <section class="hero">
+    <div class="eyebrow">Acompanhamento de entregas</div>
+    <h1 id="titulo"></h1>
+    <p id="resumo" class="meta" role="status"></p>
+  </section>
+  <div class="toolbar">
+    <input type="search" id="busca" aria-label="Buscar entregas" placeholder="Buscar entregas">
+    <div role="group" aria-label="Visualização">
+      <button id="quadro" type="button" aria-pressed="true">Quadro</button>
+      <button id="lista" type="button" aria-pressed="false">Lista</button>
+    </div>
+    <div class="head-actions">
+      <button id="config" type="button">Configurar</button>
+      <button id="novo-item" type="button" class="primary">Nova entrega</button>
+    </div>
+  </div>
+  <section id="painel" aria-label="Entregas do time"></section>
+</main>
+<dialog id="dialogo" aria-labelledby="dialogo-titulo"></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const storageKey='hering_radar_times_prototipo_v1';
+const farois={ok:'No prazo',watch:'Em atenção',risk:'Crítico'};
+const etapasIniciais=()=>[{id:'planejado',nome:'Planejado'},{id:'andamento',nome:'Em andamento'},{id:'concluido',nome:'Concluído'}];
+const estadoInicial={
+  atual:'tecnologia',
+  times:[
+    {id:'tecnologia',nome:'Tecnologia',visaoInicial:'quadro',etapas:etapasIniciais(),itens:[
+      {id:'api',titulo:'Integração de pedidos',squad:'Varejo',pessoa:'Lia',prazo:'2027-03-12',etapa:'andamento',farol:'watch'},
+      {id:'backup',titulo:'Backup imutável',squad:'Plataforma',pessoa:'Nina',prazo:'2027-03-20',etapa:'planejado',farol:'ok'},
+      {id:'inventario',titulo:'Inventário de integrações',squad:'Governança',pessoa:'Davi',prazo:'2027-02-26',etapa:'concluido',farol:'ok'}
+    ]},
+    {id:'produto',nome:'Produto',visaoInicial:'lista',etapas:etapasIniciais(),itens:[
+      {id:'jornada',titulo:'Mapa da jornada de compra',squad:'Experiência',pessoa:'Bia',prazo:'2027-03-18',etapa:'andamento',farol:'ok'}
+    ]}
+  ]
+};
+let estado=estadoInicial;
+try{
+  const salvo=JSON.parse(localStorage.getItem(storageKey));
+  if(salvo?.times?.length && salvo.times.some(t=>t.id===salvo.atual)) estado=salvo;
+}catch{}
+const timeAtual=()=>estado.times.find(t=>t.id===estado.atual);
+function salvar(){
+  try{ localStorage.setItem(storageKey,JSON.stringify(estado)); }catch{}
+}
+function el(tag,pai,texto,classe){
+  const n=document.createElement(tag);
+  if(texto!=null) n.textContent=texto;
+  if(classe) n.className=classe;
+  pai.append(n);
+  return n;
+}
+function opcoes(select,valores,selecionado){
+  select.replaceChildren();
+  for(const [id,nome] of valores) el('option',select,nome).value=id;
+  select.value=selecionado;
+}
+const data=iso=>iso?iso.split('-').reverse().join('/'):'—';
+function farol(pai,tone){
+  const status=el('span',pai,farois[tone], 'pill');
+  status.dataset.tone=tone;
+}
+function mover(pai,item,time){
+  const select=el('select',pai);
+  select.setAttribute('aria-label','Etapa de '+item.titulo);
+  select.dataset.itemId=item.id;
+  opcoes(select,time.etapas.map(e=>[e.id,e.nome]),item.etapa);
+  select.onchange=()=>{
+    item.etapa=select.value;
+    salvar();render();
+    const novo=$('painel').querySelector('select[data-item-id='+CSS.escape(item.id)+']');
+    novo?.focus({preventScroll:true});
+  };
+}
+function quadro(pai,time,itens){
+  const board=el('div',pai,null,'board');
+  board.tabIndex=0;board.setAttribute('role','region');board.setAttribute('aria-label','Quadro de entregas');
+  for(const etapa of time.etapas){
+    const coluna=el('section',board,null,'column');
+    const cards=itens.filter(i=>i.etapa===etapa.id);
+    el('span',el('h2',coluna,etapa.nome),String(cards.length));
+    if(!cards.length) el('p',coluna,'Nenhuma entrega nesta etapa.','empty');
+    for(const item of cards){
+      const card=el('article',coluna,null,'ticket');
+      farol(card,item.farol);
+      el('h3',card,item.titulo);
+      el('p',card,[item.squad,item.pessoa,data(item.prazo)].filter(Boolean).join(' · '),'meta');
+      mover(card,item,time);
+    }
+  }
+}
+function lista(pai,time,itens){
+  if(!itens.length){el('p',pai,'Nenhuma entrega encontrada.','empty');return;}
+  const table=el('table',pai,null,'table-list');
+  table.setAttribute('role','table');
+  const headers=['Entrega','Etapa','Squad','Responsável','Prazo','Farol'];
+  const tr=el('tr',el('thead',table));
+  for(const label of headers) el('th',tr,label).scope='col';
+  const body=el('tbody',table);body.setAttribute('role','rowgroup');
+  for(const item of itens){
+    const row=el('tr',body);row.setAttribute('role','row');
+    [item.titulo,null,item.squad,item.pessoa,data(item.prazo),null].forEach((value,i)=>{
+      const td=el('td',row,value??'');td.setAttribute('role','cell');td.dataset.label=headers[i];
+      if(i===1) mover(td,item,time);
+      else if(i===5) farol(td,item.farol);
+    });
+  }
+}
+function render(){
+  const time=timeAtual(),visao=time.preferencia||time.visaoInicial;
+  const q=$('busca').value.trim().toLocaleLowerCase('pt-BR');
+  const itens=time.itens.filter(i=>[i.titulo,i.squad,i.pessoa].some(v=>v.toLocaleLowerCase('pt-BR').includes(q)));
+  opcoes($('espaco'),estado.times.map(t=>[t.id,t.nome]),time.id);
+  $('titulo').textContent=time.nome;
+  $('resumo').textContent=itens.length+(itens.length===1?' entrega':' entregas');
+  for(const id of ['quadro','lista']) $(id).setAttribute('aria-pressed',String(id===visao));
+  const painel=$('painel');painel.replaceChildren();
+  if(visao==='quadro') quadro(painel,time,itens);
+  else lista(painel,time,itens);
+}
+function input(pai,nome,valor='',tipo='text',max=80){
+  const n=el('input',el('label',pai,nome));
+  n.type=tipo;n.value=valor;
+  if(tipo==='text') n.maxLength=max;
+  return n;
+}
+function select(pai,nome,valores,valor){
+  const n=el('select',el('label',pai,nome));
+  n.setAttribute('aria-label',nome);opcoes(n,valores,valor);
+  return n;
+}
+function botao(pai,nome,acao){
+  const b=el('button',pai,nome);
+  b.type='button';b.onclick=acao;
+  return b;
+}
+function modal(titulo,label,confirmar){
+  const dialog=$('dialogo');dialog.replaceChildren();
+  el('h2',dialog,titulo).id='dialogo-titulo';
+  const form=el('form',dialog);
+  const campos=el('div',form);
+  campos.style.display='grid';campos.style.gap='10px';
+  const aviso=el('p',form);aviso.setAttribute('role','status');
+  const footer=el('footer',form);
+  botao(footer,'Cancelar',()=>dialog.close());
+  el('button',footer,label,'primary').type='submit';
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const erro=confirmar();
+    if(erro){aviso.textContent=erro;return;}
+    salvar();dialog.close();render();
+  };
+  dialog.showModal();return campos;
+}
+function novoTime(){
+  const campos=modal('Adicionar time','Criar Radar',()=>{
+    const texto=nome.value.trim();
+    if(!texto) return 'Informe o nome do time.';
+    const id=crypto.randomUUID();
+    estado.times.push({id,nome:texto,visaoInicial:visao.value,etapas:etapasIniciais(),itens:[]});
+    estado.atual=id;$('busca').value='';
+  });
+  const nome=input(campos,'Nome do time');nome.required=true;
+  const visao=select(campos,'Visão inicial',[['quadro','Quadro'],['lista','Lista']],'quadro');
+  nome.focus();
+}
+function configurar(){
+  const time=timeAtual(),etapas=time.etapas.map(e=>({...e}));
+  const campos=modal('Configurar '+time.nome,'Salvar configuração',()=>{
+    const nomeLimpo=nome.value.trim();
+    if(!nomeLimpo || etapas.some(e=>!e.nome.trim())) return 'Informe o nome do time e de todas as etapas.';
+    time.nome=nomeLimpo;time.visaoInicial=visao.value;
+    time.etapas=etapas.map(e=>({...e,nome:e.nome.trim()}));
+  });
+  const nome=input(campos,'Nome do time',time.nome);nome.required=true;
+  const visao=select(campos,'Visão inicial',[['quadro','Quadro'],['lista','Lista']],time.visaoInicial);
+  const box=el('fieldset',campos);el('legend',box,'Etapas do quadro');
+  const linhas=el('div',box);
+  function renderEtapas(){
+    linhas.replaceChildren();
+    for(const [i,etapa] of etapas.entries()){
+      const row=el('div',linhas,null,'stage-actions');
+      const campo=input(row,'Etapa '+(i+1),etapa.nome,'text',40);campo.required=true;
+      campo.oninput=()=>{etapa.nome=campo.value;};
+      const subir=botao(row,'Subir',()=>{
+        [etapas[i-1],etapas[i]]=[etapas[i],etapas[i-1]];
+        renderEtapas();linhas.querySelectorAll('input')[i-1].focus();
+      });
+      subir.setAttribute('aria-label','Subir etapa '+(i+1));subir.disabled=i===0;
+    }
+  }
+  renderEtapas();
+  botao(box,'Adicionar etapa',()=>{
+    etapas.push({id:crypto.randomUUID(),nome:''});
+    renderEtapas();linhas.querySelector('div:last-child input').focus();
+  });
+}
+function novaEntrega(){
+  const time=timeAtual();
+  const campos=modal('Nova entrega','Adicionar entrega',()=>{
+    const texto=titulo.value.trim();
+    if(!texto) return 'Informe o título da entrega.';
+    time.itens.push({id:crypto.randomUUID(),titulo:texto,squad:squad.value.trim(),pessoa:pessoa.value.trim(),prazo:prazo.value,etapa:etapa.value,farol:saude.value});
+    $('busca').value='';
+  });
+  const titulo=input(campos,'Título','', 'text',120);titulo.required=true;
+  const squad=input(campos,'Squad');
+  const pessoa=input(campos,'Responsável');
+  const prazo=input(campos,'Prazo','','date');
+  const etapa=select(campos,'Etapa',time.etapas.map(e=>[e.id,e.nome]),time.etapas[0].id);
+  const saude=select(campos,'Farol',Object.entries(farois),'ok');
+  titulo.focus();
+}
+$('espaco').onchange=()=>{estado.atual=$('espaco').value;$('busca').value='';salvar();render();};
+$('busca').oninput=render;
+for(const id of ['quadro','lista']) $(id).onclick=()=>{timeAtual().preferencia=id;salvar();render();};
+$('novo-espaco').onclick=novoTime;
+$('config').onclick=configurar;
+$('novo-item').onclick=novaEntrega;
+render();
+</script>
+</html>
