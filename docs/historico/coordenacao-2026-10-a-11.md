@@ -382,3 +382,8 @@ Caio confirmou o merge e o deploy da #1986 (regras do `enc` e `functions:conchaA
 - **Deck:** `okr-apresentacao.slide.html?deck=tecnologia`, tag `radar-tecnologia-v1`. Fica vazio até o primeiro período, que vem do editor do Codex.
 - **Backup:** `firebase deploy --only functions:backupCompletoSemanal,functions:backupGlobalDiario` rodado pelo Caio no mesmo dia. Com isso, `kanban/perfis` e `kanban/tec` entram no backup diário e no semanal; o `tec_dev` fica de fora, como os outros `_dev`.
 
+## Confirmação de deploy — 30/11/2026 (Agente Ágil e backup)
+- **Conhecimento do Agente Ágil** (FAQ do Oceano de prod, promoção de 28/11): `agenteAgilMencao`, `agenteAgilMencaoDados`, `agenteAgilIntake`, `agenteAgilAnalisePO` e `okrAgenteChat`, rodado pelo Caio.
+- **Restaurar comentários sem reativar o Agente Ágil, e alarmes de ADM também por `adm_emails`** (#1874): `backupCompletoApi`, `backupVigia`, `vtexStatus`, `githubStatus` e `firebaseStatus`, rodado pelo Caio.
+- **Fica no Quadro:** Polvo (segredos do Databricks e `oceanoGenie`). O Caio decidiu deixar para depois.
+
