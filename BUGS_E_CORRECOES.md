@@ -87,6 +87,16 @@ Antes de alterar código compartilhado, queries do Firebase, fluxos de autentica
 
 ## 🐛 Histórico de Bugs e Correções
 
+### 2026-11-30 · /monitorarbugs (notificações da 🐚 Concha): clique mudo no Maré/Painel, dessincronia `@ Menções` ↔ Sino, Central de Notificações ignorada, vazamento em Minhas notas/permanentes e Ilha sem Não Perturbe (SÓ DEV — cardume v0.65, mare-ilha ?v=5, kanban v8.30.1035-dev, painel v5.138)
+
+- **(SÓ DEV)** Varredura `/monitorarbugs` em todo o fluxo de notificações da Concha. Todos os 5 achados foram reproduzidos antes da correção e verificados depois em `docs/arezzo/testes/test_monitorar_3011.js` (19/19 ✅), além de `test_sino_cardume` (27), `test_concha_ilha` (26), `test_concha_reacoes` (33), `test_painel_seguranca_xss` (5) e `functions` `npm test` (1.414):
+  - **1 · Maré (`kanban-dev.html`) e Painel (`painel-dev.html`) ignoravam cliques em `cardume_mencao` e `cardume_reacao`:** `NOTIF_ICONS` não tinha `🐚` para esses tipos, `loadPainelNotifs()` descartava `cardumeRef` e `dev`, e `openNotif()` / `renderPainelNotifs()` não tinham ramo para a Concha (clicar era um no-op mudo). Além disso, `renderPainelNotifs()` emitia `style="cursor:pointer;"` duplicado em `openAttr`, anulando o segundo `style=""` do layout em itens sem `cardId`.
+  - **2 · `@ Menções` ↔ 🔔 Sino fora de sincronia ("uma contagem só"):** "✓ Marcar todas como lidas" (`marcarMencoesLidas()`) marcava só `mencoes/{uid}` e deixava o selo do Sino aceso; abrir `?mencao=<ref>` direto no boot antes do Sino carregar (ou fora da janela dos últimos 80 itens) virava no-op em `sinoApi.marcarLida()`; e "✓ Marcar tudo como lido" / dispensar no Sino deixava `#mencoes-n` aceso (`sincronizarMencoesDoSino()` + `marcarNotifSinoLida()`).
+  - **3 · `avisarReacao()` e `avisarMencoes()` (`cardume-dev.html`) ignoravam `MareNotif.cfgLigado`:** mesmo com `cardume_reacao` ou `cardume_mencao` desligados nos dois canais pela Central de Notificações, a Concha continuava gravando em `kanban/usuarios/{uid}/notificacoes` (e `rxAvisados` queimava o slot).
+  - **4 · `souMembro()` vazava em `📝 Minhas notas` (`eu-{uid}`) e permanentes (`📢 Geral` / `🌊 #oceano`):** `pulsoVendo()` gravava `kanban/cardume/vendo/{uid}/eu-{uid}` e `geral`/`oceano` a cada 25 s, e `modalAssunto()` exibia "🔔 Avisos deste assunto" nesses canais apesar de não enviarem push (`canalTemAvisos()` agora bloqueia `ehNotas`/`ehPerm`).
+  - **5 · Ilha Dinâmica (`mare-ilha-dev.js` ?v=5) ignorava `MareNotif.dndAtivo()`:** `MareIlha.notifs()` seguia expandindo o banner `.mi-aviso` por 6 s mesmo com `🔕 Não Perturbe` ligado.
+  - **Observação de produto/R3 (mantida sem alterar código):** `📢 Geral` e `🌊 #oceano` não possuem `membros/{canal}` por desenho R3, então `conchaAvisoMsg` não dispara push de mensagem nova nem de `#tag seguida` nesses dois canais (alinhado ao item já escalado em `docs/QUADRO.md`).
+
 ### 2026-11-30 · 🔒 Fase C: kanban/usuarios deixa de ser legível por toda conta Hering — nó-pai só para ADM (regras; deploy só depois do checklist)
 
 - **Antes:** o `.read` do nó-pai dava a qualquer conta Google @ciahering, em cascata, as notificações (inclusive o "{nome} marcou que não está bem hoje" da Travessia), os `fcm_tokens` e o `notif_prefs` de todo mundo (escalado de 24/11, achado na #1931).

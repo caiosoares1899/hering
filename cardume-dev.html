@@ -547,13 +547,13 @@ button.msg-gif{cursor:pointer;}
 <script src="mare-sonar-dev.js?v=8"></script>
 <script src="mare-perfil-dev.js?v=1"></script>
 <script src="mare-timer-dev.js?v=1"></script>
-<script src="mare-ilha-dev.js?v=4"></script>
+<script src="mare-ilha-dev.js?v=5"></script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import { getDatabase, ref, get, set, update, push, onValue, onDisconnect, query, orderByChild, orderByValue, equalTo, limitToLast, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 
-const VERSION = 'v0.64 · cardume-dev', VERSION_KEY = 'cardume_dev';
+const VERSION = 'v0.65 · cardume-dev', VERSION_KEY = 'cardume_dev';
 const firebaseConfig = {
   apiKey:            localStorage.getItem('fb_apiKeycardume_dev')           || 'AIzaSyBzCOFtPCpaxUcLqX5Sq1GxYL2yAWnDAWU',
   authDomain:        localStorage.getItem('fb_authDomaincardume_dev')       || 'hering-onboarding.firebaseapp.com',
@@ -718,6 +718,8 @@ function gestor(id) {
   return !!c && (c.dono === user.uid || (id === atual && adminsAtual[user.uid] === true));
 }
 const souMembro = id => ehNotas(id) ? id === minhasNotas() : ehPerm(id) ? souAdm() : meus[id] === true;
+const canalTemAvisos = id => !!(id && souMembro(id) && !ehNotas(id) && !ehPerm(id));   // notas e permanentes nunca têm configuração de avisos nem pulso vendo
+const notifTipoAtivo = t => !(window.MareNotif && MareNotif.cfgPronto && MareNotif.cfgPronto() && !MareNotif.cfgLigado(t, 'sino') && !MareNotif.cfgLigado(t, 'push'));
 const podeLerCanal = id => souMembro(id) || (souAdm() && !ehNotas(id)) || ehPerm(id);
 const vencido = c => !!c && typeof c.fim === 'number' && c.fim <= Date.now();
 function nomeCanal(id) {
@@ -1241,7 +1243,7 @@ function modalAssunto(aid) {   // '' = novo; senão renomear / encerrar / reabri
   let emojiSel = x && emojiOk(x.e) ? x.e : '';
   if (gere) { f.append(el('p', 'subtitulo', 'Emoji')); f.append(seletorEmoji(emojiSel, '🧵', e => { emojiSel = e; })); }
   let nivelSel = null, prazoSel = null;
-  if (x && souMembro(atual)) {   // 🔔 avisos deste assunto (de cada pessoa)
+  if (x && canalTemAvisos(atual)) {   // 🔔 avisos deste assunto (de cada pessoa)
     const n0 = nivelAssunto(atual, aid), fs = el('fieldset'); fs.style.cssText = 'border:0;padding:0;margin:0;display:grid;gap:6px;'; fs.append(el('legend', 'subtitulo', '🔔 Avisos deste assunto (só para você)'));
     const radio = (v, t, d) => { const l2 = el('label', 'radio'); const r = el('input'); r.type = 'radio'; r.name = 'nivelA'; r.value = v; r.checked = n0 === v; const tx = el('span'); tx.append(el('b', '', t), document.createElement('br'), el('span', 'subtitulo', d)); l2.append(r, tx); return l2; };
     fs.append(radio('canal', 'Como o canal', 'Vale o 🔔 do canal (' + ROT_AVISO[nivelAviso(atual)] + ').'), radio('seguir', '🔔 Seguir este assunto', 'Avisa de toda mensagem dele, mesmo com o canal em 🔕.'), radio('mencoes', '🔕 Silenciar este assunto', 'Só @menções e #tags que você segue. Não acende o canal.'));
@@ -1298,7 +1300,7 @@ function renderCabecalho() {
   else if (id && ehPerm(id)) sub.push(CANAIS_PERM[id].sub, souAdm() ? 'Só ADMs publicam' : 'Somente leitura · só ADMs publicam');
   else if (id && !ehTema(id)) sub.push('Canal oficial da squad · privado');
   if (c && ehTema(id)) { sub.push(c.acesso === 'convite' ? 'Só convidados' : 'Aberto a toda a Hering'); if (typeof c.fim === 'number') sub.push((vencido(c) ? 'Arquivado em ' : 'Até ') + new Date(c.fim).toLocaleDateString('pt-BR')); }
-  if (id && souMembro(id) && !ehPerm(id) && nivelAviso(id) !== 'todas') sub.push(ICONE_AVISO[nivelAviso(id)] + ' ' + ROT_AVISO[nivelAviso(id)].charAt(0).toUpperCase() + ROT_AVISO[nivelAviso(id)].slice(1));   // silenciado: à vista sem abrir ℹ️
+  if (canalTemAvisos(id) && nivelAviso(id) !== 'todas') sub.push(ICONE_AVISO[nivelAviso(id)] + ' ' + ROT_AVISO[nivelAviso(id)].charAt(0).toUpperCase() + ROT_AVISO[nivelAviso(id)].slice(1));   // silenciado: à vista sem abrir ℹ️
   $('canal-sub').textContent = sub.join(' · ');
   const podeEscrever = id && souMembro(id) && !vencido(c) && (!ehTema(id) || !!c) && !assuntoFechado(assuntoAtual);
   $('rodape').hidden = !podeEscrever;
@@ -1618,7 +1620,7 @@ function reagir(m, e, teclado) {   // teclado: o foco volta ao chip (com mouse/t
   if (!REACT_EMOJIS.includes(e) || !souMembro(atual) || vencido(canais[atual])) return;
   const canal = atual, minha = (reacoes[m.id] || {})[user.uid], nova = minha === e ? null : e;
   rxAbrindo = '';
-  const avisar = nova && m.uid !== user.uid && membrosAtual[m.uid] === true && !rxAvisados.has(m.id);
+  const avisar = nova && m.uid !== user.uid && membrosAtual[m.uid] === true && !rxAvisados.has(m.id) && notifTipoAtivo('cardume_reacao');
   if (avisar) rxAvisados.add(m.id);   // antes do await: dois toques rápidos não mandam dois avisos
   rxFoco = teclado ? { id: m.id, e: nova, ate: Date.now() + 3000 } : null;
   set(ref(db, B + 'reacoes/' + canal + '/' + m.id + '/' + user.uid), nova)
@@ -1627,6 +1629,7 @@ function reagir(m, e, teclado) {   // teclado: o foco volta ao chip (com mouse/t
   renderMsgs();   // fecha o seletor já (se o banco recusar, ele não fica aberto)
 }
 function avisarReacao(m) {   // aviso genérico no Sino (sem canal, trecho nem emoji; sem push) — set próprio: se já existir, a regra recusa e tudo bem
+  if (!notifTipoAtivo('cardume_reacao')) return;
   const quem = (user.displayName || user.email || '').split(' ')[0] || 'Alguém', n = 'rx_' + m.id + '_' + user.uid;
   set(ref(db, 'kanban/usuarios/' + m.uid + '/notificacoes/' + n), { id: n, type: 'cardume_reacao', title: '🐚 ' + quem + ' reagiu a uma mensagem sua na Concha', sub: 'Toque para abrir a Concha', dev: true, read: false, noTTLDelete: true, ts: new Date().toISOString() }).catch(() => {});
 }
@@ -1749,12 +1752,12 @@ async function enviar() {
 function avisarMencoes(canal, msgId, uids, resposta) {   // resposta = aviso de ↩️ (r: true no índice; as regras exigem que a mensagem responda uma da pessoa)
   if (!uids.length) return;
   const quem = (user.displayName || user.email || '').split(' ')[0] || 'Alguém';
+  const enviarNotif = notifTipoAtivo('cardume_mencao');
   uids.forEach(u => {
     const r = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), n = 'n' + Date.now() + Math.random().toString(36).slice(2, 6);
-    update(ref(db), {
-      [B + 'mencoes/' + u + '/' + r]: Object.assign({ c: canal, m: msgId, de: user.uid, ts: serverTimestamp(), n }, resposta ? { r: true } : {}),
-      ['kanban/usuarios/' + u + '/notificacoes/' + n]: { id: n, type: 'cardume_mencao', title: '🐚 ' + quem + (resposta ? ' respondeu você na Concha' : ' te mencionou na Concha'), sub: 'Toque para abrir a conversa', cardumeRef: r, dev: true, read: false, ts: new Date().toISOString() },
-    }).catch(e => console.warn('[cardume] não deu pra avisar a menção:', e));
+    const mapa = { [B + 'mencoes/' + u + '/' + r]: Object.assign({ c: canal, m: msgId, de: user.uid, ts: serverTimestamp(), n }, resposta ? { r: true } : {}) };
+    if (enviarNotif) mapa['kanban/usuarios/' + u + '/notificacoes/' + n] = { id: n, type: 'cardume_mencao', title: '🐚 ' + quem + (resposta ? ' respondeu você na Concha' : ' te mencionou na Concha'), sub: 'Toque para abrir a conversa', cardumeRef: r, dev: true, read: false, ts: new Date().toISOString() };
+    update(ref(db), mapa).catch(e => console.warn('[cardume] não deu pra avisar a menção:', e));
   });
 }
 
@@ -2061,9 +2064,16 @@ function trechoDe(c, m) {
   if (!(k in trechos)) { trechos[k] = null; get(ref(db, B + 'msgs/' + c + '/' + m)).then(s => { const v = s.val(); trechos[k] = !v ? '(mensagem apagada)' : v.apagada ? '(mensagem apagada)' : String(v.texto || (v.gif ? '[GIF]' : '')).replace(/[*_~`>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 160); if (vendoMencoes || atual === c) renderMsgs(); }).catch(() => { trechos[k] = '(sem acesso a este canal)'; if (vendoMencoes || atual === c) renderMsgs(); }); }
   return trechos[k];
 }
+function marcarNotifSinoLida(nid) {   // marca no Sino em memória e no banco (cobre boot ?mencao= antes do Sino carregar, sem criar nó órfão se não existir)
+  const id = String(nid || '');
+  if (!user || !ID_RE.test(id)) return;
+  if (sinoApi) sinoApi.marcarLida(id);
+  const base = 'kanban/usuarios/' + user.uid + '/notificacoes/' + id;
+  get(ref(db, base + '/ts')).then(s => { if (s.exists()) set(ref(db, base + '/read'), true).catch(() => {}); }).catch(() => {});
+}
 function abrirMencao(rec) {
   if (!rec.lida) set(ref(db, B + 'mencoes/' + user.uid + '/' + rec._k + '/lida'), true).catch(() => {});
-  if (sinoApi && ID_RE.test(String(rec.n || ''))) sinoApi.marcarLida(String(rec.n));   // uma contagem só: a menção aberta pela aba também sai do Sino
+  marcarNotifSinoLida(rec.n);   // uma contagem só: a menção aberta pela aba ou ?mencao= também sai do Sino
   abrirNaMensagem(String(rec.c), String(rec.m));
 }
 function renderMencoes(log) {
@@ -2092,9 +2102,10 @@ function soltarCanal() {
   msgs = []; reacoes = {}; rxAbrindo = ''; rxLista = ''; membrosAtual = {}; adminsAtual = {}; editando = ''; rascunhoEdicao = null;
 }
 function marcarMencoesLidas() {
-  const mapa = {}; mencoes.filter(x => !x.lida && ID_RE.test(String(x._k || ''))).forEach(x => { mapa[B + 'mencoes/' + user.uid + '/' + x._k + '/lida'] = true; });
+  const alvos = mencoes.filter(x => !x.lida && ID_RE.test(String(x._k || '')));
+  const mapa = {}; alvos.forEach(x => { mapa[B + 'mencoes/' + user.uid + '/' + x._k + '/lida'] = true; });
   if (!Object.keys(mapa).length) return;
-  update(ref(db), mapa).then(() => toast('✓ Menções marcadas como lidas.')).catch(e => falhou('marcar como lidas', e));
+  update(ref(db), mapa).then(() => { alvos.forEach(x => marcarNotifSinoLida(x.n)); toast('✓ Menções marcadas como lidas.'); }).catch(e => falhou('marcar como lidas', e));
 }
 async function limparMencoes() {
   if (!confirm('Limpar todas as suas menções da Concha? Elas saem só desta lista: as mensagens continuam nos canais.')) return;
@@ -2103,7 +2114,7 @@ async function limparMencoes() {
     const mapa = {}; Object.keys(v).filter(k => ID_RE.test(k)).forEach(k => { mapa[B + 'mencoes/' + user.uid + '/' + k] = null; });
     if (!Object.keys(mapa).length) return;
     await update(ref(db), mapa); toast('🧹 Menções limpas.');
-    if (sinoApi) Object.values(v).forEach(r => { if (r && ID_RE.test(String(r.n || ''))) sinoApi.marcarLida(String(r.n)); });   // o aviso no Sino sai junto (senão levaria a uma menção que não existe mais)
+    Object.values(v).forEach(r => { if (r) marcarNotifSinoLida(r.n); });   // o aviso no Sino sai junto (senão levaria a uma menção que não existe mais)
   } catch (e) { falhou('limpar as menções', e); }
 }
 function abrirMencoes() {
@@ -2563,6 +2574,7 @@ function modalEtiqueta(id) {
   ov.append(f); inp.focus(); inp.select();
 }
 function modalAvisos(id) {
+  if (!canalTemAvisos(id)) return;
   fecharModal._volta = document.activeElement;
   const ov = $('ov'); ov.replaceChildren(); ov.hidden = false;
   const f = el('form', 'md'); f.setAttribute('role', 'dialog'); f.setAttribute('aria-modal', 'true'); f.setAttribute('aria-labelledby', 'md-t');
@@ -2615,7 +2627,7 @@ function botaoSeguir(k) {
 let vendoCanal = '', vendoT = 0, vendoMexeu = 0;
 const vendoAtivo = () => conversaVisivel() && document.hasFocus() && !animOcioso;
 function pulsoVendo(forcar) {
-  const id = user && atual && souMembro(atual) && vendoAtivo() ? atual : '';
+  const id = user && atual && canalTemAvisos(atual) && vendoAtivo() ? atual : '';
   if (vendoCanal && vendoCanal !== id) { set(ref(db, B + 'vendo/' + user.uid + '/' + vendoCanal), null).catch(() => {}); vendoCanal = ''; }
   if (!id) return;
   const r = ref(db, B + 'vendo/' + user.uid + '/' + id);
@@ -3188,12 +3200,12 @@ function limparSessao() {
   limparGif(); fecharGifs(false); gifCache.clear();   // GIF escolhido e buscas são da conta
   cancelarResposta(false); Object.keys(citVivas).forEach(k => delete citVivas[k]);   // as escutas já saíram com as outras (limparSessao)
   reacoes = {}; rxAbrindo = ''; rxFoco = null; rxAvisados.clear();   // reações e avisos já mandados são da conta
-  atual = ''; editando = ''; rascunhoEdicao = null; entrada.value = ''; fecharSug(); vendoMencoes = false; vendoTag = ''; tagItens = null; tagVez++; vendoPessoa = ''; pessoaCanais = null; pessoaVez++; vendoFavs = false; favTags = Object.create(null); favMsgs = Object.create(null); etqAtual = Object.create(null); segurarLido = null; novasDe = null; lidasProntas = 0; $('b-favs').setAttribute('aria-current', 'false'); tagsUlt = Object.create(null); tagsUltEm = 0; avisos = {}; seguidas = {}; notasOn = false; vendoCanal = ''; secoes = { s: {}, c: {}, r: {} }; lidasA = {}; avisosA = {}; Object.keys(ultA).forEach(k => delete ultA[k]); Object.keys(curtas).forEach(k => delete curtas[k]); mencoes = []; alvoMsg = ''; Object.keys(trechos).forEach(k => delete trechos[k]); $('faixa-alvo').hidden = true; $('mencoes-n').hidden = true;
+  atual = ''; editando = ''; rascunhoEdicao = null; entrada.value = ''; fecharSug(); vendoMencoes = false; vendoTag = ''; tagItens = null; tagVez++; vendoPessoa = ''; pessoaCanais = null; pessoaVez++; vendoFavs = false; favTags = Object.create(null); favMsgs = Object.create(null); etqAtual = Object.create(null); segurarLido = null; novasDe = null; lidasProntas = 0; $('b-favs').setAttribute('aria-current', 'false'); tagsUlt = Object.create(null); tagsUltEm = 0; avisos = {}; seguidas = {}; notasOn = false; vendoCanal = ''; sinoMencoesNaoLidas = null; secoes = { s: {}, c: {}, r: {} }; lidasA = {}; avisosA = {}; Object.keys(ultA).forEach(k => delete ultA[k]); Object.keys(curtas).forEach(k => delete curtas[k]); mencoes = []; alvoMsg = ''; Object.keys(trechos).forEach(k => delete trechos[k]); $('faixa-alvo').hidden = true; $('mencoes-n').hidden = true;
   $('lista-canais').replaceChildren(); $('log').replaceChildren(); $('lado').replaceChildren(); $('app').dataset.tela = 'canais';
 }
 // 🔔 Sino unificado (docs/ideias/sino-unificado.md, fase 1): o mesmo Sino dos outros apps, com os layouts por família.
 // A menção do Cardume clicada no Sino abre aqui mesmo (sem recarregar) e marca também a aba @ Menções.
-let sinoApi = null, sinoUid = '';
+let sinoApi = null, sinoUid = '', sinoMencoesNaoLidas = null;
 function abrirDoSino(i) {
   if (i.k === 'pessoal' && i.tipo === 'cardume_reacao') return true;   // já estamos na Concha
   if (i.k !== 'pessoal' || i.tipo !== 'cardume_mencao') return false;
@@ -3203,6 +3215,28 @@ function abrirDoSino(i) {
   const nao = () => toast('Menção não encontrada (pode ter sido apagada).');
   get(ref(db, B + 'mencoes/' + user.uid + '/' + r)).then(s => { const v = s.val(); if (v && ID_RE.test(String(v.c || '')) && ID_RE.test(String(v.m || ''))) abrirMencao(Object.assign({ _k: r }, v)); else nao(); }).catch(nao);
   return true;
+}
+function sincronizarMencoesDoSino(itens) {   // Sino → @ Menções: marcar tudo como lido ou ✕ num cardume_mencao espelha na aba @ Menções
+  if (!user) return;
+  if (window.MareNotif && (!MareNotif.cfgPronto() || !MareNotif.sinoLigado('cardume_mencao'))) { sinoMencoesNaoLidas = null; return; }
+  const atuais = new Set();
+  (Array.isArray(itens) ? itens : []).forEach(i => {
+    if (i && i.k === 'pessoal' && i.tipo === 'cardume_mencao' && i.unread) {
+      const r = String((i.raw && i.raw.cardumeRef) || '');
+      if (ID_RE.test(r)) atuais.add(r);
+    }
+  });
+  if (sinoMencoesNaoLidas !== null) {
+    const mapa = {};
+    sinoMencoesNaoLidas.forEach(r => {
+      if (!atuais.has(r)) {
+        const rec = mencoes.find(x => x._k === r);
+        if (rec && !rec.lida) mapa[B + 'mencoes/' + user.uid + '/' + r + '/lida'] = true;
+      }
+    });
+    if (Object.keys(mapa).length) update(ref(db), mapa).catch(() => {});
+  }
+  sinoMencoesNaoLidas = atuais;
 }
 const ilhaLigada = () => !!(eu && eu.oceano && eu.oceano.ilha === true);
 function ligarSino() {
@@ -3215,7 +3249,7 @@ function ligarSino() {
     escutar: (c, cb) => onValue(ref(db, c), s => cb(s.val()), () => cb(null)) });
   const ancora = comIlha && MareIlha.botaoSino() ? MareIlha.botaoSino() : $('b-sino');
   $('b-sino').hidden = !!comIlha;
-  sinoApi = MareNotif.sino(ancora, { user, isAdm: souAdm, toast, abrir: abrirDoSino, ancora: comIlha ? () => MareIlha.pilula() : null, aoMudar: itens => { if (comIlha) MareIlha.notifs(itens); } });
+  sinoApi = MareNotif.sino(ancora, { user, isAdm: souAdm, toast, abrir: abrirDoSino, ancora: comIlha ? () => MareIlha.pilula() : null, aoMudar: itens => { sincronizarMencoesDoSino(itens); if (comIlha) MareIlha.notifs(itens); } });
 }
 async function iniciar() {
   limparSessao();
@@ -3296,8 +3330,12 @@ const checarAoVoltar = () => { if (!document.hidden && Date.now() - versaoChecad
 setTimeout(checarVersao, 4000); setInterval(checarVersao, 5 * 60 * 1000);
 document.addEventListener('visibilitychange', checarAoVoltar); window.addEventListener('pageshow', checarAoVoltar); window.addEventListener('online', checarAoVoltar);
 
-// Gancho só para testes automatizados (somente leitura).
-window.__cardume = { get estado() { return { atual, meus: Object.keys(meus), msgs: msgs.length, souAdm: souAdm(), pendentes: pendentes.size, versao: VERSION }; } };
+// Gancho só para testes automatizados e script de console (somente leitura).
+window.__cardume = {
+  get estado() { return { atual, meus: Object.keys(meus), msgs: msgs.length, souAdm: souAdm(), pendentes: pendentes.size, vendoCanal, mencoesNaoLidas: mencoes.filter(x => !x.lida).length, versao: VERSION }; },
+  canalTemAvisos: id => canalTemAvisos(String(id || '')),
+  notifTipoAtivo: t => notifTipoAtivo(String(t || '')),
+};
 </script>
 </body>
 </html>

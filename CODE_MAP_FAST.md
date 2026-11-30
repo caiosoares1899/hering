@@ -1,6 +1,6 @@
 # CODE_MAP_FAST.md — Índice Compacto de Navegação Rápida
 
-> Gerado automaticamente por `node scripts/mare-cli.js map` em 2026-11-29.
+> Gerado automaticamente por `node scripts/mare-cli.js map` em 2026-11-30.
 > Para o índice **completo** de todos os `<style>`, `<script>`, `const`s e funções de cada página `-dev` e módulo `mare-*-dev.js`, consulte [`docs/CODE_SYMBOLS.md`](docs/CODE_SYMBOLS.md).
 
 ## 1. Sumário de Seções (`CODE_MAP.md`)
@@ -100,21 +100,21 @@
 ## 2. Principais Âncoras Curadas por Arquivo (`-dev`)
 
 ### `kanban-dev.html` (209 âncoras verificadas)
-- [`ADM_EMAILS`](kanban-dev.html#L8182) · [`agentes`](kanban-dev.html#L9094) · [`CARD_SECTIONS`](kanban-dev.html#L9019) · [`fbSaveAll`](kanban-dev.html#L11113) · [`_reportUnexpectedCardDisappearance`](kanban-dev.html#L11421) · [`searchDependsCards`](kanban-dev.html#L40754)
-- [`_currentTheme`](kanban-dev.html#L39755) · [`_bfSemanaInfo`](kanban-dev.html#L4721) · [`maybeAutoArchiveOldCards`](kanban-dev.html#L18010) · [`_refreshComunicados`](kanban-dev.html#L44298) · [`renderHdMoreDD`](kanban-dev.html#L8533) · [`renderNormal`](kanban-dev.html#L16638)
-- [`updateMetrics`](kanban-dev.html#L17797) · [`openSearch`](kanban-dev.html#L40582) · [`_tbHandleDrop`](kanban-dev.html#L33653) · [`_sugestaoRecusarPermanente`](kanban-dev.html#L17291) · [`openMinhasPrefs`](kanban-dev.html#L17446) · [`renderCL`](kanban-dev.html#L21176)
-- [`renderCampDashboard`](kanban-dev.html#L27038) · [`_superPodeGerarFilhos`](kanban-dev.html#L37303) · [`CARD_LOCK_REQUEST_GRACE_MS`](kanban-dev.html#L18617) · [`loadNotifs`](kanban-dev.html#L33898) · [`_tmEscrever`](kanban-dev.html#L40905) · [`addCalendarToList`](kanban-dev.html#L36035)
-- [`toggleNotas`](kanban-dev.html#L24246) · [`AUTO_TRIGGERS`](kanban-dev.html#L37469) · [`blockerMode`](kanban-dev.html#L38236) · [`_cardDataCriacaoStr`](kanban-dev.html#L25448) · [`_settleBlockedTag`](kanban-dev.html#L38288) · [`excluirPadraoCard`](kanban-dev.html#L30331)
-- [`AGENTE_AGIL_MENTION_SQUADS`](kanban-dev.html#L9156) · [`_extKey`](kanban-dev.html#L43415) · [`renderIntakeBody`](kanban-dev.html#L27664) · [`exportBackupJSON`](kanban-dev.html#L43517) · [`delLink`](kanban-dev.html#L29331) · [`getEffectiveRole`](kanban-dev.html#L8317)
-- [`allIdentities`](kanban-dev.html#L9106) · [`openCard`](kanban-dev.html#L19599) · [`fbCreateCard`](kanban-dev.html#L11356) · [`toggleTheme`](kanban-dev.html#L39817) · [`_bfUpdateCountdown`](kanban-dev.html#L40100) · [`_renderArquivadosBody`](kanban-dev.html#L28372)
-- [`COMUNICADOS_POLL_MS`](kanban-dev.html#L44280) · [`renderRaiaOwner`](kanban-dev.html#L16696) · [`renderBoardDataGrid`](kanban-dev.html#L17824) · [`renderSearchResults`](kanban-dev.html#L40596) · [`SUGESTAO_TIMELINE_JANELA_SESSOES`](kanban-dev.html#L15932) · [`renderMinhasPrefsBody`](kanban-dev.html#L17451)
+- [`ADM_EMAILS`](kanban-dev.html#L8182) · [`agentes`](kanban-dev.html#L9094) · [`CARD_SECTIONS`](kanban-dev.html#L9019) · [`fbSaveAll`](kanban-dev.html#L11113) · [`_reportUnexpectedCardDisappearance`](kanban-dev.html#L11421) · [`searchDependsCards`](kanban-dev.html#L40761)
+- [`_currentTheme`](kanban-dev.html#L39762) · [`_bfSemanaInfo`](kanban-dev.html#L4721) · [`maybeAutoArchiveOldCards`](kanban-dev.html#L18010) · [`_refreshComunicados`](kanban-dev.html#L44305) · [`renderHdMoreDD`](kanban-dev.html#L8533) · [`renderNormal`](kanban-dev.html#L16638)
+- [`updateMetrics`](kanban-dev.html#L17797) · [`openSearch`](kanban-dev.html#L40589) · [`_tbHandleDrop`](kanban-dev.html#L33655) · [`_sugestaoRecusarPermanente`](kanban-dev.html#L17291) · [`openMinhasPrefs`](kanban-dev.html#L17446) · [`renderCL`](kanban-dev.html#L21176)
+- [`renderCampDashboard`](kanban-dev.html#L27038) · [`_superPodeGerarFilhos`](kanban-dev.html#L37310) · [`CARD_LOCK_REQUEST_GRACE_MS`](kanban-dev.html#L18617) · [`loadNotifs`](kanban-dev.html#L33900) · [`_tmEscrever`](kanban-dev.html#L40912) · [`addCalendarToList`](kanban-dev.html#L36042)
+- [`toggleNotas`](kanban-dev.html#L24246) · [`AUTO_TRIGGERS`](kanban-dev.html#L37476) · [`blockerMode`](kanban-dev.html#L38243) · [`_cardDataCriacaoStr`](kanban-dev.html#L25448) · [`_settleBlockedTag`](kanban-dev.html#L38295) · [`excluirPadraoCard`](kanban-dev.html#L30331)
+- [`AGENTE_AGIL_MENTION_SQUADS`](kanban-dev.html#L9156) · [`_extKey`](kanban-dev.html#L43422) · [`renderIntakeBody`](kanban-dev.html#L27664) · [`exportBackupJSON`](kanban-dev.html#L43524) · [`delLink`](kanban-dev.html#L29331) · [`getEffectiveRole`](kanban-dev.html#L8317)
+- [`allIdentities`](kanban-dev.html#L9106) · [`openCard`](kanban-dev.html#L19599) · [`fbCreateCard`](kanban-dev.html#L11356) · [`toggleTheme`](kanban-dev.html#L39824) · [`_bfUpdateCountdown`](kanban-dev.html#L40107) · [`_renderArquivadosBody`](kanban-dev.html#L28372)
+- [`COMUNICADOS_POLL_MS`](kanban-dev.html#L44287) · [`renderRaiaOwner`](kanban-dev.html#L16696) · [`renderBoardDataGrid`](kanban-dev.html#L17824) · [`renderSearchResults`](kanban-dev.html#L40603) · [`SUGESTAO_TIMELINE_JANELA_SESSOES`](kanban-dev.html#L15932) · [`renderMinhasPrefsBody`](kanban-dev.html#L17451)
 - *[+161 no mapa completo](CODE_MAP.md)*
 
 ### `painel-dev.html` (66 âncoras verificadas)
-- [`updateSquadUserRole`](painel-dev.html#L11728) · [`_limparHtmlStatus`](painel-dev.html#L7324) · [`loadAgentesExternosPainel`](painel-dev.html#L9614) · [`_fillAgentesLogSquadFilter`](painel-dev.html#L9783) · [`loadAll`](painel-dev.html#L12031) · [`_renderFlowForecast`](painel-dev.html#L12331)
-- [`loadSaudeCards`](painel-dev.html#L8049) · [`agIniciar`](painel-dev.html#L3269) · [`openBoardSetup`](painel-dev.html#L13763) · [`initHiddenCols`](painel-dev.html#L10581) · [`_pollSquadDados`](painel-dev.html#L11986) · [`_hrefOk`](painel-dev.html#L3759)
-- [`openGlobalUsersModal`](painel-dev.html#L11153) · [`_linkSeguroStatus`](painel-dev.html#L7337) · [`renderAgentesExternosPainel`](painel-dev.html#L9626) · [`loadAgentesTabData`](painel-dev.html#L9790) · [`renderAll`](painel-dev.html#L12053) · [`_forecastHasFreshData`](painel-dev.html#L12325)
-- [`_scMontarEventos`](painel-dev.html#L7940) · [`agContexto`](painel-dev.html#L3293) · [`_corCssOk`](painel-dev.html#L3760) · [`updateUserRole`](painel-dev.html#L10522) · [`_statusIncidenteRecente`](painel-dev.html#L7345) · [`criarAgenteExternoPainel`](painel-dev.html#L9694)
+- [`updateSquadUserRole`](painel-dev.html#L11730) · [`_limparHtmlStatus`](painel-dev.html#L7324) · [`loadAgentesExternosPainel`](painel-dev.html#L9616) · [`_fillAgentesLogSquadFilter`](painel-dev.html#L9785) · [`loadAll`](painel-dev.html#L12033) · [`_renderFlowForecast`](painel-dev.html#L12333)
+- [`loadSaudeCards`](painel-dev.html#L8049) · [`agIniciar`](painel-dev.html#L3269) · [`openBoardSetup`](painel-dev.html#L13765) · [`initHiddenCols`](painel-dev.html#L10583) · [`_pollSquadDados`](painel-dev.html#L11988) · [`_hrefOk`](painel-dev.html#L3759)
+- [`openGlobalUsersModal`](painel-dev.html#L11155) · [`_linkSeguroStatus`](painel-dev.html#L7337) · [`renderAgentesExternosPainel`](painel-dev.html#L9628) · [`loadAgentesTabData`](painel-dev.html#L9792) · [`renderAll`](painel-dev.html#L12055) · [`_forecastHasFreshData`](painel-dev.html#L12327)
+- [`_scMontarEventos`](painel-dev.html#L7940) · [`agContexto`](painel-dev.html#L3293) · [`_corCssOk`](painel-dev.html#L3760) · [`updateUserRole`](painel-dev.html#L10524) · [`_statusIncidenteRecente`](painel-dev.html#L7345) · [`criarAgenteExternoPainel`](painel-dev.html#L9696)
 - *[+42 no mapa completo](CODE_MAP.md)*
 
 ### `okr-dev.html` (9 âncoras verificadas)
@@ -126,8 +126,8 @@
 - [`viewFrota`](travessia-dev.html#L775) · [`guardarBau`](travessia-dev.html#L903) · [`demoDados`](travessia-dev.html#L1038)
 
 ### `okr-apresentacao.slide.html` (12 âncoras verificadas)
-- [`buildSlides`](okr-apresentacao.slide.html#L1527) · [`startListeners`](okr-apresentacao.slide.html#L2542) · [`rebuild`](okr-apresentacao.slide.html#L1647) · [`fitSlideContent`](okr-apresentacao.slide.html#L1807) · [`_okrFitDetailSections`](okr-apresentacao.slide.html#L2140) · [`objMarcos`](okr-apresentacao.slide.html#L1105)
-- [`_okrViewerKey`](okr-apresentacao.slide.html#L3514) · [`_okrShowApp`](okr-apresentacao.slide.html#L3485) · [`_hojeStr`](okr-apresentacao.slide.html#L2215) · [`renderNotas`](okr-apresentacao.slide.html#L2273) · [`_okrAgendaHoje`](okr-apresentacao.slide.html#L2412) · [`_okrRenderCountdown`](okr-apresentacao.slide.html#L2458)
+- [`buildSlides`](okr-apresentacao.slide.html#L1527) · [`startListeners`](okr-apresentacao.slide.html#L2544) · [`rebuild`](okr-apresentacao.slide.html#L1647) · [`fitSlideContent`](okr-apresentacao.slide.html#L1807) · [`_okrFitDetailSections`](okr-apresentacao.slide.html#L2140) · [`objMarcos`](okr-apresentacao.slide.html#L1105)
+- [`_okrViewerKey`](okr-apresentacao.slide.html#L3521) · [`_okrShowApp`](okr-apresentacao.slide.html#L3492) · [`_hojeStr`](okr-apresentacao.slide.html#L2215) · [`renderNotas`](okr-apresentacao.slide.html#L2273) · [`_okrAgendaHoje`](okr-apresentacao.slide.html#L2412) · [`_okrRenderCountdown`](okr-apresentacao.slide.html#L2458)
 
 ### `mare-notif-dev.js` (3 âncoras verificadas)
 - [`AREAS`](mare-notif-dev.js#L56) · [`PUSH_PADRAO`](mare-notif-dev.js#L66) · [`TIPOS`](mare-notif-dev.js#L68)

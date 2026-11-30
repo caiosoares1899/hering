@@ -7782,7 +7782,7 @@ window._bfSemanaInfo = function(agoraMs){
   </button>
 </nav>
 
-<div class="version">v8.30.1034-dev</div>
+<div class="version">v8.30.1035-dev</div>
 
 <!-- FIREBASE SDK -->
 <!-- Vendorizado em vendor/firebase-10.14.1/ (não vem mais do gstatic.com) —
@@ -32985,6 +32985,8 @@ const NOTIF_ICONS = {
   vtex_monitor_falhou: '🛰️',
   escala: '🗓️',
   travessia_apoio: '🫶',
+  cardume_mencao: '🐚',
+  cardume_reacao: '🐚',
 };
 
 function toggleNotifPanel(){
@@ -34030,7 +34032,7 @@ function renderNotifs(notifs){
       </div>
       <button class="notif-dismiss" title="Remover notificação" onclick="event.stopPropagation();dismissFeedNotif(${jsq(n.id)})">✕</button>
     </div>` : `
-    <div role="button" tabindex="0" data-familia="${v.familia}" data-notif-ord="${ord}" class="notif-item notif-familia-item ${n.read?'':'unread'}" data-notif-id="${esc(n.id)}" data-ts="${n.ts||''}" onclick="openNotif(${jsq(n.id)},${jsq(n.cardId||'')},${jsq(n.squad||ACTIVE_SQUAD)},${jsq(n.commentId||'')},${jsq(n.type||'')},${jsq((n.type==='gantt_cal'||n.type==='gantt_pedido') ? (n.cal||'') : n.okrEventoId ? ('evento:'+n.okrEventoId+'~'+(n.okrEventoData||'')) : (n.okrObjId||''))},${jsq(encodeURIComponent(n.meetingLink||''))})">
+    <div role="button" tabindex="0" data-familia="${v.familia}" data-notif-ord="${ord}" class="notif-item notif-familia-item ${n.read?'':'unread'}" data-notif-id="${esc(n.id)}" data-ts="${n.ts||''}" onclick="openNotif(${jsq(n.id)},${jsq(n.cardId||'')},${jsq(n.squad||ACTIVE_SQUAD)},${jsq(n.commentId||'')},${jsq(n.type||'')},${jsq(n.type==='cardume_mencao' ? (n.cardumeRef||'') : (n.type==='gantt_cal'||n.type==='gantt_pedido') ? (n.cal||'') : n.okrEventoId ? ('evento:'+n.okrEventoId+'~'+(n.okrEventoData||'')) : (n.okrObjId||''))},${jsq(encodeURIComponent(n.meetingLink||''))},${n.dev===false?'false':n.dev===true?'true':'undefined'})">
       <div class="notif-icon">${NOTIF_ICONS[n.type]||'🔔'}</div>
       <div class="notif-body">
         <div class="notif-meta"><span class="notif-familia">${v.icone} ${v.nome}</span><span class="notif-tipo">${esc(v.rotulo)}</span></div>
@@ -34049,7 +34051,7 @@ function openFeedNotif(id){
   notifOpen=false; document.getElementById('notif-panel')?.classList.remove('open');
   if(window.MareNotif) MareNotif.abrirFeed(id);
 }
-function openNotif(notifId, cardId, squad, commentId, type, okrObjId, meetingLinkEnc){
+function openNotif(notifId, cardId, squad, commentId, type, okrObjId, meetingLinkEnc, notifDev){
   // Marca como lida
   const user=window._currentUser; if(!user) return;
   window._set(window._ref(window._db,'kanban/usuarios/'+user.uid+'/notificacoes/'+notifId+'/read'),true).catch(()=>{});
@@ -34071,6 +34073,11 @@ function openNotif(notifId, cardId, squad, commentId, type, okrObjId, meetingLin
   }
   if(type==='escala'){
     const u = MareNotif.urlPessoal({type:'escala', squad, okrObjId});
+    if(u && u.url) MareNotif.abrirPagina(u.url);
+    return;
+  }
+  if(type==='cardume_mencao' || type==='cardume_reacao'){
+    const u = window.MareNotif && MareNotif.urlPessoal({type, cardumeRef: okrObjId, dev: notifDev});
     if(u && u.url) MareNotif.abrirPagina(u.url);
     return;
   }

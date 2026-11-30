@@ -1,13 +1,13 @@
 {
   "kanban": "v8.30.1022",
-  "kanban_dev": "v8.30.1034-dev",
+  "kanban_dev": "v8.30.1035-dev",
   "painel": "v5.136 · painel",
-  "painel_dev": "v5.137 · painel-dev",
+  "painel_dev": "v5.138 · painel-dev",
   "okr_dev": "v2.156 · okr-dev",
   "okr": "v2.155 · okr",
   "oceano_dev": "v2.14 · oceano-dev",
   "escala_dev": "v1.17 · escala-dev",
   "oceano": "v2.12 · oceano",
   "escala": "v1.17 · escala",
-  "cardume_dev": "v0.64 · cardume-dev"
+  "cardume_dev": "v0.65 · cardume-dev"
 }
