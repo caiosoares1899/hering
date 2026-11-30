@@ -150,6 +150,17 @@ function startServer() {
     await ctx.close();
   }
 
+  // 3b) Menção não lida que só SAIU da janela de 80 do Sino (chegaram avisos novos) continua não lida em @ Menções (revisão da #2050)
+  {
+    const { ctx, page, errs } = await abrir('/cardume-dev.html', seed());
+    await page.evaluate(async () => { const t0 = Date.now(); for (let i = 0; i < 82; i++) { const k = 'z' + String(i).padStart(3, '0'); await window._set(window._ref(window._db, 'kanban/usuarios/ana/notificacoes/' + k), { id: k, type: 'mention', title: 'Outra ' + i, ts: new Date(t0 + (i + 1) * 1000).toISOString(), read: true }); } });
+    await page.waitForTimeout(1500);
+    const menc = await page.evaluate(() => JSON.parse(JSON.stringify(window.__store.kanban.cardume.mencoes.ana)));
+    t('1D · menção não lida que só saiu da janela de 80 do Sino continua NÃO lida em @ Menções', !menc.r1.lida && !menc.r2.lida, { r1: menc.r1.lida, r2: menc.r2.lida });
+    t('sem erro de JS (1D)', !errs.length, errs);
+    await ctx.close();
+  }
+
   // 4) Central de Notificações (cfgLigado): desligado nos 2 canais não grava em notificacoes
   {
     const { ctx, page, errs } = await abrir('/cardume-dev.html?c=dados', seed({

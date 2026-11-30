@@ -87,6 +87,12 @@ Antes de alterar código compartilhado, queries do Firebase, fluxos de autentica
 
 ## 🐛 Histórico de Bugs e Correções
 
+### 2026-11-30 · 🐚 Concha: menção não lida virava lida sozinha quando saía da janela de 80 do Sino (SÓ DEV, cardume v0.66)
+
+- **Causa (#2050):** `sincronizarMencoesDoSino` tratava "sumiu da lista de não lidas do Sino" como "foi lida". O Sino só tem as 80 notificações mais recentes (`limitToLast(80)`); com avisos novos, uma menção não lida saía da janela e era marcada `lida` em @ Menções sem ninguém abrir.
+- **Correção:** antes de marcar, confere a própria notificação (`kanban/usuarios/{uid}/notificacoes/{n}`) e só marca a menção se ela foi apagada, lida ou dispensada. O retrato do Sino zera na troca de conta.
+- **Teste:** caso 1D em `docs/arezzo/testes/test_monitorar_3011.js` (82 avisos novos, r1/r2 seguem não lidas): falha sem a correção e passa com ela (21/21). `test_sino_cardume` (27), `test_concha_ilha` (26) e `test_concha_reacoes` (33) seguem verdes.
+
 ### 2026-11-30 · /monitorarbugs (notificações da 🐚 Concha): clique mudo no Maré/Painel, dessincronia `@ Menções` ↔ Sino, Central de Notificações ignorada, vazamento em Minhas notas/permanentes e Ilha sem Não Perturbe (SÓ DEV — cardume v0.65, mare-ilha ?v=5, kanban v8.30.1035-dev, painel v5.138)
 
 - **(SÓ DEV)** Varredura `/monitorarbugs` em todo o fluxo de notificações da Concha. Todos os 5 achados foram reproduzidos antes da correção e verificados depois em `docs/arezzo/testes/test_monitorar_3011.js` (19/19 ✅), além de `test_sino_cardume` (27), `test_concha_ilha` (26), `test_concha_reacoes` (33), `test_painel_seguranca_xss` (5) e `functions` `npm test` (1.414):

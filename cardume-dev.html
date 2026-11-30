@@ -553,7 +553,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/fireba
 import { getDatabase, ref, get, set, update, push, onValue, onDisconnect, query, orderByChild, orderByValue, equalTo, limitToLast, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 
-const VERSION = 'v0.65 · cardume-dev', VERSION_KEY = 'cardume_dev';
+const VERSION = 'v0.66 · cardume-dev', VERSION_KEY = 'cardume_dev';
 const firebaseConfig = {
   apiKey:            localStorage.getItem('fb_apiKeycardume_dev')           || 'AIzaSyBzCOFtPCpaxUcLqX5Sq1GxYL2yAWnDAWU',
   authDomain:        localStorage.getItem('fb_authDomaincardume_dev')       || 'hering-onboarding.firebaseapp.com',
@@ -3199,7 +3199,7 @@ function limparSessao() {
   Object.keys(infoCards).forEach(k => delete infoCards[k]);   // o acesso aos cards é da conta
   limparGif(); fecharGifs(false); gifCache.clear();   // GIF escolhido e buscas são da conta
   cancelarResposta(false); Object.keys(citVivas).forEach(k => delete citVivas[k]);   // as escutas já saíram com as outras (limparSessao)
-  reacoes = {}; rxAbrindo = ''; rxFoco = null; rxAvisados.clear();   // reações e avisos já mandados são da conta
+  reacoes = {}; rxAbrindo = ''; rxFoco = null; rxAvisados.clear(); sinoMencoesNaoLidas = null;   // reações, avisos já mandados e o retrato do Sino são da conta
   atual = ''; editando = ''; rascunhoEdicao = null; entrada.value = ''; fecharSug(); vendoMencoes = false; vendoTag = ''; tagItens = null; tagVez++; vendoPessoa = ''; pessoaCanais = null; pessoaVez++; vendoFavs = false; favTags = Object.create(null); favMsgs = Object.create(null); etqAtual = Object.create(null); segurarLido = null; novasDe = null; lidasProntas = 0; $('b-favs').setAttribute('aria-current', 'false'); tagsUlt = Object.create(null); tagsUltEm = 0; avisos = {}; seguidas = {}; notasOn = false; vendoCanal = ''; sinoMencoesNaoLidas = null; secoes = { s: {}, c: {}, r: {} }; lidasA = {}; avisosA = {}; Object.keys(ultA).forEach(k => delete ultA[k]); Object.keys(curtas).forEach(k => delete curtas[k]); mencoes = []; alvoMsg = ''; Object.keys(trechos).forEach(k => delete trechos[k]); $('faixa-alvo').hidden = true; $('mencoes-n').hidden = true;
   $('lista-canais').replaceChildren(); $('log').replaceChildren(); $('lado').replaceChildren(); $('app').dataset.tela = 'canais';
 }
@@ -3227,14 +3227,20 @@ function sincronizarMencoesDoSino(itens) {   // Sino → @ Menções: marcar tud
     }
   });
   if (sinoMencoesNaoLidas !== null) {
-    const mapa = {};
+    // "Sumiu da lista de não lidas do Sino" NÃO quer dizer "foi lida": o Sino só tem as 80 mais recentes (limitToLast) e uma menção
+    // não lida sai da janela quando chegam avisos novos (achado na revisão da #2050). Confere a própria notificação no banco e só
+    // marca a menção quando ela foi apagada (✕ / limpar), lida ou dispensada.
+    const uid = user.uid;
     sinoMencoesNaoLidas.forEach(r => {
-      if (!atuais.has(r)) {
-        const rec = mencoes.find(x => x._k === r);
-        if (rec && !rec.lida) mapa[B + 'mencoes/' + user.uid + '/' + r + '/lida'] = true;
-      }
+      if (atuais.has(r)) return;
+      const rec = mencoes.find(x => x._k === r);
+      if (!rec || rec.lida || !ID_RE.test(String(rec.n || ''))) return;
+      get(ref(db, 'kanban/usuarios/' + uid + '/notificacoes/' + rec.n)).then(sn => {
+        const v = sn.val();
+        if (!user || user.uid !== uid) return;   // trocou de conta no meio
+        if (!v || v.read === true || v.dismissed === true) set(ref(db, B + 'mencoes/' + uid + '/' + r + '/lida'), true).catch(() => {});
+      }).catch(() => {});
     });
-    if (Object.keys(mapa).length) update(ref(db), mapa).catch(() => {});
   }
   sinoMencoesNaoLidas = atuais;
 }
