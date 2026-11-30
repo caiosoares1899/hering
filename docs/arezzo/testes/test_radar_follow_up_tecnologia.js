@@ -46,7 +46,7 @@ const capturas = process.env.CAPTURAS;
       if (w === 1280 && capturas) await page.screenshot({ path: path.join(capturas, 'edicao-1280.png'), fullPage: true });
 
       await page.getByRole('button', { name: 'Apresentar', exact: true }).click();
-      assert.equal(await page.locator('#conta').textContent(), '1 / 7');
+      assert.equal(await page.locator('#conta').textContent(), '1 / 8', 'consolidado + roadmap + 6 squads (uma por área)');
       assert.equal(await page.getAttribute('#palco', 'data-key'), 'tec:consolidado');
       const linha = page.locator('#palco tr').filter({ hasText: 'RetailSync' });
       assert.match(await linha.textContent(), /Crítico.*<b>Validar janela<\/b>/, 'farol e decisão editados chegam ao consolidado (como texto)');
@@ -71,8 +71,8 @@ const capturas = process.env.CAPTURAS;
       await semRolagemLateral('squad');
       await page.selectOption('#seletor', { label: 'Portal B2B' });
       assert.match(await page.locator('#palco .tc-metrica.alerta').textContent(), /80%.*consumo acima do avanço/, 'custo 80% > avanço 45%: alerta');
-      await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight');
-      assert.equal(await page.locator('#prox').isDisabled(), true);
+      await page.selectOption('#seletor', { label: 'Governança de TI' });
+      assert.equal(await page.locator('#prox').isDisabled(), true, 'último slide');
 
       // Hoje fora do trimestre: sem linha, com aviso na legenda
       await page.goto(url.replace('2027-02-05', '2026-11-30'));

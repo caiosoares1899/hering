@@ -41,6 +41,16 @@ Caio e Rafael acompanharão a diretoria de Tecnologia em ciclos recorrentes. As 
 - `estabilidade {incidentes, anterior, falhaMudanca}`;
 - `custo {usado, avanco}`, com o alerta **calculado** (`usado > avanco`), não digitado.
 
+**Áreas de Tecnologia** (passadas pelo Caio em 30/11; são as raias do roadmap e a coluna Área do consolidado):
+1. Varejo Físico, B2B e Digital
+2. RetailSync
+3. Cross: Customer Success, Arquitetura, Infraestrutura e Segurança da Informação
+4. Dados
+5. Sistemas internos: Produto e Produção, sistemas corporativos, sistemas de logística
+6. Governança de TI
+
+No protótipo, cada área tem uma squad de exemplo. Em "Cross" e "Sistemas internos" a área agrupa várias squads; a raia mostra o nome curto ("Cross", "Sistemas internos") e cada squad aparece com o próprio nome. **A confirmar na fase 2:** a lista de squads de cada área e quem responde por cada uma.
+
 ## Sequência (uma fase por vez, com aprovação do Caio entre elas)
 
 1. **Protótipo visual** (este, em `docs/ideias/`): o Caio aprova as capturas.
