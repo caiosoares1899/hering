@@ -25,14 +25,14 @@ const seed=()=>({kanban:{
      entrega:{previsib:82,leadTime:6},estabilidade:{incidentes:1,falhaMudanca:5},custo:{usado:64,avanco:55},entregas:['Repositório novo no GitHub','Estrutura das lojas Soma mapeada'],proximas:['Testes locais com Mono','POC .NET com SOAP validada'],riscos:['Backup do banco Soma depende de outro time'],atualizadoPor:'resp',atualizadoEm:1},
      epics:{e1:ep('POC .NET com suporte a SOAP',0,'ok'),e2:ep('Migração das lojas Soma',1,'watch'),e3:ep('Testes locais com Mono',2,'ok'),e4:ep('Integração com o ERP de franquias e multimarcas (fase 2)',3,'risk'),e5:ep('Desligamento do Mono',4,'ok')}},
     b2b:{info:{farol:'risk',tipo:'Run'}},dados:{info:{farol:'ok',tipo:'Transform'}}}}}}});
-async function abrir(b,uid,vp,tema,muda){ const data=seed(); if(muda) muda(data); const ctx=await b.newContext({viewport:vp}); await fake.install(ctx,data);
+async function abrir(b,uid,vp,tema,muda,qs){ const data=seed(); if(muda) muda(data); const ctx=await b.newContext({viewport:vp}); await fake.install(ctx,data);
  const bloq=['config','periodos','relatorios/p2','relatorios/p1'].filter(p=>!check(rules,data,'read','kanban/tec_dev/'+p,auth(uid))).map(p=>'kanban/tec_dev/'+p);
- await ctx.addInitScript(([paths,t])=>{window.__denyGet=p=>paths.includes(p); try{ if(t) localStorage.setItem('mare_theme',t); }catch(e){}},[bloq,tema]);
+ await ctx.addInitScript(([paths,t])=>{window.__denyGet=p=>paths.includes(p); try{ if(t) localStorage.setItem('mare_theme',t); }catch(e){} window.__copiado=''; try{ Object.defineProperty(navigator,'clipboard',{value:{writeText:x=>{window.__copiado=x;return Promise.resolve();}},configurable:true}); }catch(e){} },[bloq,tema]);
  const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
- await p.goto(BASE+'/okr-dev.html?torre=digital'); await p.waitForFunction(()=>!!window.__authCb);
+ await p.goto(BASE+'/okr-dev.html?torre=digital'+(qs||'')); await p.waitForFunction(()=>!!window.__authCb);
  await p.evaluate(u=>window.__authCb({uid:u,email:u+'@ciahering.com.br',displayName:u,providerData:[{providerId:'google.com'}]}),uid);
  await p.waitForTimeout(1500); await p.evaluate(t=>{ if(t) document.documentElement.dataset.theme=t; else delete document.documentElement.dataset.theme; },tema);
- const tab=p.getByRole('tab',{name:/Tecnologia/}); if(await tab.count()){ await tab.click(); await p.waitForTimeout(900); }
+ if(!qs){ const tab=p.getByRole('tab',{name:/Tecnologia/}); if(await tab.count()){ await tab.click(); await p.waitForTimeout(900); } } else await p.waitForTimeout(1500);
  return {ctx,p,errs}; }
 (async()=>{ const b=await chromium.launch({executablePath:CH}); fs.mkdirSync(CAP,{recursive:true}); let ok=true;
  const t=(n,c,d)=>{ if(!c) ok=false; console.log((c?'✅ ':'❌ ')+n+(c?'':' → '+JSON.stringify(d).slice(0,400))); };
@@ -71,4 +71,46 @@ async function abrir(b,uid,vp,tema,muda){ const data=seed(); if(muda) muda(data)
    t(`responsável ${w} px ${tema||'abrolhos'}: sem rolagem lateral, "Sua squad", plano travado explicado, sem Gestão`, r.sw===w && r.sua && r.trava && !r.gestao, r);
    t(`sem erro de JS (responsável ${w} ${tema||'abrolhos'})`, !errs.length, errs);
    await p.locator('#okr-tec-wrap').screenshot({path:path.join(CAP,`resp-${w}-${tema||'abrolhos'}.png`)}); await ctx.close(); }
+ // 4) Epic recolhido com data fora de ordem: Salvar abre o epic (o navegador não foca campo escondido) e nada é gravado
+ { const {ctx,p,errs}=await abrir(b,'resp',{width:1280,height:900},'');
+   await p.locator('#okr-tec-wrap summary').filter({hasText:/^RetailSync/}).click(); await p.waitForTimeout(200);
+   await p.evaluate(()=>{ const ep=document.querySelector('details[data-k$=":retailsync:e2"]'); const fim=ep.querySelector('input[aria-label="Fim atual"]'); fim.value='2026-12-01'; fim.dispatchEvent(new Event('input')); ep.open=false; window.__escritasTodas=[]; });
+   await p.locator('details[data-k="sq:retailsync"] .okr-tec-salvar button[type=submit]').click(); await p.waitForTimeout(500);
+   const r=await p.evaluate(()=>({ aberto:document.querySelector('details[data-k$=":retailsync:e2"]').open, gravou:(window.__escritasTodas||[]).filter(w=>/relatorios\//.test(w.p)).length }));
+   t('epic recolhido com data inválida: Salvar abre o epic e não grava nada', r.aberto===true && r.gravou===0, r);
+   t('sem erro de JS (epic inválido)', !errs.length, errs); await ctx.close(); }
+ // 5) Celular de verdade (toque): a barra gruda no pé da tela e o Salvar não fica sob o 🤖 do Agente Ágil
+ { const ctx=await b.newContext({viewport:{width:390,height:800},isMobile:true,hasTouch:true}); const data=seed(); await fake.install(ctx,data);
+   const bloq=['config','periodos','relatorios/p2','relatorios/p1'].filter(x=>!check(rules,data,'read','kanban/tec_dev/'+x,auth('resp'))).map(x=>'kanban/tec_dev/'+x);
+   await ctx.addInitScript(paths=>{window.__denyGet=x=>paths.includes(x);},bloq);
+   const p=await ctx.newPage(); await p.goto(BASE+'/okr-dev.html?torre=digital'); await p.waitForFunction(()=>!!window.__authCb);
+   await p.evaluate(()=>window.__authCb({uid:'resp',email:'resp@ciahering.com.br',displayName:'resp',providerData:[{providerId:'google.com'}]})); await p.waitForTimeout(1500);
+   await p.getByRole('tab',{name:/Tecnologia/}).click(); await p.waitForTimeout(700);
+   await p.locator('#okr-tec-wrap summary').filter({hasText:/^RetailSync/}).click(); await p.waitForTimeout(300);
+   const r=await p.evaluate(()=>{ const sq=document.querySelector('details[data-k="sq:retailsync"]'); const q=sq.getBoundingClientRect(); window.scrollTo(0,window.scrollY+q.top+q.height/2-innerHeight/2);
+     const bar=sq.querySelector('.okr-tec-salvar'), br=bar.getBoundingClientRect(), sv=bar.querySelector('button[type=submit]'), sr=sv.getBoundingClientRect();
+     const fab=[...document.querySelectorAll('button,div,a')].filter(e=>{const c=getComputedStyle(e);return c.position==='fixed'&&/agente/i.test(e.id+e.className+e.textContent)&&e.offsetWidth<400}).map(e=>e.getBoundingClientRect());
+     const peq=[...sq.querySelectorAll('button,summary,select,input,textarea')].filter(e=>e.offsetParent&&e.getBoundingClientRect().height<44).length;
+     return { pe:Math.round(br.bottom), alto:innerHeight, livre:!fab.some(f=>!(f.right<sr.left||f.left>sr.right||f.bottom<sr.top||f.top>sr.bottom)), peq }; });
+   t('celular: barra Salvar grudada no pé da tela, longe do 🤖, alvos ≥ 44 px na squad aberta', Math.abs(r.pe-r.alto)<=2 && r.livre && r.peq===0, r);
+   await p.screenshot({path:path.join(CAP,'celular-barra-salvar.png')}); await ctx.close(); }
+ // 6) Diretoria (só leitura) no celular
+ { const {ctx,p,errs}=await abrir(b,'dir',{width:390,height:800},'');
+   await p.locator('#okr-tec-wrap summary').filter({hasText:/^RetailSync/}).click(); await p.waitForTimeout(200);
+   const r=await p.evaluate(()=>({ sw:document.documentElement.scrollWidth, salvar:document.querySelectorAll('#okr-tec-wrap button[type=submit]').length, chips:document.querySelectorAll('details[data-k="sq:retailsync"] p .okr-tec-chip').length }));
+   t('diretoria 390 px: lê (epics com chip de farol), sem Salvar, sem rolagem lateral', r.sw===390 && r.salvar===0 && r.chips===5, r);
+   t('sem erro de JS (diretoria)', !errs.length, errs);
+   await p.locator('#okr-tec-wrap').screenshot({path:path.join(CAP,'diretoria-390.png')}); await ctx.close(); }
+ // 7) 🔗 Link próprio da aba: ?okr=tecnologia&per=p1 abre a aba no período; sem acesso, aviso claro (nunca "Objetivo não encontrado"); botão copia o link
+ { const {ctx,p,errs}=await abrir(b,'resp',{width:1280,height:900},'',null,'&okr=tecnologia&per=p1');
+   const r=await p.evaluate(()=>({ ativa:document.getElementById('okr-tec-btn').getAttribute('aria-selected'), visivel:!document.getElementById('okr-tec-wrap').hidden, per:document.querySelector('#okr-tec-wrap select[aria-label="Período"]')?.value }));
+   t('link ?okr=tecnologia&per=p1: abre a aba Tecnologia já no período p1', r.ativa==='true' && r.visivel && r.per==='p1', r);
+   await p.getByRole('button',{name:'Copiar link desta aba no período escolhido'}).click(); await p.waitForTimeout(200);
+   const c=await p.evaluate(()=>window.__copiado);
+   t('🔗 Copiar link copia okr-dev.html?okr=tecnologia&per=<período>', /\/okr-dev\.html\?okr=tecnologia&per=p1$/.test(c), c);
+   t('sem erro de JS (link)', !errs.length, errs); await ctx.close(); }
+ { const {ctx,p,errs}=await abrir(b,'ze',{width:1280,height:900},'',d=>{ d.kanban.usuarios.ze={role:'membro'}; },'&okr=tecnologia');
+   const r=await p.evaluate(()=>({ txt:[...document.querySelectorAll('.toast,#toast,[class*=toast]')].map(e=>e.textContent).join(' | '), aba:!document.getElementById('okr-tec-btn').hidden }));
+   t('link sem acesso: aviso de restrito, sem aba e sem "Objetivo não encontrado"', /restrito/.test(r.txt) && !/não foi encontrado/.test(r.txt) && !r.aba, r);
+   t('sem erro de JS (link sem acesso)', !errs.length, errs); await ctx.close(); }
  await b.close(); console.log(ok?'TUDO OK':'HÁ FALHAS'); process.exit(ok?0:1); })();

@@ -166,6 +166,8 @@ input[type="date"]{-moz-appearance:textfield;}
 
 
 html,body{min-height:100vh;overflow-x:hidden;}
+/* body com overflow-x:hidden vira um contêiner de rolagem que nunca rola e quebra todo position:sticky da página (a barra Salvar da aba Tecnologia não grudava). clip corta igual sem criar contêiner; hidden acima fica de reserva. /melhoriauiux 30/11 */
+body{overflow-x:clip;}
 
 body{font-family:"DM Sans",sans-serif;background:var(--deep);color:var(--txt);}
 
@@ -1703,7 +1705,7 @@ window.MARE_SO_HERING = true;
 .okr-tec-epic{background:rgba(var(--slate-rgb),.35)}
 .okr-tec-epic>summary .okr-tec-ctx{font-variant-numeric:tabular-nums}
 #okr-tec-wrap input[readonly]{opacity:.72;cursor:not-allowed}
-.okr-tec-salvar{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px -12px -10px;padding:10px 12px;background:rgba(var(--ink-rgb),.94);border-top:1px solid var(--glass-b);border-radius:0 0 var(--r2,14px) var(--r2,14px)}
+.okr-tec-salvar{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px -12px -10px;padding:10px 12px;background:rgb(var(--ink-rgb));border-top:1px solid var(--glass-b);border-radius:0 0 var(--r2,14px) var(--r2,14px)}
 .okr-tec-salvar .okr-tec-esp{flex:1 1 0}
 .okr-tec-form>.okr-tec-salvar{display:flex}   /* vence o .okr-tec-form>div{display:grid} */
 .okr-tec-gestao>summary{color:var(--txt2)}
@@ -2999,7 +3001,12 @@ function _okrTryOpenFromUrl(){
     _okrAbrirAgente();
     return;
   }
-  if(alvo==='notas'){ _okrIrParaNotas(); return; }   // notificação de @menção nas Anotações da reunião
+  if(alvo==='notas'){ _okrIrParaNotas(); return; }
+  if(alvo==='tecnologia'){   // 🔗 okr.html?okr=tecnologia[&per=<id>] — link próprio da aba Tecnologia
+    if(!OkrTec.decidido){ _okrUrlOpenAttempted = false; return; }   // ainda não se sabe se a pessoa tem acesso: o OkrTec chama de novo
+    if(document.getElementById('okr-tec-btn').hidden){ showToast('🛰️ O acompanhamento de Tecnologia é restrito: peça acesso a um gestor (Caio ou Rafael).'); return; }
+    _okrEntrarTorre(_okrMinhaEhGeral() ? 'global' : _okrMinhaTorre(), false); _okrSetView('tecnologia'); return;
+  }   // notificação de @menção nas Anotações da reunião
   if(alvo==='datastudio'){ _okrEntrarTorre(_okrMinhaEhGeral() ? 'global' : _okrMinhaTorre(), false); _okrSetView('datastudio'); return; }
   if(okrObjetivos[alvo]){ _okrEntrarTorre(_okrTorreDe(okrObjetivos[alvo]), false); openOkrObjetivo(alvo); }   // a torre do Objetivo fica por trás do modal
   else showToast('⚠ Esse Objetivo não foi encontrado — pode ter sido excluído ou arquivado.');
@@ -4008,9 +4015,21 @@ const OkrTec = (()=>{
   function limpar(){
     sessao=null; tab.hidden=true; host.hidden=true; host.replaceChildren();
   }
+  // 🔗 Link próprio da aba (?okr=tecnologia[&per=<id>]): a aba só aparece depois de saber se a pessoa tem acesso (assíncrono),
+  // então o link espera essa decisão (decidido) — e _okrTryOpenFromUrl é chamado de novo quando ela sai.
+  let decidido=false;
+  const decidir=()=>{ decidido=true; try{ if(typeof _okrTryOpenFromUrl==='function') _okrTryOpenFromUrl(); }catch(e){} };
+  function link(per){
+    const u=new URL(location.pathname, location.origin);
+    u.searchParams.set('okr','tecnologia'); if(per) u.searchParams.set('per',per);
+    return u.href;
+  }
   async function iniciar(user){
     if(sessao?.uid===user.uid) return;
     limpar();
+    try{ await iniciarSessao(user); } finally { decidir(); }
+  }
+  async function iniciarSessao(user){
     if(window._isPainelViewer || !user.email?.endsWith('@ciahering.com.br')) return;
     const s=sessao={uid:user.uid,config:null,periodos:{},per:'',rel:{},anterior:{},gestor:false,adm:false};
     // Somente o próprio papel pode habilitar o fechamento. O acesso a config
@@ -4038,6 +4057,7 @@ const OkrTec = (()=>{
       const periodos=await get('periodos');
       if(!valido(s)||s.req!==req) return;
       s.periodos=periodos;
+      if(!s.per && !s.linkUsado){ s.linkUsado=true; const q=new URLSearchParams(location.search); if(q.get('okr')==='tecnologia' && idOk.test(q.get('per')||'') && s.periodos[q.get('per')]) s.per=q.get('per'); }   // ?per= do link
       if(!s.periodos[s.per]) s.per=ordenar(s.periodos).find(([,p])=>p.status==='aberto')?.[0]||ordenar(s.periodos)[0]?.[0]||'';
       const anterior=s.periodos[s.per]?.anterior;
       const [rel,ant]=s.config && s.per ? await Promise.all([get('relatorios/'+s.per),anterior?get('relatorios/'+anterior):{}]) : [{},{}];
@@ -4162,7 +4182,7 @@ const OkrTec = (()=>{
         mapa[caminho+'/epics/'+id]=epic;
       }
       await atualizar(mapa);
-      if(valido(s)){s.salvando=false;await abrir();showToast('Acompanhamento salvo.');}
+      if(valido(s)){s.salvando=false;await abrir();showToast('Acompanhamento salvo.');host.querySelector('details[data-k="sq:'+sq+'"] .okr-tec-salvar button[type=submit]')?.focus();}   // foco volta para onde a pessoa estava
     });
     const g=grupo(form,'Resumo da squad');
     const farol=campo(g,'Farol',info.farol||'',{opcoes:{'':'Escolha o farol',...farois},obrigatorio:true});   // relatório novo não nasce "No prazo"
@@ -4208,7 +4228,9 @@ const OkrTec = (()=>{
       showToast('Limite de 100 epics por squad.');
     }).setAttribute('aria-label','Adicionar epic');
     el('span',barraSalvar,null,'okr-tec-esp');
-    concluir(); barraSalvar.append(form.lastElementChild);
+    concluir(); const salvarBtn=form.lastElementChild; barraSalvar.prepend(salvarBtn);   // Salvar à ESQUERDA: o 🤖 do Agente Ágil fica fixo no canto inferior direito
+    // Epic recolhido com campo inválido (data fora de ordem, nome vazio): o navegador não foca campo escondido e o Salvar ficava mudo — abre antes da validação
+    salvarBtn.addEventListener('click',()=>{ for(const d of form.querySelectorAll('details')) if(d.querySelector(':invalid')) d.open=true; });
   }
   const dataBr=iso=>String(iso||'').split('-').reverse().join('/');
   const ddmm=iso=>iso?String(iso).slice(8,10)+'/'+String(iso).slice(5,7):'—';
@@ -4230,6 +4252,11 @@ const OkrTec = (()=>{
       url.search=new URLSearchParams({deck:'tecnologia',amb:'dev',per:s.per});
       const a=el('a',barra,'🎥 Apresentar','btn btn-p btn-sm'); a.href=url.href;a.target='_blank';a.rel='noopener';
     }
+    if(per && s.config && !soFecha) botao(barra,'🔗 Copiar link',async()=>{   // link próprio da aba, já no período escolhido
+      const url=link(s.per);
+      try{ await navigator.clipboard.writeText(url); showToast('🔗 Link da aba Tecnologia copiado (período '+(per.rotulo||'')+').'); }
+      catch(e){ window.prompt('Copie o link da aba Tecnologia:', url); }
+    }).setAttribute('aria-label','Copiar link desta aba no período escolhido');
     if((s.adm || s.gestor) && per?.status==='aberto') botao(barra,'Fechar período',async()=>{
       if(s.salvando || !await uiConfirm('Fechado é final. Ninguém poderá editar o período depois.',{danger:true,okText:'Fechar período'})) return;
       if(!valido(s) || s.salvando || s.periodos[s.per]!==per) return;
@@ -4277,7 +4304,7 @@ const OkrTec = (()=>{
     }
     for(const d of host.querySelectorAll('details[data-k]')) if(abertos.has(d.dataset.k)) d.open=true;
   }
-  return {iniciar,abrir,limpar};
+  return {iniciar,abrir,limpar,link,get decidido(){return decidido;}};
 })();
 
 function _okrSetView(view){ // 'objetivos' | 'historico' | 'notas' | 'calendario' | 'cards' | 'datastudio'  ('agente' = legado: abre o painel flutuante e não troca de tela)

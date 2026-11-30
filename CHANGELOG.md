@@ -28,6 +28,8 @@ completo, incluindo commits antigos sem PR/descrição detalhada).
 
 - **Antes:** doze caixas iguais empilhadas, com as ferramentas do gestor ANTES das squads; farol só em texto; área repetida em cada squad; campos longos cortados ("Priscila / Fernando Batis…"); cada métrica numa linha inteira; cada epic com 7 campos abertos ("Epic e1"); Salvar pequeno no pé de um formulário de 4,5 mil px no celular; salvar fechava tudo.
 - **Depois:** período + datas + Apresentar/Fechar no topo; squads agrupadas pelas 6 áreas; chip de farol (cor + bolinha + texto) e "✏️ Sua squad"; ⚙️ Gestão do acompanhamento recolhida no fim (aberta no 1º uso); Objetivo/Iniciativa/Decisão com largura; Entrega · Estabilidade · Custo lado a lado; epics recolhíveis com resumo (nome · % · fim · farol); plano travado explicado; barra fixa com ➕ Adicionar epic e Salvar; o que estava aberto continua aberto depois de salvar.
+- **🔗 Link próprio da aba:** `okr-dev.html?okr=tecnologia` (com `&per=<período>`) abre direto na aba e no período; o botão "🔗 Copiar link" no topo gera o link do período escolhido. Sem acesso: aviso de restrito.
+- Barra Salvar fixa de verdade (o `body` com `overflow-x:hidden` anulava todo `position:sticky` da página → `clip`), à esquerda do 🤖 do Agente Ágil; epic recolhido com data inválida abre ao salvar (antes o Salvar ficava mudo).
 - Responsável no celular: ~4,5 mil → ~3,1 mil px. Teste: `docs/arezzo/testes/test_radar_tecnologia_ui.js` (1280/390, 3 temas).
 
 ### 🛰️ Radar: aba Tecnologia para editar o acompanhamento (SÓ DEV) — 2026-11-30
