@@ -140,6 +140,7 @@ Todos têm par `-dev`/prod e são chamados com `?v=N` (ao mudar o módulo, **bum
 | `ideias/cardume.md` | 🐟 Cardume (23/11/2026): chat do time dentro do Oceano (canal = squad, thread = card), decisões do Caio, escopo v0/v1, dados, fronteira e fases |
 | `demo/ilha-dinamica-prototipo.html` | Protótipo isolado da Ilha Dinâmica (dados fictícios, 3 temas, desktop/celular; teste `arezzo/testes/test_ilha_prototipo.js`) — não é carregado por nenhuma página publicada |
 | `demo/cardume-prototipo.html` | Protótipo isolado do 🐟 Cardume (dados fictícios, 3 temas, desktop/celular; teste `arezzo/testes/test_cardume_prototipo.js`) — não é carregado por nenhuma página publicada |
+| `demo/radar-tecnologia-teste.html` | 🧪 Página de teste aberta da aba 🛰️ Tecnologia do Radar para gerentes e coordenadores experimentarem (3 squads fictícias, sem login, sem banco; o Salvar só muda a memória). Teste `arezzo/testes/test_radar_tecnologia_teste.js` |
 | `ideias/travessia-2026-10-22.md` | Desenho do Travessia (pessoas/PDI/1:1): concorrência, princípios, modelo de dados, fases, decisões do Caio e triagem do dossiê do Antigravity |
 | `ideias/tema-claro-painel-radar-2026-10-17.md` | Auditoria do tema claro/Vice no Painel e no Radar + plano de correção (18/10) |
 | `MIGRACAO_DOMINIO.md` | Internalização (30/10/2026): inventário de tudo que depende do endereço atual (código, CORS das funções, login Google, PWA, dados do navegador, links gravados) + checklist da virada |
