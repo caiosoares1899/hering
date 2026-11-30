@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar · Acompanhamento de Tecnologia</title>
+<!--
+  Protótipo (30/11/2026) do acompanhamento de entregas de Tecnologia no Radar — direção visual "carta náutica" (decisão do Caio).
+  Plano e decisões: docs/ideias/radar-follow-up-tecnologia.md. Conteúdo base: os três slides-modelo do Caio (consolidado, roadmap, squad).
+
+  Como isto vai para o motor da apresentação (okr-apresentacao.slide.html), na fase 3 — por isso o desenho abaixo:
+  • O DECK é só funções puras do estado: slidesTecnologia(estado) → [{key, title, render()}]. Nada de DOM global, nada de :root/body.
+  • Chaves com prefixo "tec:" (tec:consolidado, tec:roadmap, tec:squad:<id>) — a sala ao vivo e as anotações (reuniao_notas/{data}/{id})
+    usam a chave do slide; o prefixo impede colisão com os ids de Objetivo do deck de OKR.
+  • TODO o CSS do deck fica sob .tec-deck, com tokens próprios (--tc-*). O editor (que no Radar será Marine Glass) fica neutro aqui.
+  • Carta náutica é exceção DELIBERADA ao "vidro sobre oceano" (registrada no MARINE_GLASS.md §9): é o deck de Tecnologia se diferenciando do de OKR.
+    Regra: todo elemento náutico carrega dado (grade = semanas reais; "hoje" = linha de rumo; farol = luz + texto). Sem coordenada falsa, rosa dos ventos ou brilho.
+  Parâmetros: ?hoje=AAAA-MM-DD fixa a data de hoje (capturas e testes). Tudo é fictício.
+-->
+<style>
+/* ── Editor (neutro de propósito: no Radar ele ganha os componentes Marine Glass do okr-dev) ── */
+.tec-proto{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1f2d3d;background:#eef2f6;}
+.tec-proto *{box-sizing:border-box;}
+.tec-proto main{max-width:1180px;margin:auto;padding:24px 16px 48px;}
+.tec-proto header.barra{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;}
+.tec-proto header.barra b{font-size:13px;color:#51657a;letter-spacing:.02em;}
+.tec-proto h1.ed{font-size:24px;margin:8px 0 4px;}
+.tec-proto p.ed{margin:0 0 16px;color:#51657a;max-width:70ch;}
+.tec-proto button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid #b9c6d3;background:#fff;color:#1f2d3d;padding:8px 14px;min-height:40px;}
+.tec-proto button.prim{background:#17406d;border-color:#17406d;color:#f4f7fa;font-weight:600;}
+.tec-proto button:disabled{opacity:.45;cursor:default;}
+.tec-proto button:focus-visible,.tec-proto select:focus-visible,.tec-proto input:focus-visible,.tec-proto textarea:focus-visible,.tec-proto summary:focus-visible{outline:2px solid #2c6cb0;outline-offset:2px;}
+#rows details{background:#fff;border:1px solid #d3dce6;border-radius:10px;margin-bottom:8px;}
+#rows summary{padding:12px 14px;cursor:pointer;display:flex;gap:10px;align-items:center;flex-wrap:wrap;min-height:48px;}
+#rows summary .sub{color:#51657a;}
+.ed-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 12px;padding:4px 14px 14px;}
+.ed-grid label{display:grid;gap:4px;font-size:13px;color:#3b4d61;min-width:0;}
+.ed-grid input,.ed-grid select,.ed-grid textarea{font:inherit;width:100%;padding:7px 9px;border:1px solid #c4d0dc;border-radius:7px;background:#fbfcfd;color:#1f2d3d;min-height:38px;}
+.ed-grid textarea{min-height:68px;resize:vertical;}
+.ed-grid fieldset{grid-column:1/-1;border:1px solid #d3dce6;border-radius:8px;margin:0;padding:6px 0 0;}
+.ed-grid fieldset legend{padding:0 6px;margin-left:10px;font-size:13px;font-weight:600;color:#17406d;}
+.ed-grid .ed-grid{padding:4px 10px 10px;}
+.deck-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+.deck-nav select{font:inherit;min-height:40px;border-radius:8px;border:1px solid #b9c6d3;padding:0 8px;max-width:240px;flex:1 1 160px;}
+.deck-nav output{font-variant-numeric:tabular-nums;color:#51657a;min-width:48px;text-align:center;}
+.deck-nav .dica{color:#6b7f96;font-size:12px;margin-left:auto;}
+
+/* ══ DECK "carta náutica" — tudo sob .tec-deck, tokens próprios (não toca :root/body) ══ */
+.tec-deck{
+  --tc-papel:#f4f7fa;      /* papel de carta: branco com azul, nunca branco puro */
+  --tc-papel2:#e8eff6;     /* faixa das raias / blocos de apoio */
+  --tc-tinta:#10294a;      /* tinta principal (azul-marinho) */
+  --tc-tinta2:#3c5675;     /* texto secundário */
+  --tc-tinta3:#5f7389;     /* apoio (rótulos) — contraste ≥ 4,5 sobre o papel */
+  --tc-marinho:#17406d;    /* títulos (o azul dos slides da Hering) */
+  --tc-grade:rgba(16,41,74,.09);
+  --tc-grade2:rgba(16,41,74,.22);
+  --tc-ok:#1f8a55; --tc-watch:#d39a00; --tc-risk:#c2363a;
+  --tc-ok-txt:#16673f; --tc-watch-txt:#7a5600; --tc-risk-txt:#a12a2e;   /* rótulos de farol em texto: contraste AA sobre o papel */
+  --tc-plano:#8a99aa;      /* traço do plano original */
+  --tc-serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;   /* números grandes = sondagens da carta */
+  --tc-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;                     /* só datas, % e marcas da régua */
+  --u:1cqw;                /* 1 unidade de slide = 1% da largura do palco (16:9) */
+  container-type:inline-size;
+}
+.tec-stage{position:relative;aspect-ratio:16/9;width:min(100%,calc((100vh - 120px)*16/9));margin:0 auto;background:var(--tc-papel);color:var(--tc-tinta);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:calc(var(--u)*1.2);line-height:1.35;overflow:hidden;border-radius:4px;
+  box-shadow:0 1px 2px rgba(16,41,74,.12),0 8px 28px rgba(16,41,74,.10);}
+.tec-stage:focus{outline:none;}   /* o palco recebe foco só para as setas valerem; não é controle */
+.tec-stage:fullscreen{width:100vw;height:100vh;aspect-ratio:auto;border-radius:0;}
+.tec-slide{position:absolute;inset:0;padding:calc(var(--u)*2.4) calc(var(--u)*4) calc(var(--u)*2);display:flex;flex-direction:column;gap:calc(var(--u)*1.2);}
+/* Moldura da carta (neatline): fio duplo fino; não é enfeite — delimita a área impressa, como na carta */
+.tec-slide::before{content:"";position:absolute;inset:calc(var(--u)*1.1);border:1px solid var(--tc-grade2);outline:1px solid var(--tc-grade);outline-offset:calc(var(--u)*-.35);pointer-events:none;}
+.tc-topo{display:flex;align-items:center;justify-content:space-between;gap:var(--u);font-size:calc(var(--u)*1);color:var(--tc-tinta2);}
+.tc-marca{font-weight:800;letter-spacing:.16em;color:var(--tc-marinho);font-size:calc(var(--u)*1.25);}
+.tc-deck-rot{font-family:var(--tc-mono);font-variant-numeric:tabular-nums;letter-spacing:.04em;}
+.tc-titulo{display:flex;align-items:flex-start;justify-content:space-between;gap:calc(var(--u)*2);}
+.tc-titulo h2{margin:0;font-size:calc(var(--u)*2.7);line-height:1.1;font-weight:700;color:var(--tc-marinho);letter-spacing:-.005em;}
+.tc-sub{margin:calc(var(--u)*.4) 0 0;color:var(--tc-tinta2);font-size:calc(var(--u)*1.15);}
+.tc-nota{margin-top:auto;display:flex;justify-content:space-between;gap:var(--u);color:var(--tc-tinta3);font-size:calc(var(--u)*.95);}
+.tc-mono{font-family:var(--tc-mono);font-variant-numeric:tabular-nums;}
+
+/* Farol: a luz (círculo com anel de lente) + o rótulo em texto — estado nunca só pela cor */
+.tc-farol{display:inline-flex;align-items:center;gap:calc(var(--u)*.5);font-weight:600;white-space:nowrap;}
+.tc-farol i{width:calc(var(--u)*.95);height:calc(var(--u)*.95);border-radius:50%;background:currentColor;box-shadow:0 0 0 calc(var(--u)*.22) var(--tc-papel),0 0 0 calc(var(--u)*.34) currentColor;flex:none;}
+.tc-farol[data-f="ok"]{color:var(--tc-ok-txt);} .tc-farol[data-f="ok"] i{background:var(--tc-ok);}
+.tc-farol[data-f="watch"]{color:var(--tc-watch-txt);} .tc-farol[data-f="watch"] i{background:var(--tc-watch);}
+.tc-farol[data-f="risk"]{color:var(--tc-risk-txt);} .tc-farol[data-f="risk"] i{background:var(--tc-risk);}
+/* Selo do squad (protagonista do slide de detalhe): bloco cheio na cor do farol, como nos modelos */
+.tc-selo{padding:calc(var(--u)*.7) calc(var(--u)*1.6);border-radius:calc(var(--u)*.45);color:#fbfcfd;font-weight:700;font-size:calc(var(--u)*1.25);white-space:nowrap;}
+.tc-selo[data-f="ok"]{background:var(--tc-ok);} .tc-selo[data-f="watch"]{background:var(--tc-watch);color:var(--tc-tinta);} .tc-selo[data-f="risk"]{background:var(--tc-risk);}
+
+/* Tabelas: fio fino de carta, sem zebra pesada */
+.tc-tab{width:100%;border-collapse:collapse;font-size:calc(var(--u)*1.1);}
+.tc-tab th{text-align:left;font-weight:700;color:var(--tc-tinta);padding:calc(var(--u)*.6) calc(var(--u)*.8);border-top:2px solid var(--tc-tinta);border-bottom:1px solid var(--tc-grade2);font-size:calc(var(--u)*1);}
+.tc-tab td{padding:calc(var(--u)*.65) calc(var(--u)*.8);border-bottom:1px solid var(--tc-grade2);vertical-align:top;}
+.tc-tab td.num,.tc-tab th.num{text-align:right;font-family:var(--tc-mono);font-variant-numeric:tabular-nums;}
+.tc-tab tr.tc-area-1st td{border-top:1px solid var(--tc-grade2);}
+.tc-tab td.tc-area{color:var(--tc-tinta2);}
+.tc-tab td.tc-sq{font-weight:700;}
+.tc-tend{font-family:var(--tc-mono);white-space:nowrap;}
+
+/* Consolidado: contadores (o número dentro do anel, como nos modelos) */
+.tc-cont{display:flex;gap:calc(var(--u)*3.2);align-items:center;}
+.tc-cont div{display:flex;align-items:center;gap:calc(var(--u)*.9);color:var(--tc-tinta2);font-weight:600;}
+.tc-cont b{display:grid;place-items:center;width:calc(var(--u)*3.4);height:calc(var(--u)*3.4);border-radius:50%;font-family:var(--tc-serif);font-size:calc(var(--u)*1.8);font-weight:600;color:#fbfcfd;background:var(--tc-marinho);font-variant-numeric:tabular-nums;}
+.tc-cont [data-f="ok"] b{background:var(--tc-ok);} .tc-cont [data-f="watch"] b{background:var(--tc-watch);color:var(--tc-tinta);} .tc-cont [data-f="risk"] b{background:var(--tc-risk);}
+
+/* Roadmap: a grade É a escala (meses + semanas); "hoje" é a linha de rumo */
+.tc-road{display:grid;grid-template-columns:calc(var(--u)*13) 1fr;flex:1;min-height:0;padding-bottom:calc(var(--u)*1.7);grid-template-rows:auto;grid-auto-rows:1fr;}
+.tc-escala{grid-column:2;position:relative;height:calc(var(--u)*3.2);border-bottom:1px solid var(--tc-tinta);}
+.tc-mes{position:absolute;top:0;font-weight:700;font-size:calc(var(--u)*1.15);color:var(--tc-tinta);padding-left:calc(var(--u)*.4);}
+.tc-tick{position:absolute;bottom:0;width:1px;background:var(--tc-tinta);height:calc(var(--u)*.6);}
+.tc-tick.mes{height:calc(var(--u)*1.4);}
+.tc-tick-rot{position:absolute;bottom:calc(var(--u)*.75);transform:translateX(-50%);font-family:var(--tc-mono);font-size:calc(var(--u)*.78);color:var(--tc-tinta3);}
+.tc-raia-nome{grid-column:1;display:flex;align-items:center;padding:0 calc(var(--u)*1) 0 calc(var(--u)*.6);font-weight:700;color:var(--tc-tinta);font-size:calc(var(--u)*1.15);line-height:1.2;}
+.tc-raia{grid-column:2;position:relative;}
+.tc-raia-nome.par,.tc-raia.par{background:var(--tc-papel2);}
+.tc-raia .grade{position:absolute;top:0;bottom:0;width:1px;background:var(--tc-grade);}
+.tc-raia .grade.mes{background:var(--tc-grade2);}
+.tc-epic{position:relative;height:calc(var(--u)*3.1);}
+.tc-barra{position:absolute;top:calc(var(--u)*.55);height:calc(var(--u)*1.75);border-radius:calc(var(--u)*.3);color:#fbfcfd;font-weight:600;font-size:calc(var(--u)*1);display:flex;align-items:center;justify-content:center;padding:0 calc(var(--u)*.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tc-barra[data-f="ok"]{background:var(--tc-ok);} .tc-barra[data-f="watch"]{background:var(--tc-watch);color:var(--tc-tinta);} .tc-barra[data-f="risk"]{background:var(--tc-risk);}
+.tc-plano{position:absolute;top:calc(var(--u)*2.55);height:calc(var(--u)*.32);border-radius:2px;background:var(--tc-plano);}
+.tc-hoje{position:absolute;top:0;bottom:0;width:0;border-left:2px solid var(--tc-tinta);pointer-events:none;z-index:2;}
+.tc-hoje span{position:absolute;bottom:calc(var(--u)*-1.55);left:calc(var(--u)*.35);font-family:var(--tc-mono);font-size:calc(var(--u)*.85);font-weight:700;background:var(--tc-papel);padding:0 calc(var(--u)*.3);white-space:nowrap;}
+.tc-legenda{display:flex;gap:calc(var(--u)*2.4);align-items:center;flex-wrap:wrap;color:var(--tc-tinta2);font-size:calc(var(--u)*1);}
+.tc-legenda span{display:inline-flex;align-items:center;gap:calc(var(--u)*.6);}
+.tc-legenda i{display:inline-block;width:calc(var(--u)*2.4);height:calc(var(--u)*1);border-radius:2px;}
+.tc-legenda i.l-ok{background:var(--tc-ok);} .tc-legenda i.l-watch{background:var(--tc-watch);} .tc-legenda i.l-risk{background:var(--tc-risk);}
+.tc-legenda i.l-plano{height:calc(var(--u)*.32);background:var(--tc-plano);}
+
+/* Squad: faixa de contexto, epics + métricas à esquerda, entregas e riscos à direita */
+.tc-ctx{display:grid;grid-template-columns:1.4fr 1.3fr .6fr 1.6fr;gap:calc(var(--u)*1.6);background:var(--tc-papel2);padding:calc(var(--u)*1) calc(var(--u)*1.4);border-radius:calc(var(--u)*.4);}
+.tc-ctx dt{font-weight:700;color:var(--tc-tinta);font-size:calc(var(--u)*1.05);}
+.tc-ctx dd{margin:calc(var(--u)*.3) 0 0;color:var(--tc-tinta2);}
+.tc-corpo{display:grid;grid-template-columns:1.45fr 1fr;gap:calc(var(--u)*2.4);flex:1;min-height:0;}
+.tc-corpo>section{min-width:0;}   /* item de grid não cresce até a tabela (no celular ela rola dentro de .tc-rolar) */
+.tc-h3{margin:0 0 calc(var(--u)*.5);font-size:calc(var(--u)*1.2);color:var(--tc-marinho);font-weight:700;}
+.tc-metricas{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*1);margin-top:calc(var(--u)*1.2);}
+.tc-metrica{border-top:2px solid var(--tc-tinta);padding-top:calc(var(--u)*.6);}
+.tc-metrica h4{margin:0;font-size:calc(var(--u)*.95);letter-spacing:.06em;color:var(--tc-tinta);}
+.tc-metrica .v{font-family:var(--tc-serif);font-size:calc(var(--u)*3);line-height:1.05;color:var(--tc-tinta);font-variant-numeric:tabular-nums;}
+.tc-metrica p{margin:calc(var(--u)*.2) 0 0;color:var(--tc-tinta2);font-size:calc(var(--u)*.98);}
+.tc-metrica.alerta{border-top-color:var(--tc-risk);}
+.tc-metrica.alerta .v{color:var(--tc-risk-txt);}
+.tc-alerta{color:var(--tc-risk-txt);font-weight:700;}
+.tc-lista{margin:0 0 calc(var(--u)*1.2);padding-left:calc(var(--u)*1.4);color:var(--tc-tinta2);}
+.tc-lista li{margin:calc(var(--u)*.25) 0;}
+.tc-lista li::marker{color:var(--tc-marinho);}
+.tc-riscos{background:rgba(194,54,58,.07);border-left:3px solid var(--tc-risk);padding:calc(var(--u)*.8) calc(var(--u)*1.2);border-radius:0 calc(var(--u)*.4) calc(var(--u)*.4) 0;}
+.tc-riscos .tc-h3{color:var(--tc-risk-txt);}
+.tc-vazio{color:var(--tc-tinta3);font-style:italic;}
+.tc-so-cel{display:none;margin:0;color:var(--tc-tinta3);font-size:12px;}
+
+/* Celular (sala ao vivo no telefone): o palco deixa de ser 16:9 e o conteúdo reflui em uma coluna */
+@media (max-width:700px){
+  .tec-deck{--u:9.5px;}
+  .tec-stage{aspect-ratio:auto;width:100%;overflow:visible;}
+  .tec-slide{position:relative;padding:22px 18px 18px;}
+  .tec-slide::before{inset:6px;}
+  .tc-titulo{flex-direction:column;gap:10px;}
+  .tc-cont{flex-wrap:wrap;gap:12px 20px;}
+  .tc-ctx,.tc-corpo,.tc-metricas{grid-template-columns:1fr;}
+  .tc-rolar{overflow-x:auto;margin:0 -18px;padding:0 18px;}
+  .tc-rolar>.tc-road{min-width:680px;}
+  .tc-rolar>.tc-tab{min-width:620px;}
+  .tc-nota{flex-direction:column;}
+  .tc-so-cel{display:block;}
+}
+@media (prefers-reduced-motion:no-preference){ .tec-slide{animation:tcEntra .22s ease-out;} }
+@keyframes tcEntra{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+</style>
+</head>
+<body class="tec-proto">
+<main>
+<header class="barra"><b>RADAR · TECNOLOGIA · protótipo</b><button id="modo" class="prim" type="button">Apresentar</button></header>
+
+<section id="editor">
+  <h1 class="ed">Acompanhamento de entregas</h1>
+  <p class="ed">Cada squad preenche a sua linha; o Radar monta a apresentação com os mesmos dados. Dados fictícios para revisão.</p>
+  <div id="rows"></div>
+</section>
+
+<section id="deck" hidden aria-label="Apresentação de Tecnologia">
+  <div class="deck-nav">
+    <select id="seletor" aria-label="Ir para slide"></select>
+    <button id="ant" type="button">← Anterior</button>
+    <output id="conta" aria-live="polite"></output>
+    <button id="prox" type="button">Próximo →</button>
+    <button id="tela" type="button">⛶ Tela cheia</button>
+    <span class="dica">← → navegam · F tela cheia</span>
+  </div>
+  <div class="tec-deck"><div class="tec-stage" id="palco" tabindex="-1"></div></div>
+</section>
+</main>
+
+<script>
+'use strict';
+// ════════ ESTADO (o formato que a fase 2 vai herdar no banco: um retrato por período) ════════
+const FAROL = {ok:'No prazo', watch:'Atenção', risk:'Crítico'};
+const TIPO = {Run:'Run', Grow:'Grow', Transform:'Transform'};
+const TEND = {up:'▲ melhorou', same:'► estável', down:'▼ piorou', none:'— sem anterior'};
+const estado = {
+  periodo: {rotulo:'jan/2027', intervalo:'05 a 16/01/2027', trimestre:'1T27', inicio:'2027-01-01', fim:'2027-04-01',
+    meses:[['Janeiro','2027-01-01'],['Fevereiro','2027-02-01'],['Março','2027-03-01']]},
+  squads: [
+    {id:'dados', nome:'Dados e IA', area:'Plataforma', tipo:'Transform', farol:'ok', tendencia:'up', decisao:'',
+      po:'Lia Santos', techLead:'Ivo Reis', objetivo:'Publicar a camada de dados de vendas', iniciativa:'Plataforma de dados',
+      valorEsperado:'30% menos retrabalho', valorRealizado:'12%',
+      entrega:{previsib:82, anterior:75, leadTime:6}, estabilidade:{incidentes:1, anterior:3, falhaMudanca:5}, custo:{usado:48, avanco:55},
+      entregas:['Camada bronze de vendas publicada','Catálogo de tabelas no ar'], proximas:['Camada prata com devoluções'], riscos:[],
+      epics:[{id:'e1', nome:'Dados: camada de vendas', avanco:70, planoIni:'2027-01-04', planoFim:'2027-02-12', ini:'2027-01-04', fim:'2027-02-12', farol:'ok'}]},
+    {id:'infra', nome:'Infra e Segurança', area:'Plataforma', tipo:'Run', farol:'watch', tendencia:'down', decisao:'Aprovar o orçamento do backup imutável',
+      po:'Rui Alves', techLead:'Clara Dias', objetivo:'Backup imutável de todos os bancos', iniciativa:'Resiliência',
+      valorEsperado:'RPO de 15 min', valorRealizado:'—',
+      entrega:{previsib:68, anterior:74, leadTime:9}, estabilidade:{incidentes:2, anterior:1, falhaMudanca:8}, custo:{usado:71, avanco:52},
+      entregas:['Política de retenção aprovada'], proximas:['Piloto no banco de pedidos'], riscos:['Fornecedor ainda sem contrato'],
+      epics:[{id:'e1', nome:'Infra: backup imutável', avanco:40, planoIni:'2027-01-25', planoFim:'2027-03-05', ini:'2027-01-25', fim:'2027-03-12', farol:'watch'}]},
+    {id:'retailsync', nome:'RetailSync', area:'Loja e Digital (OMNI)', tipo:'Grow', farol:'watch', tendencia:'same', decisao:'Definir a data de desligamento do Mono',
+      po:'Priscila / Fernando Batista', techLead:'Leo Matos', objetivo:'Desligar o Mono até mar/27', iniciativa:'Modernização do varejo',
+      valorEsperado:'20% menos falhas', valorRealizado:'Em medição',
+      entrega:{previsib:82, anterior:75, leadTime:6}, estabilidade:{incidentes:1, anterior:3, falhaMudanca:5}, custo:{usado:64, avanco:55},
+      entregas:['Repositório novo do RetailSync no GitHub','Estrutura das lojas Soma mapeada'],
+      proximas:['Testes locais com Mono concluídos','POC .NET com SOAP validada','Ambiente de teste Soma com backup do banco'],
+      riscos:['Backup do banco Soma depende de outro time'],
+      epics:[
+        {id:'e1', nome:'POC .NET com suporte a SOAP', avanco:60, planoIni:'2027-01-04', planoFim:'2027-01-29', ini:'2027-01-04', fim:'2027-01-29', farol:'ok'},
+        {id:'e2', nome:'Migração das lojas Soma', avanco:20, planoIni:'2027-01-25', planoFim:'2027-02-26', ini:'2027-02-01', fim:'2027-03-19', farol:'watch'},
+        {id:'e3', nome:'Testes locais com Mono', avanco:80, planoIni:'2027-01-11', planoFim:'2027-02-05', ini:'2027-01-11', fim:'2027-02-05', farol:'ok'}]},
+    {id:'b2b', nome:'Portal B2B', area:'Franquia e Multimarca', tipo:'Grow', farol:'risk', tendencia:'down', decisao:'Confirmar o dono da API de pedidos',
+      po:'Bia Luz', techLead:'Davi Pires', objetivo:'Pedido de franquia sem planilha', iniciativa:'Operação B2B',
+      valorEsperado:'95% de pedidos sincronizados', valorRealizado:'87%',
+      entrega:{previsib:61, anterior:70, leadTime:12}, estabilidade:{incidentes:4, anterior:2, falhaMudanca:14}, custo:{usado:80, avanco:45},
+      entregas:['Cadastro de franqueados migrado'], proximas:['Sincronização de pedidos em lote'], riscos:['API de pedidos sem dono definido','Janela de congelamento em março'],
+      epics:[
+        {id:'e1', nome:'B2B: sincronização de pedidos', avanco:45, planoIni:'2027-01-04', planoFim:'2027-02-12', ini:'2027-01-04', fim:'2027-03-05', farol:'risk'},
+        {id:'e2', nome:'Portal do parceiro', avanco:10, planoIni:'2027-02-15', planoFim:'2027-03-31', ini:'2027-02-15', fim:'2027-03-31', farol:'ok'}]},
+    {id:'plm', nome:'PLM', area:'Cadeia de Valor', tipo:'Run', farol:'ok', tendencia:'same', decisao:'',
+      po:'Tais Melo', techLead:'Otto Brum', objetivo:'Ficha técnica única por coleção', iniciativa:'Cadeia digital',
+      valorEsperado:'-2 dias no ciclo da coleção', valorRealizado:'-0,5 dia',
+      entrega:{previsib:79, anterior:79, leadTime:7}, estabilidade:{incidentes:0, anterior:0, falhaMudanca:3}, custo:{usado:38, avanco:40},
+      entregas:['Integração com fornecedores têxteis'], proximas:['Ficha de lavagem automática'], riscos:[],
+      epics:[{id:'e1', nome:'PLM: ficha técnica única', avanco:35, planoIni:'2027-01-18', planoFim:'2027-03-19', ini:'2027-01-18', fim:'2027-03-19', farol:'ok'}]},
+  ],
+};
+
+// ════════ DECK (funções puras do estado → nós; nada global além do que recebem) ════════
+const DIA = 86400000;
+const hojeISO = (() => { const q = new URLSearchParams(location.search).get('hoje'); return /^\d{4}-\d{2}-\d{2}$/.test(q || '') ? q : new Date().toISOString().slice(0, 10); })();
+const ms = iso => Date.parse(iso + 'T00:00:00Z');
+const ddmm = iso => iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) : '—';
+function h(tag, cls, txt, pai) { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; if (pai) pai.append(n); return n; }
+function farol(f, pai) { const s = h('span', 'tc-farol', null, pai); s.dataset.f = f; h('i', null, null, s).setAttribute('aria-hidden', 'true'); s.append(FAROL[f] || '—'); return s; }
+function moldura(est, titulo, sub) {
+  const sl = h('article', 'tec-slide');
+  const topo = h('div', 'tc-topo', null, sl);
+  h('span', 'tc-marca', 'HERING', topo);
+  h('span', 'tc-deck-rot', 'TECNOLOGIA · ' + est.periodo.trimestre + ' · ' + est.periodo.rotulo, topo);
+  const t = h('div', 'tc-titulo', null, sl);
+  const bloco = h('div', null, null, t);
+  h('h2', null, titulo, bloco);
+  if (sub) h('p', 'tc-sub', sub, bloco);
+  return { sl, titulo: t };
+}
+function nota(sl, esq) { const n = h('div', 'tc-nota', null, sl); h('span', null, esq, n); h('span', null, 'Valores ilustrativos', n); }
+
+function slideConsolidado(est) {
+  const { sl } = moldura(est, 'Visão consolidada dos squads', est.periodo.intervalo);
+  const cont = h('div', 'tc-cont', null, sl);
+  const c = (n, rot, f) => { const d = h('div', null, null, cont); if (f) d.dataset.f = f; h('b', null, String(n), d); d.append(rot); };
+  c(est.squads.length, 'squads');
+  for (const f of ['ok', 'watch', 'risk']) c(est.squads.filter(s => s.farol === f).length, f === 'ok' ? 'no prazo' : f === 'watch' ? 'em atenção' : 'crítico', f);
+  const rolar = h('div', 'tc-rolar', null, sl);
+  const tab = h('table', 'tc-tab', null, rolar);
+  const cab = h('tr', null, null, h('thead', null, null, tab));
+  for (const t of ['Área', 'Squad', 'Epic principal', 'Tipo', 'Farol', 'Tend.', 'Ponto de atenção ou decisão']) h('th', null, t, cab).scope = 'col';
+  const corpo = h('tbody', null, null, tab);
+  let areaAnt = '';
+  for (const s of est.squads) {
+    const tr = h('tr', s.area !== areaAnt && areaAnt ? 'tc-area-1st' : null, null, corpo);
+    h('td', 'tc-area', s.area !== areaAnt ? s.area : '', tr); areaAnt = s.area;
+    h('td', 'tc-sq', s.nome, tr);
+    h('td', null, (s.epics[0] && s.epics[0].nome) || '—', tr);
+    h('td', null, TIPO[s.tipo] || '—', tr);
+    farol(s.farol, h('td', null, null, tr));
+    h('td', 'tc-tend', TEND[s.tendencia] || TEND.none, tr);
+    h('td', null, s.decisao || '—', tr);
+  }
+  nota(sl, 'Tipo: Run mantém, Grow melhora, Transform cria. Tendência em relação ao report anterior.');
+  return sl;
+}
+
+function slideRoadmap(est) {
+  const p = est.periodo, ini = ms(p.inicio), fim = ms(p.fim), pct = iso => (ms(iso) - ini) * 100 / (fim - ini);
+  const { sl } = moldura(est, 'Roadmap ' + p.trimestre + ': epics por área, planejado contra o real');
+  h('p', 'tc-so-cel', 'Deslize para o lado para ver o trimestre inteiro.', sl);
+  const rolar = h('div', 'tc-rolar', null, sl); rolar.style.flex = '1'; rolar.style.minHeight = '0'; rolar.style.display = 'flex';
+  const road = h('div', 'tc-road', null, rolar); road.style.flex = '1';
+  road.setAttribute('role', 'img');
+  // Escala: meses (fio longo) e semanas (fio curto, rotulado com o dia da segunda-feira) — a grade da carta
+  const esc = h('div', 'tc-escala', null, road);
+  const semanas = [];
+  for (let t = ini; t < fim; t += DIA) { const d = new Date(t); if (d.getUTCDay() === 1) semanas.push(new Date(t).toISOString().slice(0, 10)); }
+  p.meses.forEach(([nome, de]) => { h('span', 'tc-mes', nome, esc).style.left = pct(de) + '%'; const tk = h('span', 'tc-tick mes', null, esc); tk.style.left = pct(de) + '%'; });
+  semanas.forEach(w => { h('span', 'tc-tick', null, esc).style.left = pct(w) + '%'; if (w.slice(8, 10) !== '01') h('span', 'tc-tick-rot', w.slice(8, 10), esc).style.left = pct(w) + '%'; });   // dia 1º já é o fio do mês
+  const hojeP = pct(hojeISO), mostraHoje = hojeP >= 0 && hojeP < 100;
+  const areas = [...new Set(est.squads.map(s => s.area))];
+  const resumo = [];
+  areas.forEach((area, i) => {
+    const par = i % 2 === 0 ? ' par' : '';
+    h('div', 'tc-raia-nome' + par, area, road);
+    const raia = h('div', 'tc-raia' + par, null, road);
+    p.meses.forEach(([, de]) => { h('span', 'grade mes', null, raia).style.left = pct(de) + '%'; });
+    semanas.forEach(w => { h('span', 'grade', null, raia).style.left = pct(w) + '%'; });
+    for (const s of est.squads.filter(x => x.area === area)) for (const e of s.epics) {
+      const linha = h('div', 'tc-epic', null, raia);
+      const plano = h('span', 'tc-plano', null, linha);
+      const a = Math.max(0, pct(e.planoIni)), b = Math.min(100, pct(e.planoFim) + 100 * DIA / (fim - ini));
+      plano.style.left = a + '%'; plano.style.width = Math.max(0, b - a) + '%';
+      const bar = h('span', 'tc-barra', e.nome, linha); bar.dataset.f = e.farol;
+      const a2 = Math.max(0, pct(e.ini)), b2 = Math.min(100, pct(e.fim) + 100 * DIA / (fim - ini));
+      bar.style.left = a2 + '%'; bar.style.width = Math.max(0, b2 - a2) + '%';
+      bar.title = e.nome + ' · ' + s.nome + ' · ' + FAROL[e.farol] + ' · atual ' + ddmm(e.ini) + '–' + ddmm(e.fim) + ' · plano ' + ddmm(e.planoIni) + '–' + ddmm(e.planoFim);
+      resumo.push(bar.title);
+    }
+    if (mostraHoje) { const r = h('span', 'tc-hoje', null, raia); r.style.left = hojeP + '%'; if (i === areas.length - 1) h('span', null, 'hoje · ' + ddmm(hojeISO), r); }   // rótulo no pé da linha de rumo (no topo ele brigava com a régua das semanas)
+  });
+  road.setAttribute('aria-label', 'Linha do tempo do ' + p.trimestre + '. ' + resumo.join('. '));
+  const leg = h('div', 'tc-legenda', null, sl);
+  for (const [cls, rot] of [['l-ok', 'No prazo'], ['l-watch', 'Atenção'], ['l-risk', 'Crítico'], ['l-plano', 'Plano original']]) { const s = h('span', null, null, leg); h('i', cls, null, s); s.append(rot); }
+  if (!mostraHoje) h('span', null, 'Hoje (' + ddmm(hojeISO) + ') fora do trimestre', leg);
+  nota(sl, 'Barra: previsão atual, na cor do farol do epic. Traço: plano original. Grade: semanas (segundas-feiras).');
+  return sl;
+}
+
+function slideSquad(est, s) {
+  const { sl, titulo } = moldura(est, 'Squad ' + s.nome, ['PO/PM: ' + (s.po || '—'), 'Tech lead: ' + (s.techLead || '—'), 'Período: ' + est.periodo.intervalo].join('  ·  '));
+  const selo = h('span', 'tc-selo', FAROL[s.farol], titulo); selo.dataset.f = s.farol;
+  const ctx = h('dl', 'tc-ctx', null, sl);
+  for (const [k, v] of [['Objetivo', s.objetivo], ['Iniciativa estratégica', s.iniciativa], ['Tipo', TIPO[s.tipo]], ['Ganho de valor', 'Esperado: ' + (s.valorEsperado || '—') + '  ·  Realizado: ' + (s.valorRealizado || '—')]]) {
+    const d = h('div', null, null, ctx); h('dt', null, k, d); h('dd', null, v || '—', d);
+  }
+  const corpo = h('div', 'tc-corpo', null, sl);
+  const esq = h('section', null, null, corpo);
+  h('h3', 'tc-h3', 'Epics em andamento', esq);
+  const rolar = h('div', 'tc-rolar', null, esq);
+  const tab = h('table', 'tc-tab', null, rolar);
+  const cab = h('tr', null, null, h('thead', null, null, tab));
+  [['Epic', ''], ['%', 'num'], ['Previsto', 'num'], ['Atual', 'num'], ['Farol', '']].forEach(([t, c]) => { const th = h('th', c || null, t, cab); th.scope = 'col'; });
+  const tb = h('tbody', null, null, tab);
+  if (!s.epics.length) { const tr = h('tr', null, null, tb); const td = h('td', 'tc-vazio', 'Nenhum epic no período', tr); td.colSpan = 5; }
+  for (const e of s.epics) {
+    const tr = h('tr', null, null, tb);
+    h('td', null, e.nome, tr); h('td', 'num', (e.avanco ?? '—') + (e.avanco != null ? '%' : ''), tr);
+    h('td', 'num', ddmm(e.planoFim), tr); h('td', 'num', ddmm(e.fim), tr); farol(e.farol, h('td', null, null, tr));
+  }
+  const met = h('div', 'tc-metricas', null, esq);
+  const m = (rot, v, linhas, alerta) => { const d = h('div', 'tc-metrica' + (alerta ? ' alerta' : ''), null, met); h('h4', null, rot, d); h('div', 'v', v, d); linhas.forEach(l => { const p = h('p', null, null, d); if (l && l.alerta) { p.className = 'tc-alerta'; p.textContent = l.alerta; } else p.textContent = l; }); return d; };
+  const varia = (atual, ant, maiorMelhor) => ant == null ? 'sem anterior' : atual === ant ? '► igual ao anterior (' + ant + ')' : ((atual > ant) === maiorMelhor ? '▲' : '▼') + ' ant. ' + ant;
+  m('ENTREGA', s.entrega.previsib + '%', ['previsib. · ' + varia(s.entrega.previsib, s.entrega.anterior, true), 'lead time: ' + s.entrega.leadTime + ' dias']);
+  m('ESTABILIDADE', String(s.estabilidade.incidentes), ['incidentes · ' + varia(s.estabilidade.incidentes, s.estabilidade.anterior, false), 'falha de mudança: ' + s.estabilidade.falhaMudanca + '%']);
+  const alertaCusto = s.custo.usado > s.custo.avanco;   // regra dos modelos: acende quando o consumo do orçamento passa o avanço do epic
+  m('CUSTO', s.custo.usado + '%', ['orçamento usado', 'avanço do epic: ' + s.custo.avanco + '%', alertaCusto ? { alerta: '⚠ consumo acima do avanço' } : null].filter(Boolean), alertaCusto);
+  const dir = h('section', null, null, corpo);
+  const lista = (titulo, itens, pai) => { h('h3', 'tc-h3', titulo, pai); const ul = h('ul', 'tc-lista', null, pai); if (!itens.length) h('li', 'tc-vazio', 'Sem registros', ul); itens.forEach(i => h('li', null, i, ul)); };
+  lista('Entregas do período', s.entregas, dir);
+  lista('Próximas entregas', s.proximas, dir);
+  const rk = h('div', 'tc-riscos', null, dir);
+  lista('Riscos, bloqueios e decisões', [...(s.decisao ? ['Decisão: ' + s.decisao] : []), ...s.riscos.map(r => 'Risco: ' + r)], rk);
+  nota(sl, 'Custo acende alerta quando o consumo do orçamento passa o avanço do epic.');
+  return sl;
+}
+
+// O deck: o motor do Radar recebe esta lista (chaves com prefixo tec: — sala ao vivo e anotações usam a chave)
+function slidesTecnologia(est) {
+  return [
+    { key: 'tec:consolidado', title: 'Consolidado', render: () => slideConsolidado(est) },
+    { key: 'tec:roadmap', title: 'Roadmap', render: () => slideRoadmap(est) },
+    ...est.squads.map(s => ({ key: 'tec:squad:' + s.id, title: s.nome, render: () => slideSquad(est, s) })),
+  ];
+}
+
+// ════════ EDITOR (neutro; no Radar vira o formulário Marine Glass da torre de Tecnologia) ════════
+const $ = id => document.getElementById(id);
+function campo(pai, obj, chave, rot, tipo) {
+  const l = h('label', null, rot, pai);
+  let inp;
+  if (tipo && typeof tipo === 'object') { inp = h('select', null, null, l); for (const [v, t] of Object.entries(tipo)) h('option', null, t, inp).value = v; }
+  else if (tipo === 'lista') { inp = h('textarea', null, null, l); }
+  else { inp = h('input', null, null, l); inp.type = tipo || 'text'; if (tipo === 'number') { inp.min = 0; inp.step = 1; } }
+  inp.setAttribute('aria-label', rot);   // nome acessível estável (sem o texto da opção escolhida do select)
+  inp.value = tipo === 'lista' ? obj[chave].join('\n') : (obj[chave] ?? '');
+  inp.addEventListener('input', () => {
+    if (!inp.validity.valid) return;
+    obj[chave] = tipo === 'lista' ? inp.value.split('\n').map(x => x.trim()).filter(Boolean) : tipo === 'number' ? (inp.value === '' ? null : Number(inp.value)) : inp.value;
+  });
+  return inp;
+}
+for (const s of estado.squads) {
+  const det = h('details', null, null, $('rows'));
+  const sum = h('summary', null, null, det);
+  const nm = h('strong', null, s.nome, sum); const ar = h('span', 'sub', s.area, sum); const fr = farol(s.farol, sum);
+  const g = h('div', 'ed-grid', null, det);
+  for (const [k, r, t] of [['nome', 'Squad'], ['area', 'Área'], ['tipo', 'Tipo', TIPO], ['farol', 'Farol', FAROL], ['tendencia', 'Tendência', TEND], ['decisao', 'Decisão pendente'],
+    ['po', 'PO / PM'], ['techLead', 'Tech lead'], ['objetivo', 'Objetivo'], ['iniciativa', 'Iniciativa estratégica'], ['valorEsperado', 'Valor esperado'], ['valorRealizado', 'Valor realizado'],
+    ['entregas', 'Entregas do período (uma por linha)', 'lista'], ['proximas', 'Próximas entregas (uma por linha)', 'lista'], ['riscos', 'Riscos e bloqueios (um por linha)', 'lista']]) campo(g, s, k, r, t);
+  const fsM = h('fieldset', null, null, g); h('legend', null, 'Métricas do squad', fsM); const gm = h('div', 'ed-grid', null, fsM);
+  campo(gm, s.entrega, 'previsib', 'Previsibilidade (%)', 'number'); campo(gm, s.entrega, 'anterior', 'Previsibilidade anterior (%)', 'number'); campo(gm, s.entrega, 'leadTime', 'Lead time (dias)', 'number');
+  campo(gm, s.estabilidade, 'incidentes', 'Incidentes', 'number'); campo(gm, s.estabilidade, 'anterior', 'Incidentes no anterior', 'number'); campo(gm, s.estabilidade, 'falhaMudanca', 'Falha de mudança (%)', 'number');
+  campo(gm, s.custo, 'usado', 'Orçamento usado (%)', 'number'); campo(gm, s.custo, 'avanco', 'Avanço do epic (%)', 'number');
+  s.epics.forEach((e, i) => {
+    const fs = h('fieldset', null, null, g); h('legend', null, 'Epic ' + (i + 1), fs); fs.setAttribute('aria-label', 'Epic ' + (i + 1));
+    const ge = h('div', 'ed-grid', null, fs);
+    for (const [k, r, t] of [['nome', 'Epic'], ['avanco', 'Avanço (%)', 'number'], ['planoIni', 'Início planejado', 'date'], ['planoFim', 'Fim planejado', 'date'], ['ini', 'Início atual', 'date'], ['fim', 'Fim atual', 'date'], ['farol', 'Farol do epic', FAROL]]) campo(ge, e, k, r, t);
+  });
+  g.addEventListener('input', () => { nm.textContent = s.nome; ar.textContent = s.area; fr.dataset.f = s.farol; fr.lastChild.textContent = FAROL[s.farol]; });
+}
+
+// ════════ NAVEGAÇÃO MÍNIMA (no Radar, quem faz isto é o motor: setas, F, controle flutuante, sala ao vivo, anotações, relógio) ════════
+let deck = [], idx = 0;
+function mostrar() {
+  const palco = $('palco');
+  palco.replaceChildren(deck[idx].render());
+  palco.dataset.key = deck[idx].key;
+  $('seletor').value = String(idx);
+  $('conta').textContent = (idx + 1) + ' / ' + deck.length;
+  $('ant').disabled = idx === 0; $('prox').disabled = idx === deck.length - 1;
+}
+const ir = i => { if (i >= 0 && i < deck.length && i !== idx) { idx = i; mostrar(); } };
+$('modo').addEventListener('click', () => {
+  const apresentar = $('deck').hidden;
+  $('editor').hidden = apresentar; $('deck').hidden = !apresentar;
+  $('modo').textContent = apresentar ? 'Voltar à edição' : 'Apresentar';
+  if (apresentar) {
+    deck = slidesTecnologia(estado); idx = 0;
+    const sel = $('seletor'); sel.replaceChildren(); deck.forEach((d, i) => { h('option', null, d.title, sel).value = String(i); });
+    mostrar(); $('palco').focus({ preventScroll: true });
+  }
+});
+$('seletor').addEventListener('change', e => ir(Number(e.target.value)));
+$('ant').addEventListener('click', () => ir(idx - 1));
+$('prox').addEventListener('click', () => ir(idx + 1));
+$('tela').addEventListener('click', () => { const p = $('palco'); if (document.fullscreenElement) document.exitFullscreen(); else if (p.requestFullscreen) p.requestFullscreen().catch(() => {}); });
+document.addEventListener('keydown', e => {
+  if ($('deck').hidden || e.altKey || e.ctrlKey || e.metaKey || e.target.closest('select,input,textarea')) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); ir(idx + (e.key === 'ArrowRight' ? 1 : -1)); }
+  else if (e.key === 'f' || e.key === 'F') $('tela').click();
+});
+</script>
+</body>
+</html>
