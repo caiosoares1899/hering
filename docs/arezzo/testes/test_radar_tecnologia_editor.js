@@ -105,6 +105,10 @@ const sai=async (p,loc)=>{ await loc.press('Tab'); await p.waitForTimeout(250); 
     assert.equal(await r.p.evaluate(()=>[...document.querySelectorAll('#okr-tec-wrap button')].filter(b=>/^Salvar/.test(b.textContent)).length),0,'ficha viva: sem botão Salvar');
     await f.getByLabel('Farol',{exact:true}).selectOption('risk'); await r.p.waitForTimeout(300);
     assert.equal(await f.locator('.okr-tec-resto').evaluate(n=>n.inert),false,'com farol: a ficha destrava');
+    // redesenho (reabrir a aba) depois da 1ª gravação: o epic herdado continua oferecido, com o plano do anterior e travado para o responsável
+    await r.p.evaluate(()=>OkrTec.abrir()); await r.p.waitForTimeout(700);
+    const herd=await r.p.evaluate(()=>{ const row=document.querySelector('details[data-k="sq:varejo"] [data-ep="e1"]'); return row && { criar:!!row.querySelector('button.btn-p'), plano:row.querySelector('input[aria-label="Início planejado"]').value, trava:row.querySelector('input[aria-label="Início planejado"]').readOnly }; });
+    assert.deepEqual(herd,{criar:true,plano:epic.planoIni,trava:true},'epic herdado segue oferecido depois do redesenho, com o plano do anterior travado');
     // foco e texto digitado sobrevivem ao Tab (a ficha não é redesenhada depois da própria gravação)
     const obj=f.getByLabel('Objetivo',{exact:true}); await obj.fill('<b>Texto literal</b>'); await obj.press('Tab');
     await r.p.keyboard.type('Inic'); await r.p.waitForTimeout(400);

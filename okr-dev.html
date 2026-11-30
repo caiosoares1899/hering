@@ -1756,7 +1756,8 @@ window.MARE_SO_HERING = true;
 @media (max-width:860px){
   .okr-tec-ep{grid-template-columns:1fr 1fr;border:1px solid var(--glass-b);border-radius:10px;padding:8px;margin-bottom:6px}
   #okr-tec-wrap .okr-tec-ep>label,#okr-tec-wrap .okr-tec-sqrow>label{font-size:12px;gap:4px}
-  .okr-tec-ep>label:first-child{grid-column:1/-1}
+  .okr-tec-ep{grid-template-areas:"nome nome" "av farol" "pi pf" "ai af" "acoes acoes"}   /* plano com plano, atual com atual */
+  .okr-tec-ep>:nth-child(1){grid-area:nome} .okr-tec-ep>:nth-child(2){grid-area:av} .okr-tec-ep>:nth-child(3){grid-area:pi} .okr-tec-ep>:nth-child(4){grid-area:pf} .okr-tec-ep>:nth-child(5){grid-area:ai} .okr-tec-ep>:nth-child(6){grid-area:af} .okr-tec-ep>:nth-child(7){grid-area:farol} .okr-tec-ep>:nth-child(8){grid-area:acoes}
   .okr-tec-ep-cab{display:none}
   .okr-tec-ep-acoes{grid-column:1/-1}
   .okr-tec-sqrow{grid-template-columns:1fr;border:1px solid var(--glass-b);border-radius:10px;padding:8px}
@@ -4139,7 +4140,7 @@ const OkrTec = (()=>{
     catch(err){
       if(!valido(s)) return false;
       const fechado=/permission/i.test(String(err?.code||err?.message||''));
-      m.replaceChildren(); m.dataset.e='erro'; m.append(fechado?'⚠ não salvo (o período pode ter sido fechado)':'⚠ não salvo');
+      m.replaceChildren(); m.dataset.e='erro'; m.append(fechado?'⚠ não salvo: o banco recusou (confira o período e o plano)':'⚠ não salvo');
       const b=el('button',m,'tentar de novo','okr-tec-link'); b.type='button'; b.onclick=()=>salvarCom(s,m,mapa,depois);
       return false;
     }
@@ -4210,7 +4211,7 @@ const OkrTec = (()=>{
         planoIni:campo(row,'Início planejado',dados.planoIni,opts), planoFim:campo(row,'Fim planejado',dados.planoFim,opts),
         ini:campo(row,'Início atual',dados.ini,opts), fim:campo(row,'Fim atual',dados.fim,opts), farol:campo(row,'Farol do epic',dados.farol||'ok',{opcoes:farois}) };
       validarOrdem(n.planoIni,n.planoFim); validarOrdem(n.ini,n.fim);
-      if(!novo && !s.gestor){ n.planoIni.readOnly=n.planoFim.readOnly=true; n.planoIni.title=n.planoFim.title='Plano original: só um gestor muda'; travou=true; }
+      if((!novo || herdado[id]) && !s.gestor){ n.planoIni.readOnly=n.planoFim.readOnly=true; n.planoIni.title=n.planoFim.title='Plano original: só um gestor muda'; travou=true; }
       const acoes=el('span',row,null,'okr-tec-ep-acoes'); const m=marca(acoes);
       const valor=()=>({nome:n.nome.value.trim(),avanco:Number(n.avanco.value),planoIni:n.planoIni.value,planoFim:n.planoFim.value,ini:n.ini.value,fim:n.fim.value,farol:n.farol.value});
       const valida=()=>{ for(const nd of Object.values(n)) if(!nd.checkValidity()){ nd.reportValidity?.(); return false; } return !!valor().nome; };
@@ -4231,8 +4232,8 @@ const OkrTec = (()=>{
       }
       return row;
     }
-    const fonte=rel.info ? rel.epics : {...herdado,...rel.epics};   // período novo: os epics do anterior vêm com os mesmos ids e o mesmo plano
-    const pendentesHerdados=!rel.info ? Object.keys(herdado).filter(id=>!rel.epics[id]) : [];
+    const fonte={...herdado,...rel.epics};   // os epics do período anterior vêm com os mesmos ids e o mesmo plano — SEMPRE, até serem criados (antes sumiam depois da 1ª gravação)
+    const pendentesHerdados=Object.keys(herdado).filter(id=>!rel.epics[id]);
     for(const [id,e] of Object.entries(fonte)) tab2.append(linhaEpic(id,e,pendentesHerdados.includes(id)));
     if(pendentesHerdados.length) el('p',resto,'Os epics do período anterior já vêm preenchidos: confira e use "Criar epic" em cada um.','okr-tec-ctx');
     const add=el('button',resto,'＋ Epic','btn btn-sm'); add.type='button'; add.setAttribute('aria-label','Adicionar epic');
@@ -4285,7 +4286,7 @@ const OkrTec = (()=>{
     if(atual?.status==='aberto'){   // o período escolhido, aberto: rótulo e datas editáveis no lugar
       const ed=el('div',g,null,'okr-tec-linha'); el('span',ed,'Período '+atual.rotulo+':','okr-tec-ctx');
       const r2=campo(ed,'Rótulo',atual.rotulo,{max:40,obrigatorio:true}), i2=campo(ed,'Início',atual.inicio,{tipo:'date',obrigatorio:true}), f2=campo(ed,'Fim',atual.fim,{tipo:'date',obrigatorio:true}); validarOrdem(i2,f2);
-      const m2=marca(ed); const grava=()=>{ if(!r2.value.trim()) return Promise.resolve(false); const d={...atual,rotulo:r2.value.trim(),inicio:i2.value,fim:f2.value}; return salvarCom(s,m2,{['periodos/'+s.per]:d},()=>{ Object.assign(atual,d); }); };
+      const m2=marca(ed); const grava=()=>{ if(!r2.value.trim() || !i2.checkValidity() || !f2.checkValidity()){ f2.reportValidity?.(); return Promise.resolve(false); } const d={...atual,rotulo:r2.value.trim(),inicio:i2.value,fim:f2.value}; return salvarCom(s,m2,{['periodos/'+s.per]:d},()=>{ Object.assign(atual,d); }); };
       vivo(r2,grava); vivo(i2,grava); vivo(f2,grava);
     }
     // Squads: uma tabela, edição no lugar; responsáveis em chips
