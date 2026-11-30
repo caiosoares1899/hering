@@ -1677,6 +1677,7 @@ window.MARE_SO_HERING = true;
 .okr-tec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:8px}
 .okr-tec-form,.okr-tec-form>div{display:grid;gap:8px}
 #okr-tec-wrap label{display:grid;gap:4px;min-width:0;font-size:13px}
+#okr-tec-wrap .okr-tec-topo[hidden],#okr-tec-wrap .okr-tec-faixa[hidden]{display:none}
 #okr-tec-wrap label>.pt-filter-input{width:100%;min-width:0;box-sizing:border-box;font-size:16px}
 #okr-tec-wrap label>input[type=checkbox]{width:20px;min-height:20px}
 #okr-tec-wrap textarea{min-height:76px;resize:vertical}
@@ -1700,7 +1701,30 @@ window.MARE_SO_HERING = true;
 #okr-tec-wrap input[readonly]{opacity:.72;cursor:not-allowed}
 .okr-tec-salvar .okr-tec-esp{flex:1 1 0}
 .okr-tec-form>.okr-tec-salvar{display:flex}   /* vence o .okr-tec-form>div{display:grid} */
-.okr-tec-gestao>summary{color:var(--txt2)}
+#okr-tec-wrap .okr-tec-gestao{padding:0;background:transparent}
+.okr-tec-gestao>summary{padding:12px 16px;color:var(--txt);background:var(--glass);border-radius:var(--r2)}
+.okr-tec-gestao[open]>summary{border-radius:var(--r2) var(--r2) 0 0;border-bottom:1px solid var(--glass-b)}
+#okr-tec-wrap .okr-tec-gestao>div{display:grid;gap:0;margin:0;padding:0 16px}
+.okr-tec-cadastro{display:grid;gap:10px;padding:16px 0;min-width:0}
+.okr-tec-cadastro+.okr-tec-cadastro{border-top:1px solid var(--glass-b)}
+.okr-tec-cadastro h3{margin:0;font-size:15px}
+.okr-tec-cadastro-hd{display:flex;gap:8px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.okr-tec-cadastro .okr-tec-linha{max-width:850px}
+.okr-tec-cadastro .okr-tec-linha>label{flex:1 1 150px}
+.okr-tec-cadastro .okr-tec-sqnova{display:flex;align-items:end;gap:8px 12px;flex-wrap:wrap;border:1px solid var(--glass-b);border-radius:var(--r);padding:10px;max-width:850px}
+#okr-tec-wrap .okr-tec-cadastro label{font-size:12px;gap:5px;color:var(--txt2)}
+.okr-tec-cadastro .okr-tec-sqnova>label{flex:1 1 150px}
+#okr-tec-wrap .okr-tec-cadastro .pt-filter-input{background:var(--glass);border:1px solid var(--glass-b);border-radius:var(--r);min-height:44px;color:var(--txt)}
+#okr-tec-wrap .okr-tec-cadastro .pt-filter-input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.okr-tec-cadastro .okr-tec-pessoas{min-width:0}
+.okr-tec-cadastro .okr-tec-pessoas .okr-tec-chip{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.okr-tec-cadastro .okr-tec-per-chip{min-height:44px;border-radius:var(--r);max-width:100%;white-space:normal;text-align:left}
+.okr-tec-sq-estado{color:var(--txt2);font-size:12px}
+@media(max-width:600px){
+  #okr-tec-wrap .okr-tec-gestao>div{padding-inline:10px}
+  .okr-tec-cadastro .okr-tec-sqnova>label,.okr-tec-cadastro .okr-tec-linha>label{flex-basis:100%}
+  .okr-tec-cadastro .okr-tec-busca,.okr-tec-cadastro .okr-tec-busca>input{width:100%}
+}
 #okr-tec-wrap .tabnum{font-variant-numeric:tabular-nums}
 @media (max-width:700px){.okr-tec-metricas{grid-template-columns:1fr}#okr-tec-wrap .okr-tec-grid>label.largo{grid-column:auto}.okr-tec-topo .okr-tec-esp{display:none}}
 @media (hover:none) and (pointer:coarse){#okr-tec-wrap .pt-filter-input,#okr-tec-wrap select{min-height:44px}}
@@ -2331,7 +2355,7 @@ body:has(.pc-modal-ov.open) .toast.okr-tec-toast-acao{bottom:84px}
   </div>
 </div>
 
-<div class="version">v2.162 · okr-dev</div>
+<div class="version">v2.163 · okr-dev</div>
 
 <!-- FIREBASE SDK -->
 <script type="module">
@@ -4564,45 +4588,59 @@ const OkrTec = (()=>{
   }
   function gestao(pai,s){
     const g=caixa(pai,'gestao','okr-tec-gestao'); el('summary',g,'⚙️ Gestão do acompanhamento');
+    const corpo=el('div',g);
+    function secao(titulo,descricao){
+      const sec=el('section',corpo,null,'okr-tec-cadastro');
+      const cab=el('div',sec,null,'okr-tec-cadastro-hd');
+      const tit=el('h3',cab,titulo); tit.id='okr-tec-cadastro-'+corpo.children.length;
+      sec.setAttribute('aria-labelledby',tit.id);
+      if(descricao) el('p',sec,descricao,'okr-tec-ctx');
+      return {sec,cab};
+    }
     if(!s.per || !Object.keys(s.config?.squads||{}).length) g.open=true;   // 1º uso: o caminho é por aqui
     g.addEventListener('toggle',()=>{ if(g.open) carregarDiretorio().then(()=>{ if(valido(s)) for(const n of g.querySelectorAll('[data-uid]')) n.firstChild.textContent=nomeDe(n.dataset.uid); }); });
     const cfg=s.config, refazer=()=>{ if(valido(s)) render(s); };
-    // Períodos: faixa de chips
-    el('h3',g,'Períodos','okr-tec-epics-tit');
-    const faixa=el('div',g,null,'okr-tec-faixa');
+    const temPeriodos=Object.keys(s.periodos).length>0;
+    const periodos=secao('Períodos',temPeriodos?'Selecione um período para ver o acompanhamento.':'Crie o primeiro período para começar o acompanhamento.');
+    const faixa=el('div',periodos.sec,null,'okr-tec-faixa'); faixa.hidden=!temPeriodos;
     for(const [id,p] of ordenar(s.periodos)){ const c=el('button',faixa,(p.status==='fechado'?'🔒 ':'✏️ ')+p.rotulo,'okr-tec-chip okr-tec-per-chip'+(id===s.per?' on':'')); c.type='button'; c.setAttribute('aria-pressed',id===s.per?'true':'false'); c.onclick=()=>{ s.per=id; abrir(); }; }
-    const novoP=el('button',faixa,'＋ Período','btn btn-sm'); novoP.type='button';
-    const formP=el('div',g,null,'okr-tec-linha'); formP.hidden=true;
+    const novoP=el('button',periodos.cab,'＋ Período','btn btn-p btn-sm'); novoP.type='button';
+    const formP=el('form',periodos.sec,null,'okr-tec-linha'); formP.id='okr-tec-novo-periodo'; formP.hidden=true;
+    novoP.setAttribute('aria-controls',formP.id); novoP.setAttribute('aria-expanded','false');
     const ultimo=ordenar(s.periodos)[0]?.[1];
     const dIni=ultimo? new Date(Date.parse(ultimo.fim+'T00:00:00Z')+86400000).toISOString().slice(0,10) : new Date().toISOString().slice(0,10);
     const dFim=new Date(Date.parse(dIni+'T00:00:00Z')+13*86400000).toISOString().slice(0,10);
     const rot=campo(formP,'Rótulo do período','',{max:40,obrigatorio:true}), ini=campo(formP,'Início do período',dIni,{tipo:'date',obrigatorio:true}), fim=campo(formP,'Fim do período',dFim,{tipo:'date',obrigatorio:true});
     validarOrdem(ini,fim);
-    const criarP=el('button',formP,'Criar período','btn btn-p btn-sm'); criarP.type='button'; const mP=marca(formP);
-    novoP.onclick=()=>{ formP.hidden=!formP.hidden; if(!formP.hidden) rot.focus(); };
-    criarP.onclick=async ()=>{ for(const n of [rot,ini,fim]) if(!n.checkValidity()){ n.reportValidity?.(); return; }
+    const criarP=el('button',formP,'Criar período','btn btn-p btn-sm'); criarP.type='submit'; const mP=marca(formP);
+    const mostrar=abre=>{formP.hidden=!abre;novoP.setAttribute('aria-expanded',String(abre));(abre?rot:novoP).focus();};
+    novoP.onclick=()=>mostrar(formP.hidden);
+    botao(formP,'Cancelar',()=>mostrar(false));
+    formP.onsubmit=async evento=>{ evento.preventDefault(); for(const n of [rot,ini,fim]) if(!n.checkValidity()){ n.reportValidity?.(); return; }
       if(!rot.value.trim()){ rot.setCustomValidity('Informe o rótulo.'); rot.reportValidity?.(); rot.setCustomValidity(''); return; }
       const anterior=Object.entries(s.periodos).filter(([,p])=>p.status==='fechado').sort((a,b)=>b[1].fechadoEm-a[1].fechadoEm)[0]?.[0];
       const id='p-'+crypto.randomUUID(), dados=Object.assign({rotulo:rot.value.trim(),inicio:ini.value,fim:fim.value,status:'aberto',criadoPor:s.uid,criadoEm:Date.now()},anterior?{anterior}:{});
       if(await salvarCom(s,mP,{['periodos/'+id]:dados})){ s.per=id; abrir(); } };
     const atual=s.periodos[s.per];
     if(atual?.status==='aberto'){   // o período escolhido, aberto: rótulo e datas editáveis no lugar
-      const ed=el('div',g,null,'okr-tec-linha'); el('span',ed,'Período '+atual.rotulo+':','okr-tec-ctx');
+      el('p',periodos.sec,'Editar período selecionado · alterações salvas ao sair do campo.','okr-tec-ctx');
+      const ed=el('div',periodos.sec,null,'okr-tec-linha');
       const r2=campo(ed,'Rótulo',atual.rotulo,{max:40,obrigatorio:true}), i2=campo(ed,'Início',atual.inicio,{tipo:'date',obrigatorio:true}), f2=campo(ed,'Fim',atual.fim,{tipo:'date',obrigatorio:true}); validarOrdem(i2,f2);
       const m2=marca(ed); const grava=()=>{ if(!r2.value.trim() || !i2.checkValidity() || !f2.checkValidity()){ f2.reportValidity?.(); return Promise.resolve(false); } const d={...atual,rotulo:r2.value.trim(),inicio:i2.value,fim:f2.value}; return salvarCom(s,m2,{['periodos/'+s.per]:d},()=>{ Object.assign(atual,d); }); };
       vivo(r2,grava); vivo(i2,grava); vivo(f2,grava);
     }
     // Squads: uma tabela, edição no lugar; responsáveis em chips
-    el('h3',g,'Squads e responsáveis','okr-tec-epics-tit');
-    const tb=el('div',g,null,'okr-tec-squads'); tb.setAttribute('role','table'); tb.setAttribute('aria-label','Squads e responsáveis');
+    const squads=secao('Squads e responsáveis','Cadastre uma squad e indique quem pode editar o acompanhamento dela.');
+    const tb=el('div',squads.sec,null,'okr-tec-squads');
     const ord=Object.entries(cfg.squads||{}).sort((a,b)=>areas.indexOf(a[1].area)-areas.indexOf(b[1].area)||(a[1].ordem||0)-(b[1].ordem||0));
     for(const [id,q] of ord){
-      const row=el('div',tb,null,'okr-tec-sqrow'+(q.ativo===false?' arquivada':'')); row.setAttribute('role','row'); row.dataset.sq=id;
+      const row=el('div',tb,null,'okr-tec-sqrow'+(q.ativo===false?' arquivada':'')); row.dataset.sq=id;
       const nome=campo(row,'Nome da squad',q.nome,{max:60,obrigatorio:true}), area=campo(row,'Área',q.area,{opcoes:Object.fromEntries(areas.map(a=>[a,a]))});
       const m=marca(row);
       const grava=()=>{ if(!nome.value.trim()) return Promise.resolve(false); const d={nome:nome.value.trim(),area:area.value,ordem:q.ordem||0,ativo:q.ativo!==false}; return salvarCom(s,m,{['config/squads/'+id]:d},()=>{ Object.assign(q,d); }); };
       vivo(nome,grava); vivo(area,grava);
-      const pessoas=el('span',row,null,'okr-tec-pessoas');
+      const pessoas=el('div',row,null,'okr-tec-pessoas');
+      if(q.ativo===false) el('span',pessoas,'Arquivada','okr-tec-sq-estado');
       for(const uid of Object.keys(cfg.editores?.[id]||{})){ const c=el('span',pessoas,null,'okr-tec-chip'); c.dataset.uid=uid; c.append(nomeDe(uid));
         const x=el('button',c,'✕','okr-tec-x'); x.type='button'; x.setAttribute('aria-label','Tirar '+nomeDe(uid)+' dos responsáveis de '+q.nome);
         x.onclick=async ()=>{ if(await salvarCom(s,m,{['config/editores/'+id+'/'+uid]:null},()=>{ delete cfg.editores[id][uid]; })) refazer(); }; }
@@ -4610,15 +4648,17 @@ const OkrTec = (()=>{
       const arq=el('button',row,q.ativo===false?'Reativar':'Arquivar','btn btn-sm'); arq.type='button';
       arq.onclick=async ()=>{ const d={nome:q.nome,area:q.area,ordem:q.ordem||0,ativo:q.ativo===false}; if(await salvarCom(s,m,{['config/squads/'+id]:d},()=>{ Object.assign(q,d); })) refazer(); };
     }
-    const nova=el('div',tb,null,'okr-tec-sqrow okr-tec-sqnova');
+    if(!ord.length) el('p',squads.sec,'Nenhuma squad cadastrada.','okr-tec-ctx');
+    const nova=el('form',squads.sec,null,'okr-tec-sqnova');
     const nn=campo(nova,'Nova squad','',{max:60}); nn.placeholder='Nome da nova squad'; const na=campo(nova,'Área da nova squad',areas[0],{opcoes:Object.fromEntries(areas.map(a=>[a,a]))});
-    const cria=el('button',nova,'＋ Squad','btn btn-sm'); cria.type='button'; const mn=marca(nova);
-    cria.onclick=async ()=>{ const nomeN=nn.value.trim(); let id=slug(nomeN); if(!nomeN||!idOk.test(id)){ nn.setCustomValidity('Informe o nome da squad.'); nn.reportValidity?.(); nn.setCustomValidity(''); return; }
+    const cria=el('button',nova,'＋ Squad','btn btn-p btn-sm'); cria.type='submit'; const mn=marca(nova);
+    nova.onsubmit=async evento=>{ evento.preventDefault(); const nomeN=nn.value.trim(); let id=slug(nomeN); if(!nomeN||!idOk.test(id)){ nn.setCustomValidity('Informe o nome da squad.'); nn.reportValidity?.(); nn.setCustomValidity(''); return; }
       for(let k=2;cfg.squads?.[id];k++) id=slug(nomeN).slice(0,36)+'-'+k;
       if(await salvarCom(s,mn,{['config/squads/'+id]:{nome:nomeN,area:na.value,ordem:Object.keys(cfg.squads||{}).length,ativo:true}},()=>{ (cfg.squads=cfg.squads||{})[id]={nome:nomeN,area:na.value,ordem:0,ativo:true}; })) refazer(); };
     // Leitura (diretoria e quem acompanha): tirar o acesso tira também a edição
-    el('h3',g,'Quem lê o acompanhamento','okr-tec-epics-tit');
-    const lei=el('div',g,null,'okr-tec-pessoas'); const ml=marca(lei);
+    const acessos=secao('Acesso de leitura','Responsáveis também leem. Tirar a leitura remove a edição.');
+    const lei=el('div',acessos.sec,null,'okr-tec-pessoas'); const ml=marca(lei);
+    if(!Object.keys(cfg.acesso||{}).length) el('p',lei,'Nenhum acesso de leitura concedido.','okr-tec-ctx');
     for(const uid of Object.keys(cfg.acesso||{})){ const c=el('span',lei,null,'okr-tec-chip'); c.dataset.uid=uid; c.append(nomeDe(uid));
       const x=el('button',c,'✕','okr-tec-x'); x.type='button'; x.setAttribute('aria-label','Tirar o acesso de '+nomeDe(uid));
       x.onclick=async ()=>{ const sqs=Object.keys(cfg.editores||{}).filter(sq=>cfg.editores[sq]?.[uid]);
@@ -4626,7 +4666,6 @@ const OkrTec = (()=>{
         const mapa={['config/acesso/'+uid]:null}; for(const sq of sqs) mapa['config/editores/'+sq+'/'+uid]=null;
         if(await salvarCom(s,ml,mapa,()=>{ delete cfg.acesso[uid]; for(const sq of sqs) delete cfg.editores[sq][uid]; })) refazer(); }; }
     escolherPessoa(lei,'Leitura',async uid=>{ if(await salvarCom(s,ml,{['config/acesso/'+uid]:true},()=>{ (cfg.acesso=cfg.acesso||{})[uid]=true; })) refazer(); });
-    el('p',g,'Responsável também lê. Tirar o acesso de leitura tira a edição.','okr-tec-ctx');
   }
 
   const dataBr=iso=>String(iso||'').split('-').reverse().join('/');
@@ -4639,6 +4678,7 @@ const OkrTec = (()=>{
     const barra=el('div',host,null,'okr-tec-topo');
     const per=s.periodos[s.per], soFecha=s.adm&&!s.gestor&&!s.config;   // "só fecha" = ADM SEM acesso
     const seletor=campo(barra,'Período',s.per,{opcoes:{'':'Selecione',...Object.fromEntries(ordenar(s.periodos).map(([id,p])=>[id,p.rotulo+' · '+(p.status==='fechado'?'Fechado':'Aberto')]))}});
+    barra.hidden=!Object.keys(s.periodos).length;
     seletor.onchange=()=>{s.per=seletor.value;abrir();};
     if(per) el('span',barra,dataBr(per.inicio)+' a '+dataBr(per.fim)+' · '+(per.status==='fechado'?'🔒 Fechado':'✏️ Em preenchimento'),'okr-tec-per tabnum');
     el('span',barra,null,'okr-tec-esp');
@@ -4656,8 +4696,8 @@ const OkrTec = (()=>{
       catch{if(valido(s)) showToast('Não foi possível fechar o período.');}
       finally{s.salvando=false;if(valido(s)) abrir();}
     });
-    if(!per) el('p',host,s.gestor?'Nenhum período ainda. Crie o primeiro em ⚙️ Gestão do acompanhamento, logo abaixo.':'Nenhum período disponível ainda. Um gestor cria o período.','okr-tec-ctx');
-    else if(!soFecha) listaSquads(host,s,per);   // lista no padrão da aba Digital; clicar abre o modal da squad
+    if(!per && !s.gestor) el('p',host,'Nenhum período disponível ainda. Um gestor cria o período.','okr-tec-ctx');
+    if(per && !soFecha) listaSquads(host,s,per);   // lista no padrão da aba Digital; clicar abre o modal da squad
     if(s.gestor && s.config) gestao(host,s);
     for(const d of host.querySelectorAll('details[data-k]')) if(abertos.has(d.dataset.k)) d.open=true;
   }
