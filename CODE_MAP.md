@@ -10,8 +10,8 @@ específico (ver rodapé) e ficam desatualizados a cada edição no arquivo —
 neles pra uma edição**. O valor real deste arquivo é a lista de nomes
 (âncoras estáveis), não os números de linha em si.
 
-As âncoras do Maré apontam para `kanban-dev.html`. Produção está em
-v8.30.1005 e dev em v8.30.1014-dev neste retrato. Os dois ambientes preservam
+As âncoras do Maré apontam para `kanban-dev.html`. Em **30/11/2026**, produção está em
+`v8.30.1037` (`kanban.html`), `v5.137` (`painel.html`), `v2.162` (`okr.html`), `v2.14` (`oceano.html`), `v1.17` (`escala.html`), e dev em `v8.30.1038-dev` (`kanban-dev.html`), `v5.138` (`painel-dev.html`), `v2.167 · okr-dev`, `v2.15 · oceano-dev`, `v1.17 · escala-dev` e `v0.67 · cardume-dev`. Os dois ambientes preservam
 identidades próprias de versão e armazenamento, favicon, logout remoto e
 imports de módulos. Para editar produção, confira a declaração no arquivo
 `kanban.html` antes de usar a linha de dev.
@@ -4673,7 +4673,30 @@ Raiz do domínio, como `mare-notif-dev.js`. API `window.MareDicas`: `init({app,n
 - **`mare-gxl-dev.js` (`window.MareGXL`, v2, sob demanda)**: `zipDir()`, `ler(buf, quer)`, `hid(s)`, `montarMarca(abas)`, `montarComercial(abas, anoMin)`, `montarMarketplace(abas)`, `montarOutlet(abas, nomeArquivo)`, `mesclar(tipo, novo, atual)`, `preparar(tipo, file, atual)`, `previaHtml(tipo, pv, acoes)`, `publicar(tipo, pv, user, extra)`, `historico(tipo)`, `restaurar(tipo, h, user, atual)` — usado pelo Maré e pelo Painel.
 - **`functions/gantt/avisos.js` (2026-11-13)**: `ganttAvisoMudanca` / `ganttAvisoMudancaDev` (`onValueCreated` em `kanban/calendarios_gantt_hist(_dev)/{cal}/{histId}`); `avisarMudanca()`, `podeReceber()` (Auth + `@ciahering` + Google + `usuarios/{uid}`), `textoDoAviso()`, `quando()`. URL e tag de `gantt_cal` / `gantt_pedido` em `common/pushUrl.js`. Testes: `functions/gantt/__tests__/avisos.test.js`, `functions/rules/__tests__/ganttInscritosRules.test.js`, `docs/arezzo/testes/test_gantt_avisos.js`, `docs/arezzo/testes/test_gantt_pedido.js`.
 
-### 🏖️ Modo Férias — `mare-ferias(-dev).js` (`v4` prod · `v5`-dev) (2026-11-16)
-- **`mare-ferias-dev.js` (`window.MareFerias`, v5)**: fonte única do Modo Férias (usado por Maré e Radar, nó `kanban/ferias(_dev)/{uid}/{id}`). API: `ouvir(db, suf, cb)`, `ausente(quem, dia)`, `periodoDe(quem, dia)`, `montar(root, opts)` (calendário geral + Minhas férias), `configurar(opts)`, `hojeSP()`, `permitido(u)`, `passagem(cfg)` (🧳 Preparar minha saída), `sobrepoe(a, b)`, `pronto()`. Regras e testes: `functions/rules/__tests__/feriasRules.test.js`, `docs/arezzo/testes/test_ferias_calendario.js`, `docs/arezzo/testes/test_ferias_saida.js`, `docs/arezzo/testes/test_ferias_aviso.js`.
+### 🏖️ Modo Férias — `mare-ferias(-dev).js` (`v7`) (2026-11-16)
+- **`mare-ferias-dev.js` (`window.MareFerias`, v7)**: fonte única do Modo Férias (usado por Maré e Radar, nó `kanban/ferias(_dev)/{uid}/{id}`). API: `ouvir(db, suf, cb)`, `ausente(quem, dia)`, `periodoDe(quem, dia)`, `montar(root, opts)` (calendário geral + Minhas férias), `configurar(opts)`, `hojeSP()`, `permitido(u)`, `passagem(cfg)` (🧳 Preparar minha saída), `sobrepoe(a, b)`, `pronto()`. Regras e testes: `functions/rules/__tests__/feriasRules.test.js`, `docs/arezzo/testes/test_ferias_calendario.js`, `docs/arezzo/testes/test_ferias_saida.js`, `docs/arezzo/testes/test_ferias_aviso.js`.
 
-*Retrato do commit `8cd4a99e` (2026-11-18).*
+### 🧭 Guia do Maré + Tour & Boas-vindas (2026-11-24 → 2026-11-30)
+- **`guia-mare.html`** + seção de boas-vindas no `kanban-dev.html` (`_showBoasVindas`, `abrirGuiaMare`, `_tourMareIniciar`): onboarding interativo em 2 trilhas (⚡ Resumido ~5 min e 📚 Completo), progresso por usuário, captura de telas e botão `👉 Fazer no board` que destaca o alvo real na tela.
+
+### 🐚 Concha — `cardume-dev.html` (`v0.67 · cardume-dev`, 2026-11-24 → 2026-11-29)
+- **Chat do time (só `-dev`)**: canais permanentes e das squads em `kanban/cardume/`, threads vinculadas a cards do board (`_gravarIndiceConcha`), reações 😀, GIFs via KLIPY (`functions/oceano/conchaGif.js`, `conchaGifBusca`), push por canal/menção (`functions/oceano/conchaAvisos.js`, `conchaAvisoMsg`, `functions/common/cardumePush.js`), **📝 Minhas notas** (canal `eu-{uid}` + `notas/{uid}`), **⭐ Favoritos** (`fav_tags`, `fav_msgs`), **🏷️ Etiquetas** (`etiquetas/{canal}/{uid}`) e limpeza diária automática (`functions/oceano/cardumeLimpeza.js`, `cardumeLimpeza`). Regras e suítes em `functions/rules/__tests__/cardume*.test.js` e `concha*.test.js`.
+
+### 👤 Cartão da pessoa — `mare-perfil(-dev).js` (`v1`) + 🏢 Diretoria (2026-11-26)
+- **`mare-perfil-dev.js` (`window.MarePerfil`)**: cartão de perfil cross-app aberto ao tocar em foto ou nome (`data-perfil="<uid>"`) em Maré, Radar, Oceano, Sonar e Concha; lê `kanban/usuarios_publicos/{uid}` + `kanban/perfis/{uid}` (cargo, telefone/WhatsApp, aniversário, LinkedIn). Suítes: `perfisRules.test.js` e `diretoriaRules.test.js`.
+
+### 🏝️ Ilha Dinâmica compartilhada — `mare-ilha-dev.js` (2026-11-26)
+- **`mare-ilha-dev.js` (`window.MareIlha`, só `-dev`)**: pílula global com timers ativos (`kanban/timers_ativos/{uid}` via `MareTimer`) e sino embutido (`MareIlha.botaoSino()`), ligada em `kanban/usuarios/{uid}/oceano/ilha`. Hoje ativa na Concha em testes; `kanban(-dev).html` ainda mantém a implementação local (`_ilhaRender`).
+
+### 🛰️ Radar · Tecnologia + Bastidor e Evolução (2026-11-29 → 2026-11-30)
+- **`OkrTec` em `okr-dev.html`** (`v2.167 · okr-dev`): quadro separado **Digital × Tecnologia** (`#okr-espaco-btn`, atalho `?okr=tecnologia&per=...`), dados em `kanban/tec(_dev)/` (`config`, `periodos`, `relatorios`), modal por squad com farol (`ok`, `watch`, `risk`, `block`), tipo (`Run · Grow · Transform`), métricas e epics com plano original travado (`tecRules.test.js`); deck dedicado em `okr-apresentacao.slide.html` (`?deck=tecnologia`, `slidesTecnologia`).
+- **Passador / Bastidor + Linha d'água + Relógio**: `okr-bastidor.html` (atalho para `okr-apresentacao.slide.html?tela=bastidor`), **Palco Limpo** (`livePrepararBastidor`), gráfico de Evolução com a meta como linha d'água (`_okrAtingAguaHtml`) e cronômetro/relógio opcional da reunião (`liveRelogio`, `_liveIniciar`).
+
+### 🐙 Polvo / Genie — `functions/oceano/genie.js` + `oceano-dev.html` (2026-11-27)
+- **`oceanoGenie`**: ponte HTTP (idToken `@ciahering` + piloto ADM + secrets Databricks M2M) para perguntas aos dados via Genie do Databricks dentro do `oceano-dev.html` (`abrirPolvo`, `polvoEnviarPergunta`), com posse e cota em `kanban/genie/` (`genieRules.test.js`).
+
+### 📅 Período e hora + Supercard rolagem + Escala CX (2026-11-25 → 2026-11-29)
+- **`kanban-dev.html`**: datepicker inline (`_dpOpen`) no bloco `📅 Período e hora` dos cards para Safari; lista de filhos do Supercard rola após 6 itens visíveis (`_superRollupScroll`); pilares de **Cultura Hering** integrados em `travessia-dev.html` (`CULTURA`, `atChips`).
+- **`escala(-dev).html` (`v1.17`)**: faixa **🎧 Atendimento humano CX** + **🤖 Atendimento exclusivo Herica** (`ATENDIMENTO_CX`, `atendDia`, `atendSegs`, `linhaAtendHtml`).
+
+*Retrato do commit `87d6c917` (2026-11-30).*

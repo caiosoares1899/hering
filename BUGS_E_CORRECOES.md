@@ -9,7 +9,7 @@ Este arquivo concentra o registro técnico de **bugs reportados**, **correções
 
 ## 🛡️ Armadilhas Conhecidas & Regras de Ouro (Não Repetir)
 
-Antes de alterar código compartilhado, queries do Firebase, fluxos de autenticação ou scripts de promoção, consulte sempre estas **9 armadilhas recorrentes** já enfrentadas no projeto:
+Antes de alterar código compartilhado, queries do Firebase, fluxos de autenticação ou scripts de promoção, consulte sempre estas **16 armadilhas recorrentes** já enfrentadas no projeto:
 
 1. **Comentários de cards (`ts` sempre ISO string e caminho `card_comments`):**
    - `loadComments()` lê de `kanban/squads/{squadId}/dados/card_comments/{cardId}/{commentId}` e ordena comentários usando `a.ts.localeCompare(b.ts)`.
