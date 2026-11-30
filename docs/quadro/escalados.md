@@ -232,6 +232,8 @@ A conta original usava colunas fixas e larguras estimadas. Na apresentação atu
 
 ## `kanban/usuarios` legível por toda a Hering — 24/11/2026
 
+> ✅ **Resolvido em 30/11/2026:** fase C no ar (#2045 + deploy de regras). Detalhes em [usuarios-leitura-fechar](../ideias/usuarios-leitura-fechar.md).
+
 | Quem achou | O que | Como reproduzir | Data |
 |---|---|---|---|
 | Codex (revisão da #1931) · confirmado pelo Claude | `database.rules.json` dá `.read` em `kanban/usuarios` (nó-pai) a **qualquer conta Google @ciahering**; o `.read` de `$uid` (só o dono) não restringe nada porque a leitura desce em cascata. Com isso, **toda a Hering lê** `notificacoes`, `fcm_tokens`, `notif_prefs`, papéis e squads de todo mundo. Já expõe conteúdo sensível: `travessia_apoio` grava "🫶 {nome} marcou que não está bem hoje" na notificação da liderança (`travessia-dev.html` L922). O Cardume deixou de pôr qualquer coisa privada na notificação (índice próprio `kanban/cardume/mencoes`). **Correção:** tirar o `.read` do nó-pai e dar leitura só ao que precisa ser público (provavelmente via `usuarios_publicos`), conferindo antes quem lê `kanban/usuarios` inteiro (Painel 👥, Escala, Intake…) — R3 do Maré inteiro, 2 revisões, simulador | `functions/rules/rulesSim.js`: `check(RULES, DB, 'read', 'kanban/usuarios/ana/notificacoes', <qualquer conta @ciahering google>)` → `true` | 24/11/2026 |
