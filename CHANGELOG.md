@@ -24,6 +24,10 @@ completo, incluindo commits antigos sem PR/descrição detalhada).
 
 ## kanban.html (produção)
 
+### 💡 Maré: dica do guia de Boas-vindas (SÓ DEV · mare-dicas ?v=21) — 2026-11-30
+
+A dica aparece ao entrar no Maré para quem ainda não concluiu o guia. Saiba mais abre o tópico Programa de boas-vindas na Central de Ajuda.
+
 ### 🗺️ Oceano: Por baixo do casco interativo — caixas clicáveis, 🧭 Siga o caminho passo a passo e mapa do Oceano (SÓ DEV, oceano v2.13) — 2026-11-28
 
 - **(SÓ DEV)** Pedido do Caio, que tem apresentado o Oceano. Na aba **Por baixo do casco**:
