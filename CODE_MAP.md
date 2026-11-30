@@ -11,7 +11,7 @@ neles pra uma edição**. O valor real deste arquivo é a lista de nomes
 (âncoras estáveis), não os números de linha em si.
 
 As âncoras do Maré apontam para `kanban-dev.html`. Em **30/11/2026**, produção está em
-`v8.30.1037` (`kanban.html`), `v5.137` (`painel.html`), `v2.162` (`okr.html`), `v2.14` (`oceano.html`), `v1.17` (`escala.html`), e dev em `v8.30.1038-dev` (`kanban-dev.html`), `v5.138` (`painel-dev.html`), `v2.167 · okr-dev`, `v2.15 · oceano-dev`, `v1.17 · escala-dev` e `v0.67 · cardume-dev`. Os dois ambientes preservam
+`v8.30.1037` (`kanban.html`), `v5.137` (`painel.html`), `v2.162` (`okr.html`), `v2.14` (`oceano.html`), `v1.17` (`escala.html`), e dev em `v8.30.1038-dev` (`kanban-dev.html`), `v5.138` (`painel-dev.html`), `v2.169 · okr-dev`, `v2.15 · oceano-dev`, `v1.17 · escala-dev` e `v0.67 · cardume-dev`. Os dois ambientes preservam
 identidades próprias de versão e armazenamento, favicon, logout remoto e
 imports de módulos. Para editar produção, confira a declaração no arquivo
 `kanban.html` antes de usar a linha de dev.
@@ -4689,7 +4689,7 @@ Raiz do domínio, como `mare-notif-dev.js`. API `window.MareDicas`: `init({app,n
 - **`mare-ilha-dev.js` (`window.MareIlha`, só `-dev`)**: pílula global com timers ativos (`kanban/timers_ativos/{uid}` via `MareTimer`) e sino embutido (`MareIlha.botaoSino()`), ligada em `kanban/usuarios/{uid}/oceano/ilha`. Hoje ativa na Concha em testes; `kanban(-dev).html` ainda mantém a implementação local (`_ilhaRender`).
 
 ### 🛰️ Radar · Tecnologia + Bastidor e Evolução (2026-11-29 → 2026-11-30)
-- **`OkrTec` em `okr-dev.html`** (`v2.167 · okr-dev`): quadro separado **Digital × Tecnologia** (`#okr-espaco-btn`, atalho `?okr=tecnologia&per=...`), dados em `kanban/tec(_dev)/` (`config`, `periodos`, `relatorios`), modal por squad com farol (`ok`, `watch`, `risk`, `block`), tipo (`Run · Grow · Transform`), métricas e epics com plano original travado (`tecRules.test.js`); deck dedicado em `okr-apresentacao.slide.html` (`?deck=tecnologia`, `slidesTecnologia`).
+- **`OkrTec` em `okr-dev.html`** (`v2.169 · okr-dev`): quadro separado **Digital × Tecnologia** (`#okr-espaco-btn`, atalho `?okr=tecnologia&per=...`), dados em `kanban/tec(_dev)/` (`config`, `periodos`, `relatorios`), modal por squad com farol (`ok`, `watch`, `risk`, `block`), tipo (`Run · Grow · Transform`), métricas e epics com plano original travado (`tecRules.test.js`); deck dedicado em `okr-apresentacao.slide.html` (`?deck=tecnologia`, `slidesTecnologia`).
 - **Passador / Bastidor + Linha d'água + Relógio**: `okr-bastidor.html` (atalho para `okr-apresentacao.slide.html?tela=bastidor`), **Palco Limpo** (`livePrepararBastidor`), gráfico de Evolução com a meta como linha d'água (`_okrAtingAguaHtml`) e cronômetro/relógio opcional da reunião (`liveRelogio`, `_liveIniciar`).
 
 ### 🐙 Polvo / Genie — `functions/oceano/genie.js` + `oceano-dev.html` (2026-11-27)
@@ -4699,4 +4699,4 @@ Raiz do domínio, como `mare-notif-dev.js`. API `window.MareDicas`: `init({app,n
 - **`kanban-dev.html`**: datepicker inline (`_dpOpen`) no bloco `📅 Período e hora` dos cards para Safari; lista de filhos do Supercard rola após 6 itens visíveis (`_superRollupScroll`); pilares de **Cultura Hering** integrados em `travessia-dev.html` (`CULTURA`, `atChips`).
 - **`escala(-dev).html` (`v1.17`)**: faixa **🎧 Atendimento humano CX** + **🤖 Atendimento exclusivo Herica** (`ATENDIMENTO_CX`, `atendDia`, `atendSegs`, `linhaAtendHtml`).
 
-*Retrato do commit `87d6c917` (2026-11-30).*
+*Retrato do commit `0a10d597` (2026-11-30).*

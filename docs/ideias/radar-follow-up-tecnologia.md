@@ -65,7 +65,7 @@ No protótipo, cada área tem uma squad de exemplo. Em "Cross" e "Sistemas inter
 |---|---|
 | T3 | **Edição:** os responsáveis de cada squad editam a squad deles. Os **gestores de Tecnologia** (Caio e Rafael) editam todas e cuidam da configuração e dos períodos. |
 | T4 | **Leitura:** Tecnologia + diretoria. Só lê quem está na lista `acesso` e os gestores. Não é aberto à empresa toda. |
-| T5 | **Cadência:** em aberto. O gestor cria cada período com início e fim livres; nada no modelo pressupõe quinzena ou mês. |
+| T5 | **Cadência semanal:** o cadastro em dev sugere sete dias e preenche o rótulo. O gestor pode ajustar as datas e confirma a criação de cada período. |
 | T6 | **Fechamento:** qualquer ADM fecha o período. É a única permissão do ADM, que não lê relatório. **Fechado é final:** ninguém edita, reabre ou apaga, nem gestor nem ADM. |
 | T7 | **Farol "Impedido"** (`block`, 30/11): roxo, distinto do vermelho; é o **pior** estado na tendência (Crítico → Impedido = ▼ piorou); contador próprio no consolidado, legenda e barra no roadmap. O protótipo (`docs/ideias/…html`) só conhece o rótulo, sem cor: é referência, o deck do motor é o que vale. |
 | T8 | ~~Ficha viva~~ (30/11): esteve só no dev (v2.161, #2072) e foi **substituída pela T10**. O Caio achou "tudo da mesma cor, nada explicativo". |

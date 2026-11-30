@@ -125,8 +125,8 @@
 - *[+42 no mapa completo](CODE_MAP.md)*
 
 ### `okr-dev.html` (9 âncoras verificadas)
-- [`_okrObjUltimaAtividade`](okr-dev.html#L6240) · [`_renderMd`](okr-dev.html#L2852) · [`_okrToggleNotas`](okr-dev.html#L4805) · [`_okrAgendaCartoes`](okr-dev.html#L3386) · [`_okrObjParadoDias`](okr-dev.html#L6252) · [`loadOkrReuniaoNotas`](okr-dev.html#L3509)
-- [`_okrAgendaConfirmar`](okr-dev.html#L3409) · [`renderOkrNotas`](okr-dev.html#L3542) · [`_okrAgendaAplicar`](okr-dev.html#L3424)
+- [`_okrObjUltimaAtividade`](okr-dev.html#L6266) · [`_renderMd`](okr-dev.html#L2860) · [`_okrToggleNotas`](okr-dev.html#L4831) · [`_okrAgendaCartoes`](okr-dev.html#L3394) · [`_okrObjParadoDias`](okr-dev.html#L6278) · [`loadOkrReuniaoNotas`](okr-dev.html#L3517)
+- [`_okrAgendaConfirmar`](okr-dev.html#L3417) · [`renderOkrNotas`](okr-dev.html#L3550) · [`_okrAgendaAplicar`](okr-dev.html#L3432)
 
 ### `travessia-dev.html` (9 âncoras verificadas)
 - [`abrirApp`](travessia-dev.html#L1131) · [`farol`](travessia-dev.html#L451) · [`termometro`](travessia-dev.html#L462) · [`viewBau`](travessia-dev.html#L650) · [`viewDiario`](travessia-dev.html#L576) · [`viewAval`](travessia-dev.html#L705)

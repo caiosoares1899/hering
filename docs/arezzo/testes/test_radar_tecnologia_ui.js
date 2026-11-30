@@ -53,6 +53,16 @@ async function abrir(b,uid,vp,tema,muda,qs){ const data=seed(); if(muda) muda(da
    t('filtro "sem relatório"', await p.locator('.okr-tec-row').count()===5);
    await p.locator('.okr-tec-filtros select[aria-label="Filtrar por farol"]').selectOption('');
    await p.screenshot({path:path.join(CAP,'gestor-1280.png'),fullPage:true});
+   await p.locator('#okr-help-btn').click();
+   const ajuda=p.locator('#okr-help-ov');
+   const tec=ajuda.getByRole('tab',{name:/Tecnologia/});
+   t('Ajuda abre em Tecnologia com os cinco tópicos',await tec.getAttribute('aria-selected')==='true'
+      && await ajuda.locator('#hlp-pane-tecnologia details:visible').count()===5);
+   await ajuda.locator('#okr-help-q').fill('tecnologia previsibilidade');
+   t('Ajuda encontra a ficha pela busca',await ajuda.locator('#hlp-tec-ficha').isVisible() && !await ajuda.locator('#hlp-tec-gestao').isVisible());
+   await p.keyboard.press('Escape');
+   t('Limpar a busca mantém o assunto Tecnologia',await tec.getAttribute('aria-selected')==='true');
+   await ajuda.getByRole('button',{name:'Fechar ajuda'}).click();
    const seta=p.getByRole('button',{name:/Trocar de quadro/});
    t('Seletor mostra só a seta ao lado do título',await seta.textContent()==='▾' && await seta.evaluate(b=>b.previousElementSibling.textContent.trim()==='Tecnologia'));
    await seta.focus(); await seta.press('Enter');
@@ -60,6 +70,9 @@ async function abrir(b,uid,vp,tema,muda,qs){ const data=seed(); if(muda) muda(da
    await p.getByRole('menuitem',{name:/Digital/}).click(); await p.waitForTimeout(300);
    const v=await p.evaluate(()=>({ tec:document.body.classList.contains('okr-espaco-tec'), abas:getComputedStyle(document.getElementById('okr-tabs')).display, url:location.search, mem:localStorage.getItem('okr_quadro'), wrap:document.getElementById('okr-tec-wrap').hidden }));
    t('volta ao Digital: abas de volta, Tecnologia escondida, URL sem ?okr, lembra "digital"', !v.tec && v.abas!=='none' && !/okr=/.test(v.url) && v.mem==='digital' && v.wrap, v);
+   await p.locator('#okr-help-btn').click();
+   t('Ajuda abre em Começar no Digital',await ajuda.locator('#hlp-tab-comecar').getAttribute('aria-selected')==='true');
+   await ajuda.getByRole('button',{name:'Fechar ajuda'}).click();
    t('sem erro de JS (gestor)', !errs.length, errs); await ctx.close(); }
  // 2) Lembra o último quadro (sem link na URL)
  { const data=seed(); const ctx=await b.newContext({viewport:{width:1280,height:900}}); await fake.install(ctx,data);
@@ -91,6 +104,9 @@ async function abrir(b,uid,vp,tema,muda,qs){ const data=seed(); if(muda) muda(da
    const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
    await p.goto(BASE+'/okr-dev.html?torre=digital&okr=tecnologia'); await p.waitForFunction(()=>!!window.__authCb);
    await p.evaluate(()=>window.__authCb({uid:'resp',email:'resp@ciahering.com.br',displayName:'resp',providerData:[{providerId:'google.com'}]})); await p.waitForTimeout(2000);
+   await p.locator('#okr-help-btn').tap();
+   t('Ajuda de Tecnologia acessível por toque em 390 px',await p.locator('#hlp-tec-inicio').isVisible());
+   await p.getByRole('button',{name:'Fechar ajuda'}).tap();
    await p.locator('.okr-tec-row[data-sq="retailsync"]').tap(); await p.waitForTimeout(300);
    const r=await p.evaluate(()=>{ const m=document.querySelector('.okr-tec-modal'); const vis=e=>e.offsetParent && getComputedStyle(e).visibility!=='hidden';
      const ctl=[...m.querySelectorAll('button,select,input')].filter(vis);
