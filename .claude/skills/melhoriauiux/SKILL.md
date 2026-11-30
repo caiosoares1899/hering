@@ -53,6 +53,20 @@ Para cada falha: **regra violada**, **cenário concreto** (dado/papel/tamanho), 
 - 🧭 **decisão de produto** (muda métrica, fluxo, permissão, nomenclatura) → **pergunta**; não implementa de bandeja.
 Priorize por **impacto × esforço**: primeiro o que confunde a ação principal e o que quebra no celular/tema claro; depois polimento.
 
+## Referências visuais e de interação (quando consultar cada uma)
+> **Regra de tradução para o Marine Glass (inegociável):** estas bibliotecas usam React/Tailwind/`shadcn`/`motion`. No ecossistema Oceano, **extraia apenas o desenho de interação, a composição, a hierarquia e o ritmo** — traduzindo sempre para **HTML/CSS/JS puro + SVG inline** (página única self-contained, zero bibliotecas externas, zero fontes/ícones de fora), mantendo **100 % da identidade Marine Glass** (`var(--…)` nos 3 temas Abrolhos/Lençóis/Vice City, vidro lapidado `--specular` sem empilhar `backdrop-filter`, emojis semânticos, Syne/DM Sans, alvos ≥ 44 px em `(hover:none) and (pointer:coarse)`, `:focus-visible` no teclado e `prefers-reduced-motion`). Respeite a divisão **ferramenta diária × experiência** (guia §2.4 e §6.2) e o orçamento de GPU (zero animação contínua em tela parada).
+
+| Referência | Foco real | Quando consultar no Oceano |
+|---|---|---|
+| [Arc UI (`uiarc.dev`)](https://uiarc.dev) | Microinterações discretas em produto, escolha de controle (`tabular-nums`, `:focus-visible`, `scale(.97)` fora de âncora, estados sem overshoot; guia §2.4, §6.3 e §9) | Transversal em todas as telas e componentes |
+| [BoardUI (`boardui.com`)](https://boardui.com) | Design system para dashboards densos em dados e produtos agênticos (grids escaneáveis, cartões de gráfico sem repetir dado, listas de tarefa e estados de agente) | Painel, Radar, aba 📊 Dados do Maré, Agente Ágil e Polvo |
+| [Kobra (`kobra.systems`)](https://kobra.systems) | Componentes com movimento curto, teclado completo (padrão Base UI), menus de comando, toasts empilhados, tabelas interativas e inputs segmentados | Acessibilidade de teclado, modais, Central de Ajuda (`Ctrl+K`), Sino e tabelas |
+| [Bencho (`bencho.dev`)](https://bencho.dev) | Blocos interativos e microinterações finas (seletores, sliders, estados de conclusão/check, cartões) | Acabamento pontual de controles (Checklist, Timer, Ilha Dinâmica, Escala) |
+| [affectUI (`affectui.com`)](https://affectui.com) | Componentes, telas e ilustrações artesanais pensados **contra a estética genérica de IA** (inspetores de execução, trilhas de histórico, roteadores e fluxos) | Agente Ágil, Polvo e páginas do regime *experiência* (`oceano`, `ecossistema`, `maredigital`) |
+| [beUI Pro (`pro.beui.dev`)](https://pro.beui.dev) | Blocos e fluxos animados (web e celular) focados em interfaces de agentes (compositor de prompt, aprovação de ação, atividade) e adaptação responsiva | Compositor da Concha, chat do Radar/Polvo e fluxos mobile (390 px) |
+| [Watermelon UI (`ui.watermelon.sh`)](https://ui.watermelon.sh) | Blocos abertos e práticos: controles de ação com feedback no próprio elemento, carrosséis enxutos, sliders e seções de dashboard | Vitrine do Oceano, Travessia, guias de boas-vindas (`guia-mare`, `guia-okr`) e blocos de resumo |
+| [Libraries.dev (`libraries.dev`)](https://libraries.dev) | Catálogo de efeitos para interfaces de IA (*thinking indicators*, bordas ativas, visualizadores de voz) | **Com parcimônia:** só para estado transitório **ao vivo de verdade** ("pensando…") em CSS leve — nunca loop contínuo parado nem shader/WebGL |
+
 ## Passo 5 — Corrigir (regras de implementação)
 1. **Só no `-dev`** (nunca `kanban.html`/`painel.html`/`oceano.html`… direto). Bug de produção urgente é outro fluxo (`/subirproprod`).
 2. **Tokens, não cores cruas** (`var(--accent)`, `rgba(var(--surface-rgb),.97)`…); **componentes da casa** (`showToast`, `uiConfirm`, `.ov/.panel`, `<details class="pt-bucket">`, chips/abas do arquivo). Componente novo só se nenhum serve — e aí nasce nos 3 temas e no celular.
