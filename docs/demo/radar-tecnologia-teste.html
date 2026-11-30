@@ -133,14 +133,16 @@ button{font:inherit;cursor:pointer}
 .mcard .cmp{font-size:12px;color:var(--txt2)}
 .mcard .cmp.alerta{color:var(--danger);font-weight:700}
 /* epics como os Marcos */
-.ep{display:grid;grid-template-columns:auto minmax(150px,1.6fr) 120px repeat(2,minmax(130px,1fr)) auto;gap:8px;align-items:center;border:1px solid rgba(var(--sec-rgb),.25);background:rgba(var(--ink-rgb),.35);border-radius:10px;padding:8px 10px;margin-bottom:6px}
+.ep{display:grid;grid-template-columns:auto minmax(120px,1.6fr) 104px minmax(84px,.7fr) minmax(128px,1fr) auto auto;gap:8px;align-items:center;border:1px solid rgba(var(--sec-rgb),.25);background:rgba(var(--ink-rgb),.35);border-radius:10px;padding:8px 10px;margin-bottom:6px}
 .ep .datas{font-size:12px;color:var(--txt2);font-variant-numeric:tabular-nums}
 .ep .datas b{color:var(--txt)}
 .ep .atrasou{color:var(--warn)}
 .ep .pct{display:grid;gap:3px;font-size:12px;color:var(--txt2)}
 .ep .pct .trilho{height:6px;border-radius:999px;background:rgba(var(--slate-rgb),.9);overflow:hidden}
 .ep .pct .trilho i{display:block;height:100%;background:rgb(var(--sec-rgb))}
-.ep select.inp{min-height:32px;padding:4px 6px}
+.ep select.inp{min-height:32px;padding:4px 6px;width:122px}
+.ep .nm{overflow-wrap:anywhere;hyphens:auto;min-width:0}
+@media (max-width:720px){.ep select.inp{width:108px}}
 .ep button.rm{background:none;border:0;color:var(--txt2)}
 .ep-novo{border-style:dashed;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .ep-novo label{display:grid;gap:4px;font-size:12px;color:var(--txt2)}
@@ -148,8 +150,8 @@ button{font:inherit;cursor:pointer}
 @media (max-width:720px){
   .farois{grid-template-columns:repeat(2,minmax(0,1fr))}
   .grid2,.mcards{grid-template-columns:1fr}
-  .ep{grid-template-columns:auto 1fr auto;grid-template-areas:"dot nome rm" "pct pct pct" "pl pl pl" "at at at"}
-  .ep>.dot{grid-area:dot}.ep>.nm{grid-area:nome}.ep>.pct{grid-area:pct}.ep>.pl{grid-area:pl}.ep>.at{grid-area:at}.ep>.rm{grid-area:rm}
+  .ep{grid-template-columns:auto 1fr auto auto;grid-template-areas:"dot nome rm mais" "pct pct pct pct" "pl pl pl pl" "at at at at"}
+  .ep>.dot{grid-area:dot}.ep>.nm{grid-area:nome}.ep>.pct{grid-area:pct}.ep>.pl{grid-area:pl}.ep>.at{grid-area:at}.ep>.rm{grid-area:rm}.ep>.mais{grid-area:mais}
   .ep-novo{grid-template-columns:1fr 1fr}
   .modal{max-height:100vh;border-radius:14px}
 }
@@ -303,12 +305,25 @@ button{font:inherit;cursor:pointer}
 .ep .pct .inp,.ep .datas .inp{min-height:30px;padding:3px 6px;font-size:12px;width:100%}
 .ep .pct .linha-pct{display:flex;align-items:center;gap:6px}
 .ep .pct .linha-pct .inp{width:64px}
+/* ⋯ e menu de contexto (botão direito também abre): editar, duplicar, mover e excluir */
+.mais{background:none;border:1px solid transparent;border-radius:8px;color:var(--txt2);min-width:32px;min-height:32px;font-size:18px;line-height:1;padding:0 6px;cursor:pointer}
+.mais:hover,.mais[aria-expanded="true"],.item button.mais:hover{border-color:var(--glass-b);color:var(--txt);background:rgba(var(--slate-rgb),.6)}
+.ctx-menu{position:fixed;z-index:50;min-width:200px;padding:6px;border:1px solid var(--glass-b);border-radius:12px;background:rgba(var(--ink-rgb),.98);box-shadow:0 10px 30px rgba(0,0,0,.35),var(--specular);display:grid;gap:2px}
+.ctx-menu button{font:inherit;font-size:13px;text-align:left;display:flex;align-items:center;gap:8px;padding:8px 10px;border:0;border-radius:8px;background:none;color:var(--txt);cursor:pointer}
+.ctx-menu button:hover,.ctx-menu button:focus{background:rgba(56,182,255,.16);outline:none}
+.ctx-menu button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ctx-menu button:disabled{opacity:.45;cursor:default;background:none}
+.ctx-menu button.perigo{color:var(--danger)}
+.ctx-menu hr{border:0;border-top:1px solid var(--glass-b);margin:4px 2px}
+body:has(#ov:not([hidden])) .toast{bottom:84px}
+.toast .desfazer{background:none;border:0;color:var(--accent);font:inherit;font-weight:700;text-decoration:underline;margin-left:8px;cursor:pointer;padding:4px}
+@media (hover:none) and (pointer:coarse){.mais{min-width:44px;min-height:44px}.ctx-menu button{min-height:44px}}
 </style>
 </head>
 <body>
 <main>
   <div class="teste" role="note"><span aria-hidden="true">🧪</span><div><b>Página de teste.</b> Tudo aqui é fictício e nada é gravado: recarregar a página volta ao início.
-    <ol class="passos"><li>Clique em uma squad da lista para abrir a ficha dela.</li><li>Mude o farol, preencha as métricas, adicione um epic ou uma entrega.</li><li>Clique em 💾 Salvar e veja a lista mudar.</li><li>Clique em 🎥 Apresentar: os slides saem do que você acabou de salvar.</li></ol></div></div>
+    <ol class="passos"><li>Clique em uma squad da lista para abrir a ficha dela.</li><li>Mude o farol, preencha as métricas, adicione um epic ou uma entrega. Criou sem querer? Use o <b>⋯</b> (ou o botão direito) para editar, mover ou excluir.</li><li>Clique em 💾 Salvar e veja a lista mudar.</li><li>Clique em 🎥 Apresentar: os slides saem do que você acabou de salvar.</li></ol></div></div>
   <div class="topo">
     <div><div class="sub">🛰️ Acompanhamento de entregas · Tecnologia</div><h1 id="titulo-per"></h1></div>
     <span class="esp"></span>
@@ -378,6 +393,46 @@ function h(tag,cls,txt,pai){ const n=document.createElement(tag); if(cls) n.clas
 const ddmm = iso => iso ? iso.slice(8,10)+'/'+iso.slice(5,7) : '—';
 const iniciais = n => String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join('');
 function toast(t){ const e=$('toast'); e.textContent=t; e.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>e.hidden=true,2200); }
+// Toast com "Desfazer": excluir não pede confirmação (é rápido de corrigir) e nada vale até o 💾 Salvar
+function toastDesfazer(t,desfazer){ const e=$('toast'); e.replaceChildren(t); const b=h('button','desfazer','Desfazer',e); b.type='button';
+  b.onclick=()=>{ e.hidden=true; desfazer(); }; e.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>e.hidden=true,6000); }
+
+// ════ MENU DE CONTEXTO: ⋯ (toque e teclado) ou botão direito; setas navegam, Esc fecha e devolve o foco ════
+let menuAberto=null;
+function fecharMenu(focar){ if(!menuAberto) return; const {el,origem}=menuAberto; menuAberto=null; el.remove(); origem.setAttribute('aria-expanded','false'); if(focar) origem.focus(); }
+function abrirMenu(origem,itens,x,y){
+  fecharMenu(false);
+  const m=h('div','ctx-menu',null,document.body); m.setAttribute('role','menu'); m.setAttribute('aria-label',origem.getAttribute('aria-label')||'Ações');
+  for(const it of itens){ if(it==='-'){ h('hr',null,null,m); continue; }
+    const b=h('button',it.perigo?'perigo':null,it.rot,m); b.type='button'; b.setAttribute('role','menuitem'); if(it.off) b.disabled=true;
+    b.onclick=()=>{ fecharMenu(false); it.ao(); }; }
+  const r=origem.getBoundingClientRect(); let left=x ?? r.right-m.offsetWidth, top=y ?? r.bottom+4;
+  left=Math.max(8,Math.min(left,innerWidth-m.offsetWidth-8));
+  if(top+m.offsetHeight>innerHeight-8) top=Math.max(8,(y ?? r.top)-m.offsetHeight-4);
+  m.style.left=left+'px'; m.style.top=top+'px';
+  menuAberto={el:m,origem,dx:left-r.left,dy:top-r.top}; origem.setAttribute('aria-expanded','true');
+  const bs=[...m.querySelectorAll('button:not(:disabled)')]; bs[0]?.focus({preventScroll:true});
+  m.addEventListener('keydown',e=>{ const i=bs.indexOf(document.activeElement);
+    if(e.key==='ArrowDown'){ e.preventDefault(); bs[(i+1)%bs.length].focus({preventScroll:true}); }
+    else if(e.key==='ArrowUp'){ e.preventDefault(); bs[(i-1+bs.length)%bs.length].focus({preventScroll:true}); }
+    else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); fecharMenu(true); }
+    else if(e.key==='Tab'){ e.preventDefault(); fecharMenu(true); } });
+}
+document.addEventListener('pointerdown',e=>{ if(menuAberto && !menuAberto.el.contains(e.target)) fecharMenu(false); },true);
+// Rolar a ficha leva o menu junto com o ⋯ (fecha só se o ⋯ sair da tela)
+document.addEventListener('scroll',e=>{ if(!menuAberto || menuAberto.el.contains(e.target)) return; const r=menuAberto.origem.getBoundingClientRect();
+  if(r.bottom<0 || r.top>innerHeight){ fecharMenu(false); return; } menuAberto.el.style.left=(r.left+menuAberto.dx)+'px'; menuAberto.el.style.top=(r.top+menuAberto.dy)+'px'; },true);
+addEventListener('resize',()=>fecharMenu(false));
+// ⋯ no fim da linha + botão direito na linha inteira abrem o mesmo menu (itens() é lida na hora: posição e limites atuais)
+function maisBtn(linha,nome,itens){
+  const b=h('button','mais','⋯',linha); b.type='button'; b.setAttribute('aria-label','Mais ações: '+nome); b.setAttribute('aria-haspopup','menu'); b.setAttribute('aria-expanded','false');
+  b.onclick=()=>{ if(menuAberto?.origem===b) fecharMenu(true); else abrirMenu(b,itens()); };
+  linha.addEventListener('contextmenu',e=>{ if(e.target.closest('input,select,textarea')) return; e.preventDefault(); const teclado=!e.clientX&&!e.clientY; abrirMenu(b,itens(),teclado?undefined:e.clientX,teclado?undefined:e.clientY); });
+  return b;
+}
+function mover(arr,i,d){ const j=i+d; if(j<0||j>=arr.length) return; [arr[i],arr[j]]=[arr[j],arr[i]]; montarModal(); }
+function excluirDe(arr,i,rotulo){ const ref=rasc, [x]=arr.splice(i,1); montarModal();
+  toastDesfazer('🗑️ '+rotulo+' excluído. Só vale quando você salvar.',()=>{ if(rasc!==ref){ toast('A ficha já foi fechada.'); return; } arr.splice(i,0,x); montarModal(); }); }
 
 // ════ LISTA (como a aba Digital, em linhas) ════
 function filtrada(){
@@ -423,7 +478,7 @@ function abrirModal(s){
   alvo=s; volta=document.activeElement; rasc=JSON.parse(JSON.stringify(s));
   $('ov').hidden=false; montarModal(); $('m-x').focus();
 }
-function fechar(){ $('ov').hidden=true; rasc=alvo=null; volta?.focus?.(); }
+function fechar(){ fecharMenu(false); $('ov').hidden=true; rasc=alvo=null; volta?.focus?.(); }
 function contagem(cls){ return {'s-epic':rasc.epics.length,'s-ent':rasc.entregas.length,'s-prox':rasc.proximas.length,'s-risco':rasc.riscos.length+(rasc.decisao?1:0)}[cls]; }
 function montarModal(){
   const t=$('m-tit'); t.replaceChildren(); t.append('🛰️ '+rasc.nome+' '); const ch=h('span','pill',null,t); h('i','dot d-'+(rasc.farol||'none'),null,ch); ch.append(FAROL[rasc.farol]?.[0]||'Sem relatório');
@@ -454,7 +509,7 @@ function montarModal(){
   sec=secao(body,'s-epic','🧩','Epics','As grandes entregas da squad no trimestre. O plano original não muda; a data atual mostra o atraso no roadmap.');
   for(const [i,e] of rasc.epics.entries()){
     const r=h('div','ep',null,sec); const d=h('i','dot d-'+e.farol,null,r); d.title=FAROL[e.farol][0];
-    h('b','nm',e.nome,r);
+    const nmB=h('b','nm',e.nome,r);
     const pc=h('span','pct',null,r); const lp=h('span','linha-pct',null,pc); const av=h('input','inp',null,lp); av.type='number'; av.min=0; av.max=100; av.value=e.avanco; av.setAttribute('aria-label','Avanço do epic '+e.nome+' (%)'); lp.append('% feito');
     const tr=h('span','trilho',null,pc); const bar=h('i',null,null,tr); bar.style.width=e.avanco+'%';
     av.oninput=()=>{ const v=Math.max(0,Math.min(100,Number(av.value)||0)); e.avanco=v; bar.style.width=v+'%'; };
@@ -463,6 +518,16 @@ function montarModal(){
     const marca=()=>{ const late=e.fim>e.planoFim; fa.classList.toggle('atrasou',late); fa.title=late?'⏰ atrasou em relação ao plano':''; }; marca();
     fa.onchange=()=>{ if(fa.value){ e.fim=fa.value; marca(); } };
     const sel=h('select','inp rm',null,r); sel.setAttribute('aria-label','Farol do epic '+e.nome); for(const [f,[n]] of Object.entries(FAROL)){ const o=h('option',null,n,sel); o.value=f; } sel.value=e.farol; sel.onchange=()=>{ e.farol=sel.value; montarModal(); };
+    const renomear=()=>{ const inp=h('input','inp nm'); inp.value=e.nome; inp.setAttribute('aria-label','Nome do epic'); nmB.replaceWith(inp); inp.focus(); inp.select();
+      const ok=()=>{ const v=inp.value.trim(); if(v) e.nome=v; montarModal(); }; inp.onblur=ok; inp.onkeydown=k=>{ if(k.key==='Enter') inp.blur(); if(k.key==='Escape'){ k.stopPropagation(); inp.value=e.nome; inp.blur(); } }; };
+    nmB.ondblclick=renomear;
+    maisBtn(r,'epic '+e.nome,()=>[
+      {rot:'✏️ Renomear',ao:renomear},
+      {rot:'📄 Duplicar',ao:()=>{ rasc.epics.splice(i+1,0,{...e,nome:e.nome+' (cópia)'}); montarModal(); }},
+      {rot:'⬆️ Subir',off:i===0,ao:()=>mover(rasc.epics,i,-1)},
+      {rot:'⬇️ Descer',off:i===rasc.epics.length-1,ao:()=>mover(rasc.epics,i,1)},
+      '-',
+      {rot:'🗑️ Excluir epic',perigo:true,ao:()=>excluirDe(rasc.epics,i,'Epic "'+e.nome+'"')}]);
   }
   novoEpic(sec);
   // listas
@@ -485,8 +550,13 @@ function metrica(pai,titulo,campos,comparar){
 function lista(pai,cls,ic,nome,ajuda,k,ph){
   const s=secao(pai,cls,ic,nome,ajuda);
   for(const [i,txt] of rasc[k].entries()){ const it=h('div','item',null,s); const sp=h('span',null,txt,it); sp.title='Clique para editar';
-    sp.onclick=()=>{ const inp=h('input','inp'); inp.value=txt; sp.replaceWith(inp); inp.focus(); const ok=()=>{ const v=inp.value.trim(); if(v) rasc[k][i]=v; montarModal(); }; inp.onblur=ok; inp.onkeydown=e=>{ if(e.key==='Enter') inp.blur(); if(e.key==='Escape'){ inp.value=txt; inp.blur(); } }; };
-    const x=h('button',null,'✕',it); x.type='button'; x.setAttribute('aria-label','Remover: '+txt); x.onclick=()=>{ rasc[k].splice(i,1); montarModal(); }; }
+    sp.onclick=()=>{ const inp=h('input','inp'); inp.value=txt; sp.replaceWith(inp); inp.focus(); const ok=()=>{ const v=inp.value.trim(); if(v) rasc[k][i]=v; montarModal(); }; inp.onblur=ok; inp.onkeydown=e=>{ if(e.key==='Enter') inp.blur(); if(e.key==='Escape'){ e.stopPropagation(); inp.value=txt; inp.blur(); } }; };
+    maisBtn(it,txt,()=>[
+      {rot:'✏️ Editar',ao:()=>sp.onclick()},
+      {rot:'⬆️ Subir',off:i===0,ao:()=>mover(rasc[k],i,-1)},
+      {rot:'⬇️ Descer',off:i===rasc[k].length-1,ao:()=>mover(rasc[k],i,1)},
+      '-',
+      {rot:'🗑️ Excluir',perigo:true,ao:()=>excluirDe(rasc[k],i,'Item')}]); }
   const a=h('div','add',null,s); const inp=h('input','inp',null,a); inp.placeholder=ph; inp.setAttribute('aria-label',nome+': novo item');
   const b=h('button','btn','+ Add',a); b.type='button'; const add=()=>{ const v=inp.value.trim(); if(!v) return; rasc[k].push(v); montarModal(); $('sec-'+cls).querySelector('.add input').focus(); };
   b.onclick=add; inp.onkeydown=e=>{ if(e.key==='Enter') add(); };

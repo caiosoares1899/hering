@@ -14,9 +14,30 @@ await p.selectOption('#f-farol',''); await p.evaluate(()=>document.getElementByI
 await p.locator('.linha',{hasText:'Pedidos'}).click();
 await p.getByLabel('Avanço do epic Monitor de pedidos (%)').fill('90');
 await p.locator('.farois .f-risk').click();
+// ⋯ menu de contexto: excluir com Desfazer, e de novo; botão direito em item de lista; Esc fecha só o menu
+assert.deepEqual(await p.evaluate(()=>{const m=document.getElementById('m-body');return m.scrollWidth<=m.clientWidth;}),true,'ficha sem rolagem lateral');
+const epics=()=>p.locator('#sec-s-epic .ep:not(.ep-novo)');
+assert.equal(await epics().count(),2);
+await p.getByRole('button',{name:'Mais ações: epic Reprocessamento automático'}).click();
+const menu=p.getByRole('menu'); assert.equal(await menu.isVisible(),true);
+const caixa=await menu.boundingBox(); assert.ok(caixa.x>=0 && caixa.x+caixa.width<=w,'menu dentro da tela');
+await p.getByRole('menuitem',{name:'🗑️ Excluir epic'}).click();
+assert.equal(await epics().count(),1,'excluiu o epic');
+await p.getByRole('button',{name:'Desfazer'}).click();
+assert.equal(await epics().count(),2,'Desfazer devolve o epic');
+await p.getByRole('button',{name:'Mais ações: epic Reprocessamento automático'}).click();
+await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowUp');
+await p.getByRole('menuitem',{name:'🗑️ Excluir epic'}).click();
+assert.equal(await epics().count(),1);
+await p.locator('#sec-s-ent .item').first().click({button:'right',position:{x:4,y:4}});
+assert.equal(await p.getByRole('menu').isVisible(),true,'botão direito abre o menu');
+await p.keyboard.press('Escape');
+assert.equal(await p.getByRole('menu').count(),0,'Esc fecha o menu');
+assert.equal(await p.locator('#ov').isHidden(),false,'… e não fecha a ficha');
 if(out) await p.screenshot({path:out+'/demo-modal-'+w+'.png'});
 await p.click('#m-salvar');
 assert.equal(await p.locator('.linha[data-f="risk"]').count(),1);
+assert.match(await p.locator('.linha',{hasText:'Pedidos'}).textContent(),/1 epic ·/,'exclusão vale depois do Salvar');
 // 🎥 Apresentar: o mesmo deck do Radar, lendo o que acabou de ser salvo
 await p.click('#b-apres');
 assert.equal(await p.locator('#ap-conta').textContent(),'1 / 5','consolidado + roadmap + 3 squads');
