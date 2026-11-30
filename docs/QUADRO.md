@@ -16,6 +16,7 @@ Contratos prontos, na ordem. O Caio manda uma linha ("pegue o próximo da sua fi
 
 | Agente | Risco | Tarefa | Contrato |
 |---|---|---|---|
+| Codex | R3 | 🛰️ Radar: aba "Tecnologia" no `okr-dev.html` — editor do acompanhamento de entregas (gestor, responsáveis, ADM fecha) gravando em `kanban/tec_dev`; o Caio decide a ordem na fila | [contrato](ideias/radar-follow-up-tecnologia.md#contrato-para-o-codex-colar-na-janela-dele) |
 | Codex | R3 | 🔍 Revisão cruzada das regras do acompanhamento de Tecnologia (`kanban/tec`, `tec_dev`: gestores, acesso, responsáveis, plano original travado, fechado é final; sala, anotações e agenda da reunião) — só revisar, comentar no PR | [fase 2](ideias/radar-follow-up-tecnologia.md#fase-2--dados-e-regras-30112026-r3) |
 | Antigravity | R3 | 🛡️ `/auditoriaseguranca` do acompanhamento de Tecnologia (leitura restrita de custo/incidentes; ADM só fecha; restauração de backup) | [fase 2](ideias/radar-follow-up-tecnologia.md#fase-2--dados-e-regras-30112026-r3) |
 | Codex | R3 | 🔍 Revisão cruzada do 📝 Minhas notas (canal `eu-{uid}`: terceiro tipo nas regras, ninguém além da dona lê/grava, nem ADM; `notas/{uid}`) — só revisar, comentar no PR | [desenho](ideias/cardume-v0-banco.md#-minhas-notas--o-canal-só-seu-26112026-r3) |
