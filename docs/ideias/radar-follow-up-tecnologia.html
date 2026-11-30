@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar · Acompanhamento de Tecnologia</title>
+<style>
+:root{color-scheme:dark;--bg:#061522;--ink:#e7f5fa;--dim:#a7c6d5;--line:#285064;--cyan:#74eadb;--amber:#ffdb83;--red:#ff9d9f;font:16px/1.45 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:radial-gradient(ellipse at top right,#123b4b,transparent 55%),var(--bg);min-height:100vh}main{max-width:1320px;margin:auto;padding:clamp(16px,4vw,60px)}header,nav,.metrics,.facts{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:18px}h1{font-size:clamp(30px,5vw,62px);line-height:1.08;margin:24px 0 12px;letter-spacing:-.04em}h2{font-size:21px;margin:22px 0 10px}p{color:var(--dim);margin:0 0 20px}.mono,th,.status{font:600 .82rem/1.4 ui-monospace,monospace}header strong,.mono{color:var(--cyan)}button,input,select,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;background:#0d2738;padding:8px 12px;min-height:44px}button,summary{cursor:pointer}button.primary{background:var(--cyan);color:#062329;border-color:var(--cyan);font-weight:700}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}details{border-bottom:1px solid var(--line)}summary{padding:15px 4px;color:var(--ink)}summary::marker{color:var(--cyan)}.row-meta{margin-left:14px;color:var(--dim)}.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;padding:10px 0 18px}label{display:grid;gap:4px;color:var(--dim);font-size:.9rem;min-width:0}textarea{min-height:85px;resize:vertical}fieldset{grid-column:1/-1;border:1px solid var(--line);min-width:0;margin:0;padding:8px 12px}legend{color:var(--cyan)}.scroll{overflow:auto;border-top:1px solid var(--line)}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:13px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--dim)}.status[data-tone="ok"]{color:var(--cyan)}.status[data-tone="watch"]{color:var(--amber)}.status[data-tone="risk"]{color:var(--red)}.metrics,.facts{margin:22px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));border-block:1px solid var(--line);padding:12px 0}.metrics div,.facts div{padding:5px 10px;color:var(--dim)}.metrics strong,.facts strong{display:block;color:var(--ink);font-size:1.4rem}.detail{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px}.detail li{margin:.35em 0;color:var(--dim)}nav{margin-top:24px}.timeline{min-width:690px}.axis,.lane{display:grid;grid-template-columns:190px minmax(0,1fr);align-items:center;border-bottom:1px solid var(--line);padding:10px 0}.track{position:relative;height:38px;background:#112b3a}.months{display:flex;color:var(--dim);text-align:center}.tick{position:absolute;inset-block:0;border-left:1px solid var(--line)}.bar{position:absolute;top:5px;height:22px;border-radius:4px;background:var(--cyan);opacity:.82}.bar[data-tone="watch"]{background:var(--amber)}.bar[data-tone="risk"]{background:var(--red)}.bar.baseline{height:4px;top:31px;background:var(--dim)}.today{position:absolute;top:0;bottom:0;border-left:2px dashed white}.lane small{display:block;color:var(--dim)}[hidden]{display:none!important}@media(max-width:700px){.detail{grid-template-columns:1fr;gap:8px}th,td{padding:8px}.row-meta{display:block;margin:3px 0 0 18px}}
+</style>
+<main>
+<header><strong class="mono">RADAR / TECNOLOGIA</strong><button id="mode" class="primary">Apresentar</button></header>
+<section id="editor"><h1>Acompanhamento de entregas</h1><p>Edite a linha de uma squad e abra a apresentação. Dados fictícios para revisão.</p><div id="rows"></div></section>
+<section id="deck" hidden aria-label="Apresentação de Tecnologia"><div id="slide" tabindex="-1"></div><nav aria-label="Navegação da apresentação"><button id="prev">← Anterior</button><output id="count"></output><button id="next">Próximo →</button></nav></section>
+</main>
+<script>
+'use strict';
+const cycle = {label:'Janeiro de 2027', quarter:'1T27', start:'2027-01-01', end:'2027-04-01', months:[['Janeiro','2027-01-01'],['Fevereiro','2027-02-01'],['Março','2027-03-01']]};
+const status = {ok:'No prazo',watch:'Em atenção',risk:'Crítico'};
+const types = {Run:'Run',Grow:'Grow',Transform:'Transform'};
+const trends = {up:'Melhorou',same:'Estável',down:'Piorou',none:'Sem anterior'};
+const squads = [
+  {name:'Dados e IA', area:'Plataforma', type:'Transform', tone:'ok', trend:'up', decision:'', owner:'Lia Santos', lead:'Ivo Reis', goal:'Publicar a camada de dados de vendas', initiative:'Plataforma de dados', expected:'30% menos retrabalho', actual:'12%', delivery:'82% previsibilidade · 6 dias de lead time', stability:'1 incidente · 5% de falha em mudanças', cost:'40% do orçamento', done:'Contrato de dados publicado', upcoming:'Validar integração com vendas', risks:'Dependência da conciliação', epics:[{name:'Camada de dados de vendas',progress:55,originalStart:'2027-01-04',originalEnd:'2027-02-12',start:'2027-01-04',end:'2027-02-12',tone:'ok'}]},
+  {name:'RetailSync', area:'Loja e Digital', type:'Grow', tone:'watch', trend:'same', decision:'Definir a janela de migração', owner:'Nina Costa', lead:'Leo Matos', goal:'Migrar a integração de lojas', initiative:'Modernização do varejo', expected:'20% menos falhas', actual:'Em medição', delivery:'75% previsibilidade · 8 dias de lead time', stability:'2 incidentes', cost:'64% do orçamento', done:'Repositório de integração criado\nInventário das lojas mapeado', upcoming:'Validar a POC\nTestar o backup', risks:'Backup depende de outro time', epics:[{name:'POC de integração',progress:60,originalStart:'2027-01-11',originalEnd:'2027-02-05',start:'2027-01-11',end:'2027-02-05',tone:'ok'},{name:'Migração das lojas',progress:20,originalStart:'2027-01-25',originalEnd:'2027-02-12',start:'2027-02-05',end:'2027-03-09',tone:'watch'}]},
+  {name:'Portal B2B', area:'Franquia e Multimarca', type:'Run', tone:'risk', trend:'down', decision:'Confirmar responsável pela API', owner:'Bia Luz', lead:'Davi Pires', goal:'Estabilizar a integração de pedidos', initiative:'Operação B2B', expected:'95% de pedidos sincronizados', actual:'87%', delivery:'61% previsibilidade', stability:'3 incidentes', cost:'52% do orçamento', done:'Erros de sincronização catalogados', upcoming:'Liberar correção piloto', risks:'Aprovação da API pendente', epics:[{name:'Sincronização de pedidos',progress:35,originalStart:'2027-01-05',originalEnd:'2027-02-12',start:'2027-01-05',end:'2027-03-05',tone:'risk'}]}
+];
+const get = id => document.getElementById(id);
+function el(tag, content, parent, className) {
+  const node = document.createElement(tag);
+  if (content != null) node.textContent = content;
+  if (className) node.className = className;
+  if (parent) parent.append(node);
+  return node;
+}
+function badge(parent,tone) {
+  const item = el('span',status[tone],parent,'status');
+  item.dataset.tone = tone;
+  return item;
+}
+function field(parent, model, key, label, kind = 'text') {
+  const wrap = el('label',label,parent);
+  const choices = typeof kind === 'object';
+  const input = el(choices ? 'select' : kind === 'textarea' ? 'textarea' : 'input',null,wrap);
+  input.setAttribute('aria-label',label);
+  if (choices) for (const [value,text] of Object.entries(kind)) el('option',text,input).value = value;
+  else if (kind !== 'textarea') input.type = kind;
+  if (kind === 'number') { input.min = 0; input.max = 100; }
+  input.value = model[key];
+  input.addEventListener('input', () => {
+    if (input.validity.valid) model[key] = input.value;
+  });
+  return input;
+}
+const squadFields = [['name','Squad'],['area','Área'],['type','Tipo',types],['tone','Farol',status],['trend','Tendência',trends],['decision','Decisão pendente'],['owner','PO / PM'],['lead','Tech lead'],['goal','Objetivo'],['initiative','Iniciativa'],['expected','Valor esperado'],['actual','Valor realizado'],['delivery','Entrega'],['stability','Estabilidade'],['cost','Custo'],['done','Entregas do período','textarea'],['upcoming','Próximas entregas','textarea'],['risks','Riscos, bloqueios e decisões','textarea']];
+const epicFields = [['name','Epic'],['progress','Avanço (%)','number'],['originalStart','Início planejado','date'],['originalEnd','Fim planejado','date'],['start','Início atual','date'],['end','Fim atual','date'],['tone','Farol do epic',status]];
+for (const squad of squads) {
+  const row = el('details',null,get('rows'));
+  const summary = el('summary',null,row);
+  const title = el('strong',squad.name,summary);
+  const meta = el('span',squad.area,summary,'row-meta');
+  const tone = badge(summary,squad.tone);
+  tone.classList.add('row-meta');
+  const form = el('div',null,row,'form-grid');
+  for (const [key,label,kind] of squadFields) field(form,squad,key,label,kind);
+  form.addEventListener('input',() => {
+    title.textContent = squad.name;
+    meta.textContent = squad.area;
+    tone.textContent = status[squad.tone];
+    tone.dataset.tone = squad.tone;
+  });
+  for (const [index,epic] of squad.epics.entries()) {
+    const group = el('fieldset',null,form);
+    el('legend','Epic ' + (index + 1),group);
+    const grid = el('div',null,group,'form-grid');
+    for (const [key,label,kind] of epicFields) field(grid,epic,key,label,kind);
+  }
+}
+function table(parent, headers, rows) {
+  const scroll = el('div',null,parent,'scroll');
+  const table = el('table',null,scroll);
+  const heading = el('tr',null,el('thead',null,table));
+  for (const header of headers) el('th',header,heading).scope = 'col';
+  const body = el('tbody',null,table);
+  for (const row of rows) {
+    const tr = el('tr',null,body);
+    for (const value of row) {
+      const cell = el('td',null,tr);
+      if (typeof value === 'object') badge(cell,value.tone);
+      else cell.textContent = value || '—';
+    }
+  }
+}
+function facts(parent, entries, className='facts') {
+  const line = el('div',null,parent,className);
+  for (const [label,value] of entries) {
+    const item = el('div',label,line);
+    el('strong',String(value || value === 0 ? value : '—'),item);
+  }
+}
+function consolidated(root) {
+  el('h1','Visão consolidada',root);
+  el('p',cycle.label,root);
+  facts(root,[['Squads',squads.length],...Object.entries(status).map(([tone,label])=>[label,squads.filter(s=>s.tone===tone).length])],'metrics');
+  table(root,['Área','Squad','Epic principal','Tipo','Farol','Tendência','Decisão'],squads.map(s=>[s.area,s.name,s.epics[0]?.name,s.type,{tone:s.tone},trends[s.trend],s.decision]));
+}
+const date = new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'2-digit',timeZone:'UTC'});
+const fmt = value => value ? date.format(new Date(value+'T00:00:00Z')) : '—';
+const start = Date.parse(cycle.start), end = Date.parse(cycle.end);
+const percent = value => (Date.parse(value)-start)*100/(end-start);
+function bar(track, from, to, tone, baseline) {
+  const left=Math.max(0,percent(from)), right=Math.min(100,percent(to)+100*86400000/(end-start));
+  if (!(right>left)) return;
+  const item=el('span',null,track,baseline?'bar baseline':'bar');
+  item.style.left=left+'%';
+  item.style.width=(right-left)+'%';
+  if (tone) item.dataset.tone=tone;
+}
+function roadmap(root) {
+  el('h1','Roadmap · '+cycle.quarter,root);
+  el('p','Barra colorida: previsão atual. Traço claro: plano original.',root);
+  const road=el('div',null,el('div',null,root,'scroll'),'timeline');
+  const axis=el('div',null,road,'axis');
+  el('strong','Área / epic',axis);
+  const months=el('div',null,axis,'months');
+  cycle.months.forEach(([label,from],i)=>{
+    const to=cycle.months[i+1]?.[1] || cycle.end;
+    el('span',label,months).style.width=(percent(to)-percent(from))+'%';
+  });
+  const today=(Date.now()-start)*100/(end-start);
+  if(today>=0 && today<100) el('p','Linha tracejada: hoje.',root);
+  for (const [index, area] of [...new Set(squads.map(s=>s.area))].entries()) {
+    const group=el('div',null,road);
+    group.setAttribute('role','group');
+    const areaLabel=el('h2',area,group);
+    areaLabel.id='area-'+index;
+    group.setAttribute('aria-labelledby',areaLabel.id);
+    for (const squad of squads.filter(s=>s.area===area)) for (const epic of squad.epics) {
+      const lane=el('div',null,group,'lane');
+      const label=el('div',epic.name,lane);
+      el('small',squad.name+' · '+status[epic.tone],label);
+      el('small','Atual '+fmt(epic.start)+' a '+fmt(epic.end)+' · plano '+fmt(epic.originalStart)+' a '+fmt(epic.originalEnd),label);
+      const track=el('div',null,lane,'track');
+      track.setAttribute('aria-hidden','true');
+      for (const [,from] of cycle.months.slice(1)) el('span',null,track,'tick').style.left=percent(from)+'%';
+      bar(track,epic.start,epic.end,epic.tone,false);
+      bar(track,epic.originalStart,epic.originalEnd,null,true);
+      if(today>=0 && today<100) el('span',null,track,'today').style.left=today+'%';
+    }
+  }
+}
+function detail(root,squad) {
+  el('h1',squad.name,root);
+  badge(root,squad.tone);
+  el('p',[squad.area,squad.owner,squad.lead,cycle.label].filter(Boolean).join(' · '),root);
+  facts(root,[['Objetivo',squad.goal],['Iniciativa',squad.initiative],['Tipo',squad.type],['Valor esperado',squad.expected],['Valor realizado',squad.actual]]);
+  const layout=el('div',null,root,'detail');
+  const left=el('section',null,layout);
+  el('h2','Epics em andamento',left);
+  table(left,['Epic','Avanço','Previsto','Atual','Farol'],squad.epics.map(e=>[e.name,e.progress===''?'—':e.progress+'%',fmt(e.originalEnd),fmt(e.end),{tone:e.tone}]));
+  facts(left,[['Entrega',squad.delivery],['Estabilidade',squad.stability],['Custo',squad.cost]]);
+  const right=el('section',null,layout);
+  for (const [label,value] of [['Entregas do período',squad.done],['Próximas entregas',squad.upcoming],['Riscos, bloqueios e decisões',[squad.risks,squad.decision].filter(Boolean).join('\n')]]) {
+    el('h2',label,right);
+    const list=el('ul',null,right);
+    for (const line of value.split('\n').map(text=>text.trim()).filter(Boolean)) el('li',line,list);
+    if (!list.children.length) el('li','Sem registros',list);
+  }
+}
+let index=0;
+function render() {
+  const root=get('slide');
+  root.replaceChildren();
+  if(index===0) consolidated(root);
+  else if(index===1) roadmap(root);
+  else detail(root,squads[index-2]);
+  get('count').textContent=(index+1)+' / '+(squads.length+2);
+  get('prev').disabled=index===0;
+  get('next').disabled=index===squads.length+1;
+  const heading=root.querySelector('h1');
+  heading.tabIndex=-1;
+  heading.focus({preventScroll:true});
+}
+function move(offset) {
+  const next=index+offset;
+  if(next<0 || next>=squads.length+2) return;
+  index=next;
+  render();
+}
+get('mode').addEventListener('click',()=>{
+  const show=get('deck').hidden;
+  get('editor').hidden=show;
+  get('deck').hidden=!show;
+  get('mode').textContent=show?'Voltar à edição':'Apresentar';
+  if(show) { index=0; render(); }
+});
+get('prev').addEventListener('click',()=>move(-1));
+get('next').addEventListener('click',()=>move(1));
+document.addEventListener('keydown',event=>{
+  if(get('deck').hidden || event.altKey || event.ctrlKey || event.metaKey) return;
+  if(event.key==='ArrowLeft' || event.key==='ArrowRight') {
+    event.preventDefault();
+    move(event.key==='ArrowLeft'?-1:1);
+  }
+});
+</script>
+</html>
