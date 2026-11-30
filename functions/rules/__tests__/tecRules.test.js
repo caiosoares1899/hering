@@ -89,6 +89,8 @@ for (const no of ['tec', 'tec_dev']) {
     assert.equal(up(A.pri, { 'relatorios/p2/retailsync/xss': '<b>' }), false, 'campo fora do modelo (no relatório)');
     assert.equal(up(A.pri, { 'relatorios/p2/retailsync/info/xss': '<b>' }), false, 'campo fora do modelo (em info)');
     assert.equal(grava('relatorios/p2/retailsync/info/farol', A.pri, 'verde'), false, 'farol fora da lista');
+    assert.equal(grava('relatorios/p2/retailsync/info/farol', A.pri, 'block'), true, 'farol Impedido (block, 30/11/2026)');
+    assert.equal(grava('relatorios/p2/retailsync/epics/e2/farol', A.pri, 'block'), true, 'epic Impedido');
     assert.equal(grava('relatorios/p2/retailsync/info/decisao', A.pri, 'x'.repeat(201)), false, 'texto longo demais');
     assert.equal(grava('relatorios/p2/retailsync/info/custo', A.pri, { usado: 64, avanco: 55 }), true, 'métrica estruturada');
     assert.equal(grava('relatorios/p2/retailsync/info/custo', A.pri, { usado: 64, avanco: 55, anterior: 70 }), false, '"anterior" não se digita (é calculado do período anterior)');

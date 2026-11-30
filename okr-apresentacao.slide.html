@@ -781,7 +781,7 @@ body.live-palco-limpo :is(#live-box,#live-passador,#live-toast,#notes-fab,#notes
   --tc-grade:rgba(16,41,74,.09);
   --tc-grade2:rgba(16,41,74,.22);
   --tc-ok:#1f8a55; --tc-watch:#d39a00; --tc-risk:#c2363a;
-  --tc-ok-txt:#16673f; --tc-watch-txt:#7a5600; --tc-risk-txt:#a12a2e;   /* rótulos de farol em texto: contraste AA sobre o papel */
+  --tc-ok-txt:#16673f; --tc-watch-txt:#7a5600; --tc-risk-txt:#a12a2e; --tc-block:#6b3fa0; --tc-block-txt:#55307f;   /* Impedido (30/11): roxo, distinto do vermelho */   /* rótulos de farol em texto: contraste AA sobre o papel */
   --tc-plano:#8a99aa;      /* traço do plano original */
   --tc-serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;   /* números grandes = sondagens da carta */
   --tc-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;                     /* só datas, % e marcas da régua */
@@ -811,6 +811,8 @@ body.live-palco-limpo :is(#live-box,#live-passador,#live-toast,#notes-fab,#notes
 .tc-farol[data-f="ok"]{color:var(--tc-ok-txt);} .tc-farol[data-f="ok"] i{background:var(--tc-ok);}
 .tc-farol[data-f="watch"]{color:var(--tc-watch-txt);} .tc-farol[data-f="watch"] i{background:var(--tc-watch);}
 .tc-farol[data-f="risk"]{color:var(--tc-risk-txt);} .tc-farol[data-f="risk"] i{background:var(--tc-risk);}
+.tc-farol:not([data-f="ok"]):not([data-f="watch"]):not([data-f="risk"]):not([data-f="block"]){color:var(--tc-tinta3);font-weight:400;} .tc-farol:not([data-f="ok"]):not([data-f="watch"]):not([data-f="risk"]):not([data-f="block"]) i{background:transparent;}
+.tc-farol[data-f="block"]{color:var(--tc-block-txt);} .tc-farol[data-f="block"] i{background:var(--tc-block);}
 /* Selo do squad (protagonista do slide de detalhe): bloco cheio na cor do farol, como nos modelos */
 .tc-selo{padding:calc(var(--u)*.7) calc(var(--u)*1.6);border-radius:calc(var(--u)*.45);color:#fbfcfd;font-weight:700;font-size:calc(var(--u)*1.25);white-space:nowrap;}
 .tc-selo[data-f="ok"]{background:var(--tc-ok);} .tc-selo[data-f="watch"]{background:var(--tc-watch);color:var(--tc-tinta);} .tc-selo[data-f="risk"]{background:var(--tc-risk);}
@@ -852,6 +854,7 @@ body.live-palco-limpo :is(#live-box,#live-passador,#live-toast,#notes-fab,#notes
 .tc-legenda{display:flex;gap:calc(var(--u)*2.4);align-items:center;flex-wrap:wrap;color:var(--tc-tinta2);font-size:calc(var(--u)*1);}
 .tc-legenda span{display:inline-flex;align-items:center;gap:calc(var(--u)*.6);}
 .tc-legenda i{display:inline-block;width:calc(var(--u)*2.4);height:calc(var(--u)*1);border-radius:2px;}
+.tc-selo[data-f="block"],.tc-cont [data-f="block"] b,.tc-barra[data-f="block"],.tc-legenda i.l-block{background:var(--tc-block);color:#fbfcfd;}
 .tc-legenda i.l-ok{background:var(--tc-ok);} .tc-legenda i.l-watch{background:var(--tc-watch);} .tc-legenda i.l-risk{background:var(--tc-risk);}
 .tc-legenda i.l-plano{height:calc(var(--u)*.32);background:var(--tc-plano);}
 
@@ -900,7 +903,10 @@ body.live-palco-limpo :is(#live-box,#live-passador,#live-toast,#notes-fab,#notes
 body.modo-tec #tb-filter, body.modo-tec #tb-filter-torre{display:none !important;}
 body.modo-tec .slide{padding:0;}
 .tec-motor{position:absolute;inset:0;display:grid;place-items:center;padding:clamp(8px,1.2vw,20px);container-type:size;}
-.tec-motor .tec-stage{width:min(100cqw,calc(100cqh*16/9));container-type:inline-size;}
+.tec-motor .tec-stage{width:min(100cqw,calc(100cqh*16/9));container-type:inline-size;box-shadow:none;border-radius:0;}
+/* Papel de ponta a ponta (pedido do Caio, 30/11): a área do slide inteira é papel — nada de "um slide em cima do outro" sobre o fundo escuro */
+body.modo-tec #slides, body.modo-tec .slide{background:#f4f7fa;}
+body.modo-tec .tec-motor{padding:0;}
 @media (max-width:700px){ body.modo-tec .slide{overflow-y:auto;} .tec-motor{position:static;display:block;container-type:normal;padding:8px;} .tec-motor .tec-stage{width:100%;} }
 </style>
 </head>
@@ -1227,7 +1233,7 @@ let _tecCfg = null, _tecPeriodos = null, _tecRel = null, _tecRelAnt = null, _tec
 const _tecSouGestor = () => { const u = window._currentUser; if(!u) return false; if(String(u.email||'').toLowerCase() === 'caio.soares@ciahering.com.br') return true; return !!(_tecCfg && _tecCfg.gestores && _tecCfg.gestores[u.uid] === true); };
 const _TEC = (function(){
 const pctTxt = v => v == null ? '—' : v + '%';   // métrica sem valor vira "—", nunca "null%"
-const FAROL = {ok:'No prazo', watch:'Atenção', risk:'Crítico'};
+const FAROL = {ok:'No prazo', watch:'Atenção', risk:'Crítico', block:'Impedido'};
 const TIPO = {Run:'Run', Grow:'Grow', Transform:'Transform'};
 const TEND = {up:'▲ melhorou', same:'► estável', down:'▼ piorou', none:'— sem anterior'};
 // ════════ DECK (funções puras do estado → nós; nada global além do que recebem) ════════
@@ -1236,7 +1242,7 @@ const hojeISO = (() => { const q = new URLSearchParams(location.search).get('hoj
 const ms = iso => Date.parse(iso + 'T00:00:00Z');
 const ddmm = iso => iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) : '—';
 function h(tag, cls, txt, pai) { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; if (pai) pai.append(n); return n; }
-function farol(f, pai) { const s = h('span', 'tc-farol', null, pai); s.dataset.f = f; h('i', null, null, s).setAttribute('aria-hidden', 'true'); s.append(FAROL[f] || '—'); return s; }
+function farol(f, pai) { const s = h('span', 'tc-farol', null, pai); s.dataset.f = f; h('i', null, null, s).setAttribute('aria-hidden', 'true'); s.append(FAROL[f] || 'sem relatório'); return s; }   // sem farol: texto apagado e anel vazio (não parece farol)
 function moldura(est, titulo, sub) {
   const sl = h('article', 'tec-slide');
   const topo = h('div', 'tc-topo', null, sl);
@@ -1248,14 +1254,14 @@ function moldura(est, titulo, sub) {
   if (sub) h('p', 'tc-sub', sub, bloco);
   return { sl, titulo: t };
 }
-function nota(sl, esq) { const n = h('div', 'tc-nota', null, sl); h('span', null, esq, n); h('span', null, 'Valores ilustrativos', n); }
+function nota(sl, esq) { const n = h('div', 'tc-nota', null, sl); h('span', null, esq, n); }   // no motor os dados são reais: sem "Valores ilustrativos" (só no protótipo)
 
 function slideConsolidado(est) {
-  const { sl } = moldura(est, 'Visão consolidada dos squads', est.periodo.intervalo);
+  const { sl } = moldura(est, 'Visão consolidada das squads', est.periodo.intervalo);
   const cont = h('div', 'tc-cont', null, sl);
   const c = (n, rot, f) => { const d = h('div', null, null, cont); if (f) d.dataset.f = f; h('b', null, String(n), d); d.append(rot); };
   c(est.squads.length, 'squads');
-  for (const f of ['ok', 'watch', 'risk']) c(est.squads.filter(s => s.farol === f).length, f === 'ok' ? 'no prazo' : f === 'watch' ? 'em atenção' : 'crítico', f);
+  for (const f of ['ok', 'watch', 'risk', 'block']) c(est.squads.filter(s => s.farol === f).length, f === 'ok' ? 'no prazo' : f === 'watch' ? 'em atenção' : f === 'risk' ? 'crítico' : 'impedido', f);
   const rolar = h('div', 'tc-rolar', null, sl);
   const tab = h('table', 'tc-tab', null, rolar);
   const cab = h('tr', null, null, h('thead', null, null, tab));
@@ -1313,7 +1319,7 @@ function slideRoadmap(est) {
   });
   road.setAttribute('aria-label', 'Linha do tempo do ' + p.trimestre + '. ' + resumo.join('. '));
   const leg = h('div', 'tc-legenda', null, sl);
-  for (const [cls, rot] of [['l-ok', 'No prazo'], ['l-watch', 'Atenção'], ['l-risk', 'Crítico'], ['l-plano', 'Plano original']]) { const s = h('span', null, null, leg); h('i', cls, null, s); s.append(rot); }
+  for (const [cls, rot] of [['l-ok', 'No prazo'], ['l-watch', 'Atenção'], ['l-risk', 'Crítico'], ['l-block', 'Impedido'], ['l-plano', 'Plano original']]) { const s = h('span', null, null, leg); h('i', cls, null, s); s.append(rot); }
   if (!mostraHoje) h('span', null, 'Hoje (' + ddmm(hojeISO) + ') fora do trimestre', leg);
   nota(sl, 'Barra: previsão atual, na cor do farol do epic. Traço: plano original. Grade: semanas (segundas-feiras).');
   return sl;
@@ -1380,7 +1386,7 @@ function _tecPeriodoView(p){
     inicio: d(0), fim: d(3), meses: [0,1,2].map(m => [_TEC_MESES[(q*3+m)%12], d(m)]) };
 }
 function _tecEstado(){
-  const per = (_tecPeriodos||{})[_tecPerAtual], rank = {ok:0, watch:1, risk:2};
+  const per = (_tecPeriodos||{})[_tecPerAtual], rank = {ok:0, watch:1, risk:2, block:3};   // Impedido é o pior estado na tendência
   const squads = Object.entries((_tecCfg && _tecCfg.squads) || {}).filter(([,x]) => x && x.ativo !== false).map(([id, x]) => {
     const i = ((_tecRel||{})[id]||{}).info || {}, a = ((_tecRelAnt||{})[id]||{}).info || null, ep = ((_tecRel||{})[id]||{}).epics || {};
     const tend = !a || !(i.farol in rank) || !(a.farol in rank) ? 'none' : rank[i.farol] < rank[a.farol] ? 'up' : rank[i.farol] > rank[a.farol] ? 'down' : 'same';

@@ -24,6 +24,13 @@ completo, incluindo commits antigos sem PR/descrição detalhada).
 
 ## kanban.html (produção)
 
+### SÓ DEV — 🛰️ Tecnologia: farol Impedido, apresentação em papel de ponta a ponta e "a squad" (regras kanban/tec + okr-apresentacao.slide.html; deck no ar no merge, regras depois do deploy) — 2026-11-30
+
+- **Farol "Impedido"** (`block`, pedido do Caio): roxo, o pior estado na tendência (Crítico → Impedido = ▼ piorou), contador próprio no consolidado, legenda e barra no roadmap. Regras de `kanban/tec`/`tec_dev` passam a aceitar `block` no farol da squad e do epic (só acrescenta; deploy de regras).
+- **Apresentação em papel de ponta a ponta:** a área do slide inteira é papel, sem o slide "em cima" do fundo escuro; palco sem sombra nem cantos. Squad sem relatório aparece como "sem relatório" em cinza (antes, uma bolinha escura que parecia farol); sem "Valores ilustrativos" no rodapé (os dados são reais).
+- **"A squad" no feminino** na apresentação de Tecnologia ("Visão consolidada das squads"). Maré e Painel não mudaram.
+- Testes: `tecRules.test.js` (Impedido; sabotagem contra as regras da main falha) e `test_apresentacao_tecnologia.js` (Impedido, papel, OKR idêntico à main).
+
 ### 🛰️ Radar: aba Tecnologia mais clara — período no topo, squads por área, farol com cor, Salvar sempre à vista (/melhoriauiux, SÓ DEV, okr v2.160) — 2026-11-30
 
 - **Antes:** doze caixas iguais empilhadas, com as ferramentas do gestor ANTES das squads; farol só em texto; área repetida em cada squad; campos longos cortados ("Priscila / Fernando Batis…"); cada métrica numa linha inteira; cada epic com 7 campos abertos ("Epic e1"); Salvar pequeno no pé de um formulário de 4,5 mil px no celular; salvar fechava tudo.
