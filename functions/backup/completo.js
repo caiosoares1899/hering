@@ -31,6 +31,7 @@ const PREFIXO = 'backups-completos';
 // Nós de `kanban/` copiados como estão (menos o que `filtros` tira). `diario:true` = entra também no backup diário.
 const NOS_GLOBAIS = [
   { no: 'okr', diario: true },               // Radar: objetivos, marcos, gerências, mural, calendário, notas, agente_chat, snapshots
+  { no: 'tec', diario: true },               // 🛰️ Radar · acompanhamento de Tecnologia (config, períodos, relatórios); o tec_dev fica de fora, como os outros _dev
   { no: 'metas_digital', diario: true },     // 🐟 Metas
   { no: 'metas_squads', diario: true },
   { no: 'metas_log', diario: true },

@@ -54,8 +54,57 @@ No protótipo, cada área tem uma squad de exemplo. Em "Cross" e "Sistemas inter
 ## Sequência (uma fase por vez, com aprovação do Caio entre elas)
 
 1. **Protótipo visual** (este, em `docs/ideias/`): o Caio aprova as capturas.
-2. **Modelo de dados e regras** (R3, pelo plano do Codex abaixo): nó por período e squad, baseline × atual, fechamento, permissões de Caio e Rafael. Tudo no simulador **antes** de qualquer tela.
+2. **Modelo de dados e regras** (R3; feito em 30/11, seção "Fase 2" acima): nó por período e squad, baseline × atual, fechamento, permissões de Caio e Rafael. Tudo no simulador **antes** de qualquer tela.
 3. **Deck no motor:** o deck `tec` entra na `okr-apresentacao.slide.html` com o deck de OKR **intocado**. Essa página não tem par -dev e publica no merge, então entra atrás de um parâmetro (`?deck=tecnologia`) e com teste do deck de OKR inalterado. O editor vai para o `okr-dev` (torre de Tecnologia).
+
+## Fase 2 — dados e regras (30/11/2026, R3)
+
+**Decisões do Caio:**
+
+| # | Decisão |
+|---|---|
+| T3 | **Edição:** os responsáveis de cada squad editam a squad deles. Os **gestores de Tecnologia** (Caio e Rafael) editam todas e cuidam da configuração e dos períodos. |
+| T4 | **Leitura:** Tecnologia + diretoria. Só lê quem está na lista `acesso` e os gestores. Não é aberto à empresa toda. |
+| T5 | **Cadência:** em aberto. O gestor cria cada período com início e fim livres; nada no modelo pressupõe quinzena ou mês. |
+| T6 | **Fechamento:** qualquer ADM fecha o período. É a única permissão do ADM, que não lê relatório. **Fechado é final:** ninguém edita, reabre ou apaga, nem gestor nem ADM. |
+
+**Nós** (`kanban/tec` no prod, `kanban/tec_dev` nas páginas -dev; mesmas regras, conferidas por teste; só o `tec` vai para o backup diário):
+```
+tec/config/gestores/{uid}: true            só gestor grava (semente: o e-mail do Caio vale sem estar na lista)
+tec/config/acesso/{uid}: true              quem lê; só gestor grava
+tec/config/editores/{squad}/{uid}: true    responsáveis; exige acesso/{uid} e a squad existir
+tec/config/squads/{squad}: {nome, area, ordem?, ativo?}
+tec/periodos/{per}: {rotulo, inicio, fim, anterior?, status: aberto|fechado, criadoPor, criadoEm, fechadoPor?, fechadoEm?}
+tec/relatorios/{per}/{squad}: {farol, tipo, decisao, po, techLead, objetivo, iniciativa, valorEsperado, valorRealizado,
+    entrega{previsib, leadTime}, estabilidade{incidentes, falhaMudanca}, custo{usado, avanco},
+    entregas[], proximas[], riscos[], epics/{eN}{nome, avanco, planoIni, planoFim, ini, fim, farol}, atualizadoPor, atualizadoEm}
+```
+
+**Travas** (cada uma com caso no `functions/rules/__tests__/tecRules.test.js`):
+- **Permissão só nos campos:** um `set` no relatório inteiro é recusado. O cliente grava com `update` multi-caminho nos filhos.
+- **Epics:** o responsável cria e atualiza, mas **não apaga**. Só o gestor apaga.
+- **Plano original (`planoIni`/`planoFim`):**
+  - se o epic existe no período `anterior`, o plano tem de ser igual ao de lá;
+  - se não existe, é definido na criação e fica imutável;
+  - apagar só o campo também é recusado;
+  - o gestor replaneja.
+- **Período:** só o gestor cria e edita, e só enquanto aberto. Nunca se apaga. `anterior` tem de apontar para um período fechado. Fechar é só `aberto → fechado`, sem mexer em mais nada, e com `fechadoPor` = quem fecha.
+- **Formato:** id de squad e de período em `[a-z0-9_-]`, epic `e0`–`e99`, listas com até 100 itens de até 200 caracteres, % de 0 a 100 e campo estranho recusado.
+
+**Sabotagem:** 13 versões das regras, cada uma sem uma das travas, rodadas contra o teste.
+- **10 derrubam o teste.**
+- **3 não derrubam porque outra cláusula também barra** (segunda camada, mantida de propósito):
+  - apagar período: o valor novo também precisa ter status "aberto";
+  - campo estranho no relatório: nenhuma regra dá permissão a campo fora do modelo;
+  - apagar só o `planoFim`: a comparação `planoIni <= planoFim` falha.
+
+**Calculado, não gravado:** a **tendência** (farol contra o período anterior; o 1º período mostra "sem anterior") e o **"ant."** das métricas (previsibilidade e incidentes do relatório da mesma squad no período `anterior`). No protótipo eles ainda aparecem como campos só para ilustrar.
+
+**Para a fase 3 (deck no motor):**
+- Com leitura restrita, quem está na sala ao vivo precisa estar em `acesso`.
+- Um erro de permissão no ouvinte do deck `tec` **não** pode disparar `_okrDenyAccess` (a tela inteira de "sem permissão") para quem só usa o deck de OKR.
+- O visualizador externo (`painel_viewers`) fica fora: as regras exigem conta Google @ciahering em tudo.
+- A restauração de backup (🛟, só ADM) devolve a config inteira do `tec`. Restaurar um backup antigo pode trazer de volta um acesso já revogado. Vale conferir a lista `acesso` depois de restaurar.
 
 ## Integração proposta ao Claude
 
