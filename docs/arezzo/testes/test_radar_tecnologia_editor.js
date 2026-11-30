@@ -101,6 +101,46 @@ const sai=async (p,loc)=>{ await loc.press('Tab'); await p.waitForTimeout(250); 
     }
     console.log('✅ Gestão vazia e preenchida, 1280/390 px, três temas e foco por teclado.');
 
+    const nav=await abrir(browser,'gestor');
+    const pnl=painel(nav.p), seletor=pnl.getByLabel('Período',{exact:true});
+    await seletor.selectOption('jan');
+    await pnl.locator('.okr-tec-per').filter({hasText:/🔒 Fechado$/}).waitFor();
+    assert.equal(new URL(nav.p.url()).searchParams.get('per'),'jan','o endereço acompanha o seletor');
+    await pnl.locator('details[data-k="gestao"] summary').click();
+    await pnl.getByRole('button',{name:/Período atual/}).click();
+    await pnl.locator('.okr-tec-per').filter({hasText:/Em preenchimento$/}).waitFor();
+    assert.equal(new URL(nav.p.url()).searchParams.get('per'),'fev','o endereço acompanha a Gestão');
+    assert.equal(new URL(nav.p.url()).searchParams.get('torre'),'digital','mantém os parâmetros do Radar');
+    await seletor.selectOption('jan');
+    await pnl.locator('.okr-tec-per').filter({hasText:/🔒 Fechado$/}).waitFor();
+    await nav.p.reload({waitUntil:'domcontentloaded'});
+    await nav.p.waitForFunction(()=>!!window.__authCb);
+    await nav.p.evaluate(()=>window.__authCb({uid:'gestor',email:'gestor@ciahering.com.br',displayName:'gestor',providerData:[{providerId:'google.com'}]}));
+    await seletor.waitFor();
+    assert.equal(await seletor.inputValue(),'jan','recarregar mantém o período escolhido');
+    await validar(nav.p,'gestor',0);
+    await nav.ctx.close();
+
+
+    // O botão de repetir envia o mesmo ID e seleciona o período quando a tentativa funciona.
+    const tent=await abrir(browser,'gestor',undefined,data=>{ data.kanban.tec_dev.periodos={}; });
+    const pTent=painel(tent.p);
+    await tent.p.evaluate(base=>{ window.__denySet=(p,v)=>p===base&&Object.keys(v).some(k=>k.startsWith('periodos/p-')); },base);
+    await pTent.getByRole('button',{name:'＋ Período'}).click();
+    await pTent.getByLabel('Rótulo do período',{exact:true}).fill('Período para repetir');
+    await pTent.getByRole('button',{name:'Criar período'}).click();
+    const repetir=pTent.getByRole('button',{name:'tentar de novo'});
+    await repetir.waitFor();
+    await tent.p.evaluate(()=>{ delete window.__denySet; });
+    await repetir.click();
+    const periodoRep=pTent.getByLabel('Período',{exact:true});
+    await periodoRep.getByText('Período para repetir · Aberto',{exact:true}).waitFor({state:'attached'});
+    const [primeira,segunda]=await validar(tent.p,'gestor',2);
+    const chave=Object.keys(primeira.v)[0];
+    assert.deepEqual(segunda.v,primeira.v,'a nova tentativa preserva o ID e os dados');
+    assert.equal(await periodoRep.inputValue(),chave.split('/')[1]);
+    await tent.ctx.close();
+
     // ── Gestor: Gestão numa tela só ──
     const g=await abrir(browser,'gestor');
     const pg=painel(g.p);
@@ -122,8 +162,21 @@ const sai=async (p,loc)=>{ await loc.press('Tab'); await p.waitForTimeout(250); 
     await pg.getByLabel('Fim do período',{exact:true}).fill('2027-02-28');
     assert.match(await pg.getByLabel('Fim do período',{exact:true}).evaluate(n=>n.validationMessage),/posterior/);
     await pg.getByLabel('Fim do período',{exact:true}).fill('2027-03-20');
-    await pg.getByRole('button',{name:'Criar período'}).click();
+    await g.p.evaluate(base=>{
+      const atualizar=window._update;
+      const espera=new Promise(resolve=>{window.__liberarCriacao=resolve;});
+      window._update=async (ref,mapa)=>{
+        if(ref.p===base&&Object.keys(mapa).some(k=>k.startsWith('periodos/p-'))) await espera;
+        return atualizar(ref,mapa);
+      };
+    },base);
+    const criar=pg.getByRole('button',{name:'Criar período'});
+    await criar.dblclick();
+    assert.equal(await criar.isDisabled(),true,'criação fica desabilitada enquanto a escrita está pendente');
+    await g.p.evaluate(()=>window.__liberarCriacao());
     await pg.getByLabel('Período',{exact:true}).getByText('Período novo · Aberto',{exact:true}).waitFor({state:'attached'});
+    const gravacoesPeriodo=(await escritasDe(g.p)).filter(w=>Object.keys(w.v).some(k=>k.startsWith('periodos/p-')));
+    assert.equal(gravacoesPeriodo.length,1,'clique duplo em Criar período dispara uma única gravação');
     await g.p.evaluate(()=>{ document.querySelector('details[data-k="gestao"]').open=true; }); await g.p.waitForTimeout(300);
     const rot=pg.getByLabel('Rótulo',{exact:true}); await rot.fill('Período revisado'); await sai(g.p,rot);
     const gw=await validar(g.p,'gestor',5);
@@ -243,9 +296,17 @@ const sai=async (p,loc)=>{ await loc.press('Tab'); await p.waitForTimeout(250); 
     // ── ADM sem acesso: só fecha (sem lista) ──
     const a=await abrir(browser,'adm');
     assert.equal(await painel(a.p).locator('.okr-tec-row').count(),0);
+    await a.p.evaluate(base=>{ window.__setDelay=p=>p===base+'/periodos/fev'?1200:0; },base);
     await a.p.getByRole('button',{name:'Fechar período'}).click();
     await a.p.locator('#_uimp-ok').click();
+    await a.p.waitForFunction(base=>window.__log.some(([op,path])=>op==='set'&&path===base+'/periodos/fev'),base);
+    const aPeriodo=painel(a.p).getByLabel('Período',{exact:true});
+    await aPeriodo.selectOption('jan');
+    assert.equal(await aPeriodo.inputValue(),'fev','a troca durante o fechamento deve manter a seleção anterior');
     await painel(a.p).locator('.okr-tec-per').filter({hasText:/🔒 Fechado$/}).waitFor();
+    assert.equal(await aPeriodo.inputValue(),'fev','mostra o período que acabou de fechar');
+    await aPeriodo.selectOption('jan');
+    await a.p.waitForFunction(()=>new URLSearchParams(location.search).get('per')==='jan');
     const [close]=await validar(a.p,'adm',1);
     assert.equal(close.v.status,'fechado'); assert.equal(close.v.fechadoPor,'adm');
     await a.ctx.close();

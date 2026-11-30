@@ -2356,7 +2356,7 @@ body:has(.pc-modal-ov.open) .toast.okr-tec-toast-acao{bottom:84px}
   </div>
 </div>
 
-<div class="version">v2.164 · okr-dev</div>
+<div class="version">v2.165 · okr-dev</div>
 
 <!-- FIREBASE SDK -->
 <script type="module">
@@ -4244,6 +4244,12 @@ const OkrTec = (()=>{
     }
     tab.hidden=false; espBtn.hidden=false;
   }
+  function selecionarPeriodo(s,id){
+    if(!valido(s) || s.salvando || !s.periodos[id]) return false;
+    s.per=id;
+    abrir();
+    return true;
+  }
   async function abrir(){
     const s=sessao;
     if(!s || tab.hidden || s.salvando) return;
@@ -4259,6 +4265,15 @@ const OkrTec = (()=>{
       const anterior=s.periodos[s.per]?.anterior;
       const [rel,ant]=s.config && s.per ? await Promise.all([get('relatorios/'+s.per),anterior?get('relatorios/'+anterior):{}]) : [{},{}];
       if(!valido(s)||s.req!==req) return;
+      if(!host.hidden){
+        const u=new URL(location.href);
+        if(!u.searchParams.has('okr') || u.searchParams.get('okr')==='tecnologia'){
+          u.searchParams.set('okr','tecnologia');
+          if(s.per) u.searchParams.set('per',s.per);
+          else u.searchParams.delete('per');
+          try{ if(u.href!==location.href) history.replaceState(history.state,'',u); }catch(e){}
+        }
+      }
       s.rel=rel; s.anterior=ant; render(s);
     }catch(err){
       if(!valido(s)||s.req!==req) return;
@@ -4279,7 +4294,7 @@ const OkrTec = (()=>{
   // assim gestor e responsável mexendo em campos diferentes não se sobrescrevem.
   const meta=s=>({atualizadoPor:s.uid,atualizadoEm:Date.now()});
   function marca(pai){ const m=el('span',pai,null,'okr-tec-salvo'); m.setAttribute('role','status'); m.setAttribute('aria-live','polite'); return m; }
-  async function salvarCom(s,m,mapa,depois){
+  async function salvarCom(s,m,mapa,depois,repetir){
     if(!valido(s)) return false;
     m.textContent='salvando…'; m.dataset.e='ok';
     try{ await atualizar(mapa); if(!valido(s)) return false; m.textContent='✓ salvo'; if(depois) depois(); return true; }
@@ -4287,7 +4302,7 @@ const OkrTec = (()=>{
       if(!valido(s)) return false;
       const fechado=/permission/i.test(String(err?.code||err?.message||''));
       m.replaceChildren(); m.dataset.e='erro'; m.append(fechado?'⚠ não salvo: o banco recusou (confira o período e o plano)':'⚠ não salvo');
-      const b=el('button',m,'tentar de novo','okr-tec-link'); b.type='button'; b.onclick=()=>salvarCom(s,m,mapa,depois);
+      const b=el('button',m,'tentar de novo','okr-tec-link'); b.type='button'; b.onclick=repetir||(()=>salvarCom(s,m,mapa,depois));
       return false;
     }
   }
@@ -4604,7 +4619,7 @@ const OkrTec = (()=>{
     const temPeriodos=Object.keys(s.periodos).length>0;
     const periodos=secao('Períodos',temPeriodos?'Selecione um período para ver o acompanhamento.':'Crie o primeiro período para começar o acompanhamento.');
     const faixa=el('div',periodos.sec,null,'okr-tec-faixa'); faixa.hidden=!temPeriodos;
-    for(const [id,p] of ordenar(s.periodos)){ const c=el('button',faixa,(p.status==='fechado'?'🔒 ':'✏️ ')+p.rotulo,'okr-tec-chip okr-tec-per-chip'+(id===s.per?' on':'')); c.type='button'; c.setAttribute('aria-pressed',id===s.per?'true':'false'); c.onclick=()=>{ s.per=id; abrir(); }; }
+    for(const [id,p] of ordenar(s.periodos)){ const c=el('button',faixa,(p.status==='fechado'?'🔒 ':'✏️ ')+p.rotulo,'okr-tec-chip okr-tec-per-chip'+(id===s.per?' on':'')); c.type='button'; c.setAttribute('aria-pressed',id===s.per?'true':'false'); c.onclick=()=>selecionarPeriodo(s,id); }
     const novoP=el('button',periodos.cab,'＋ Período','btn btn-p btn-sm'); novoP.type='button';
     const formP=el('form',periodos.sec,null,'okr-tec-linha'); formP.id='okr-tec-novo-periodo'; formP.hidden=true;
     novoP.setAttribute('aria-controls',formP.id); novoP.setAttribute('aria-expanded','false');
@@ -4617,11 +4632,21 @@ const OkrTec = (()=>{
     const mostrar=abre=>{formP.hidden=!abre;novoP.setAttribute('aria-expanded',String(abre));(abre?rot:novoP).focus();};
     novoP.onclick=()=>mostrar(formP.hidden);
     botao(formP,'Cancelar',()=>mostrar(false));
-    formP.onsubmit=async evento=>{ evento.preventDefault(); for(const n of [rot,ini,fim]) if(!n.checkValidity()){ n.reportValidity?.(); return; }
+    formP.onsubmit=evento=>{ evento.preventDefault(); if(s.salvando) return; for(const n of [rot,ini,fim]) if(!n.checkValidity()){ n.reportValidity?.(); return; }
       if(!rot.value.trim()){ rot.setCustomValidity('Informe o rótulo.'); rot.reportValidity?.(); rot.setCustomValidity(''); return; }
       const anterior=Object.entries(s.periodos).filter(([,p])=>p.status==='fechado').sort((a,b)=>b[1].fechadoEm-a[1].fechadoEm)[0]?.[0];
       const id='p-'+crypto.randomUUID(), dados=Object.assign({rotulo:rot.value.trim(),inicio:ini.value,fim:fim.value,status:'aberto',criadoPor:s.uid,criadoEm:Date.now()},anterior?{anterior}:{});
-      if(await salvarCom(s,mP,{['periodos/'+id]:dados})){ s.per=id; abrir(); } };
+      const mapa={['periodos/'+id]:dados};
+      const gravarPeriodo=async()=>{
+        if(!valido(s) || s.salvando || !formP.isConnected) return;
+        s.salvando=true; criarP.disabled=true;
+        let salvo;
+        try{ salvo=await salvarCom(s,mP,mapa,null,gravarPeriodo); }
+        finally{ s.salvando=false; criarP.disabled=false; }
+        if(salvo){ s.per=id; abrir(); }
+      };
+      gravarPeriodo();
+    };
     const atual=s.periodos[s.per];
     if(atual?.status==='aberto'){   // o período escolhido, aberto: rótulo e datas editáveis no lugar
       el('p',periodos.sec,'Editar período selecionado · alterações salvas ao sair do campo.','okr-tec-ctx');
@@ -4680,7 +4705,7 @@ const OkrTec = (()=>{
     const per=s.periodos[s.per], soFecha=s.adm&&!s.gestor&&!s.config;   // "só fecha" = ADM SEM acesso
     const seletor=campo(barra,'Período',s.per,{opcoes:{'':'Selecione',...Object.fromEntries(ordenar(s.periodos).map(([id,p])=>[id,p.rotulo+' · '+(p.status==='fechado'?'Fechado':'Aberto')]))}});
     barra.hidden=!Object.keys(s.periodos).length;
-    seletor.onchange=()=>{s.per=seletor.value;abrir();};
+    seletor.onchange=()=>{ if(!selecionarPeriodo(s,seletor.value)) seletor.value=s.per; };
     if(per) el('span',barra,dataBr(per.inicio)+' a '+dataBr(per.fim)+' · '+(per.status==='fechado'?'🔒 Fechado':'✏️ Em preenchimento'),'okr-tec-per tabnum');
     el('span',barra,null,'okr-tec-esp');
     if(per && s.config && !soFecha){

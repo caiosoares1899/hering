@@ -87,6 +87,13 @@ Antes de alterar código compartilhado, queries do Firebase, fluxos de autentica
 
 ## 🐛 Histórico de Bugs e Correções
 
+### 2026-11-30 · Radar Tecnologia: período selecionado e fechamento
+
+- A URL acompanha o período carregado, incluindo seleção pela Gestão e recarga da página.
+- Durante o fechamento, o seletor mantém o período que está sendo gravado. As trocas voltam a funcionar assim que a gravação termina.
+- O cadastro bloqueia o envio duplicado enquanto a gravação está pendente, e a ação de repetir reaproveita o mesmo ID.
+- Regressões reproduzidas com Firebase simulado em `docs/arezzo/testes/test_radar_tecnologia_editor.js`.
+
 ### 2026-11-30 · /monitorarbugs (🐚 Concha): #tags em canais permanentes, 👤 Pessoa, marcarTudoLido, ℹ️ Detalhes no celular e fixada órfã no Desfazer (SÓ DEV, cardume v0.67)
 
 - **(SÓ DEV)** Varredura `/monitorarbugs` no fluxo geral da Concha (`cardume-dev.html` `v0.67`). Todos os 5 achados foram reproduzidos antes da correção (10/15 falhas em `docs/arezzo/testes/test_monitorar_concha_3011b.js`) e verificados depois (15/15 ✅), além de `docs/arezzo/testes/test_monitorar_3011.js` (21/21), `docs/arezzo/testes/test_sino_cardume.js` (27/27), `docs/arezzo/testes/test_concha_reacoes.js` (33/33), `docs/arezzo/testes/test_concha_ilha.js` (26/26), `docs/arezzo/testes/test_cardume_pagina.js` (56/56) e `functions` `npm test` (1.429 ✅):
