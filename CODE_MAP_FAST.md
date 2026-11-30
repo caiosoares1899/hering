@@ -95,7 +95,14 @@
   - [L4662](CODE_MAP.md#L4662) 💡 Dicas (mini popups) — `mare-dicas-dev.js` (módulo compartilhado, `?v=5`; em prod `mare-dicas.js?v=5` desde 2026-10-14: kanban v8.30.822, okr v2.78, oceano v1.34, painel v5.68)
   - [L4667](CODE_MAP.md#L4667) 🛡️ Painel — Sanitização DOM/CSS e trava C1/C2 de papéis (`painel-dev.html` v5.100–v5.102, 2026-11-11)
   - [L4671](CODE_MAP.md#L4671) 📊 Gantt dos calendários — `mare-gcal(-dev).js` (`v7` prod · `v9`-dev) & `mare-gxl(-dev).js` (`v2`) (2026-11-16)
-  - [L4676](CODE_MAP.md#L4676) 🏖️ Modo Férias — `mare-ferias(-dev).js` (`v4` prod · `v5`-dev) (2026-11-16)
+  - [L4676](CODE_MAP.md#L4676) 🏖️ Modo Férias — `mare-ferias(-dev).js` (`v7`) (2026-11-16)
+  - [L4679](CODE_MAP.md#L4679) 🧭 Guia do Maré + Tour & Boas-vindas (2026-11-24 → 2026-11-30)
+  - [L4682](CODE_MAP.md#L4682) 🐚 Concha — `cardume-dev.html` (`v0.67 · cardume-dev`, 2026-11-24 → 2026-11-29)
+  - [L4685](CODE_MAP.md#L4685) 👤 Cartão da pessoa — `mare-perfil(-dev).js` (`v1`) + 🏢 Diretoria (2026-11-26)
+  - [L4688](CODE_MAP.md#L4688) 🏝️ Ilha Dinâmica compartilhada — `mare-ilha-dev.js` (2026-11-26)
+  - [L4691](CODE_MAP.md#L4691) 🛰️ Radar · Tecnologia + Bastidor e Evolução (2026-11-29 → 2026-11-30)
+  - [L4695](CODE_MAP.md#L4695) 🐙 Polvo / Genie — `functions/oceano/genie.js` + `oceano-dev.html` (2026-11-27)
+  - [L4698](CODE_MAP.md#L4698) 📅 Período e hora + Supercard rolagem + Escala CX (2026-11-25 → 2026-11-29)
 
 ## 2. Principais Âncoras Curadas por Arquivo (`-dev`)
 
@@ -118,8 +125,8 @@
 - *[+42 no mapa completo](CODE_MAP.md)*
 
 ### `okr-dev.html` (9 âncoras verificadas)
-- [`_okrObjUltimaAtividade`](okr-dev.html#L6163) · [`_renderMd`](okr-dev.html#L2827) · [`_okrToggleNotas`](okr-dev.html#L4728) · [`_okrAgendaCartoes`](okr-dev.html#L3361) · [`_okrObjParadoDias`](okr-dev.html#L6175) · [`loadOkrReuniaoNotas`](okr-dev.html#L3484)
-- [`_okrAgendaConfirmar`](okr-dev.html#L3384) · [`renderOkrNotas`](okr-dev.html#L3517) · [`_okrAgendaAplicar`](okr-dev.html#L3399)
+- [`_okrObjUltimaAtividade`](okr-dev.html#L6266) · [`_renderMd`](okr-dev.html#L2860) · [`_okrToggleNotas`](okr-dev.html#L4831) · [`_okrAgendaCartoes`](okr-dev.html#L3394) · [`_okrObjParadoDias`](okr-dev.html#L6278) · [`loadOkrReuniaoNotas`](okr-dev.html#L3517)
+- [`_okrAgendaConfirmar`](okr-dev.html#L3417) · [`renderOkrNotas`](okr-dev.html#L3550) · [`_okrAgendaAplicar`](okr-dev.html#L3432)
 
 ### `travessia-dev.html` (9 âncoras verificadas)
 - [`abrirApp`](travessia-dev.html#L1131) · [`farol`](travessia-dev.html#L451) · [`termometro`](travessia-dev.html#L462) · [`viewBau`](travessia-dev.html#L650) · [`viewDiario`](travessia-dev.html#L576) · [`viewAval`](travessia-dev.html#L705)
