@@ -1660,6 +1660,30 @@ window.MARE_SO_HERING = true;
   }catch(e){}
 })();
 </script>
+<style>
+/* Tecnologia — formulário em linhas e superfícies do Radar. */
+#okr-tec-wrap[hidden],#okr-tec-btn[hidden]{display:none!important}
+#okr-tec-wrap{display:grid;gap:12px;min-width:0;color:var(--txt);overflow-wrap:anywhere}
+#okr-tec-wrap h2,#okr-tec-wrap p{margin:0}
+#okr-tec-wrap{padding:8px 0 20px}
+#okr-tec-wrap .btn{text-decoration:none;color:var(--txt)}
+#okr-tec-wrap .btn-p{color:white}
+.okr-tec-form>button[type=submit]{justify-self:start}
+.okr-tec-summary{color:var(--txt2);font-size:.87rem}
+.okr-tec-actions{display:flex;align-items:end;gap:8px;flex-wrap:wrap}
+.okr-tec-box{min-width:0;margin:0;padding:10px 12px;border:1px solid var(--glass-b);border-radius:var(--r2,14px);background:var(--glass)}
+.okr-tec-box summary{min-height:32px;cursor:pointer;font-weight:700}
+.okr-tec-box[open]>*+*{margin-top:10px}
+.okr-tec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:8px}
+.okr-tec-form,.okr-tec-form>div{display:grid;gap:8px}
+#okr-tec-wrap label{display:grid;gap:4px;min-width:0;font-size:13px}
+#okr-tec-wrap label>.pt-filter-input{width:100%;min-width:0;box-sizing:border-box;font-size:16px}
+#okr-tec-wrap label>input[type=checkbox]{width:20px;min-height:20px}
+#okr-tec-wrap textarea{min-height:76px;resize:vertical}
+#okr-tec-wrap .btn,#okr-tec-wrap summary{min-height:44px}
+.okr-tec-status:empty{display:none}
+.okr-tec-status{color:var(--warn)}
+</style>
 </head>
 <body>
 <div style="position:fixed;top:0;left:0;right:0;z-index:99999;background:rgba(249,115,22,.12);border-bottom:1px solid rgba(249,115,22,.4);padding:4px 12px;font-size:10px;font-weight:700;color:#f97316;letter-spacing:.06em;text-align:center;pointer-events:none;">🧪 RADAR DEV — usa os dados REAIS do Radar (os mesmos do painel de produção) · edite com cuidado</div>
@@ -1751,6 +1775,7 @@ window.MARE_SO_HERING = true;
       <button type="button" role="tab" id="okr-notas-btn" aria-selected="false" onclick="_okrSetView('notas')">📋 Anotações</button>
       <button type="button" role="tab" id="okr-cards-btn" aria-selected="false" onclick="_okrSetView('cards')" title="Cards do board marcados com o badge 🎯 OKR">🔗 Cards</button>
       <button type="button" role="tab" id="okr-ds-btn" aria-selected="false" onclick="_okrSetView('datastudio')" title="Painéis do Looker Studio (Data Studio) ao vivo">📈 Data Studio</button>
+      <button type="button" role="tab" id="okr-tec-btn" aria-selected="false" aria-controls="okr-tec-wrap" onclick="_okrSetView('tecnologia')" hidden>🛰️ Tecnologia</button>
     </div>
     <div class="okr-toolbar" id="okr-toolbar">
       <input type="text" id="okr-filter-texto" class="pt-filter-input" placeholder="🔎 Buscar objetivo…" oninput="_okrSetFilter('texto', this.value)" style="flex:1;min-width:200px;">
@@ -1813,6 +1838,7 @@ window.MARE_SO_HERING = true;
 
     <!-- 📈 Data Studio (Looker Studio incorporado) — lê kanban/okr/datastudio SÓ quando a aba é aberta (zero bytes no boot do Radar). -->
     <div id="okr-ds-wrap" style="display:none;"><div id="okr-ds-root"></div></div>
+    <section id="okr-tec-wrap" role="tabpanel" aria-labelledby="okr-tec-btn" hidden></section>
 
   </div><!-- /ppane-okr -->
 
@@ -2121,7 +2147,7 @@ window.MARE_SO_HERING = true;
   </div>
 </div>
 
-<div class="version">v2.157 · okr-dev</div>
+<div class="version">v2.158 · okr-dev</div>
 
 <!-- FIREBASE SDK -->
 <script type="module">
@@ -3880,8 +3906,329 @@ function _okrNotifyMencao(uids, texto, data){
 // / Central Agente Ágil / Anotações da reunião) — nunca duas juntas.
 // _okrSetView() é o único ponto que decide isso; os toggles individuais só
 // chamam ela.
+// 🛰️ Acompanhamento de Tecnologia. A autorização final é do RTDB.
+const OkrTec = (()=>{
+  const base='kanban/tec_dev', idOk=/^[a-z0-9_-]{1,40}$/;
+  const areas=['Varejo Físico, B2B e Digital','RetailSync','Cross','Dados','Sistemas internos','Governança de TI'];
+  const farois={ok:'No prazo',watch:'Em atenção',risk:'Crítico'};
+  const tipos={Run:'Run',Grow:'Grow',Transform:'Transform'};
+  const textos=[['po','PO / PM',80],['techLead','Tech lead',80],['objetivo','Objetivo',160],['iniciativa','Iniciativa',120],['valorEsperado','Valor esperado',120],['valorRealizado','Valor realizado',120],['decisao','Decisão pendente',200]];
+  const metricas=[['entrega','Entrega',[['previsib','Previsibilidade (%)',100],['leadTime','Lead time (dias)',365]]],['estabilidade','Estabilidade',[['incidentes','Incidentes',999],['falhaMudanca','Falha em mudanças (%)',100]]],['custo','Custo',[['usado','Orçamento usado (%)',500],['avanco','Avanço do escopo (%)',100]]]];
+  const listas=[['entregas','Entregas do período'],['proximas','Próximas entregas'],['riscos','Riscos, bloqueios e decisões']];
+  const tab=document.getElementById('okr-tec-btn'), host=document.getElementById('okr-tec-wrap');
+  let sessao=null;
+  const ref=path=>window._ref(window._db,path);
+  const ler=path=>window._get(ref(path)).then(s=>s.val()||{});
+  const get=path=>ler(base+'/'+path);
+  const valido=s=>sessao===s && window._currentUser?.uid===s.uid;
+  function el(tag,pai,texto,classe){
+    const node=document.createElement(tag);
+    if(texto!=null) node.textContent=texto;
+    if(classe) node.className=classe;
+    pai.append(node);
+    return node;
+  }
+  function botao(pai,texto,acao){
+    const b=el('button',pai,texto,'btn btn-sm');
+    b.type='button'; b.onclick=acao;
+    return b;
+  }
+  function campo(pai,nome,valor,opts={}){
+    const label=el('label',pai,nome);
+    const node=el(opts.opcoes?'select':opts.lista?'textarea':'input',label,null,'pt-filter-input');
+    if(opts.opcoes) for(const [id,txt] of Object.entries(opts.opcoes)) el('option',node,txt).value=id;
+    else if(!opts.lista) node.type=opts.tipo||'text';
+    if(opts.max!=null){
+      if(opts.tipo==='number'){ node.min=0; node.max=opts.max; node.step='any'; }
+      else node.maxLength=opts.max;
+    }
+    node.setAttribute('aria-label',nome);
+    node.required=!!opts.obrigatorio;
+    node.value=valor??'';
+    return node;
+  }
+  function validarOrdem(inicio,fim){
+    const verifica=()=>fim.setCustomValidity(inicio.value && fim.value && inicio.value>fim.value?'O fim deve ser igual ou posterior ao início.':'');
+    inicio.oninput=fim.oninput=verifica; verifica();
+  }
+  function grupo(pai,nome){
+    const box=el('fieldset',pai,null,'okr-tec-box');
+    el('legend',box,nome);
+    return el('div',box,null,'okr-tec-grid');
+  }
+  function formulario(pai,s,titulo,salvar){
+    const form=el('form',pai,null,'okr-tec-form');
+    const status=el('p',form,null,'okr-tec-status'); status.setAttribute('role','status');
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      if(!valido(s) || s.salvando) return;
+      s.salvando=true;
+      const b=form.querySelector('button[type=submit]'); b.disabled=true;
+      try{ await salvar(); }
+      catch(err){ status.textContent=err instanceof TypeError?err.message:'Não foi possível salvar. Confira seu acesso e se o período continua aberto.'; }
+      finally{ s.salvando=false; b.disabled=false; }
+    };
+    const concluir=()=>{
+      const b=el('button',form,titulo,'btn btn-p btn-sm'); b.type='submit';
+    };
+    return {form,status,concluir};
+  }
+  function gravar(path,value){ return window._set(ref(base+'/'+path),value); }
+  function atualizar(mapa){ return window._update(ref(base),mapa); }
+  function ordenar(periodos){
+    return Object.entries(periodos).sort((a,b)=>b[1].inicio.localeCompare(a[1].inicio)||b[1].criadoEm-a[1].criadoEm);
+  }
+  function limpar(){
+    sessao=null; tab.hidden=true; host.hidden=true; host.replaceChildren();
+  }
+  async function iniciar(user){
+    if(sessao?.uid===user.uid) return;
+    limpar();
+    if(window._isPainelViewer || !user.email?.endsWith('@ciahering.com.br')) return;
+    const s=sessao={uid:user.uid,config:null,periodos:{},per:'',rel:{},anterior:{},gestor:false,adm:false};
+    // Somente o próprio papel pode habilitar o fechamento. O acesso a config
+    // vem da regra, com a exceção explícita de ADM que só lê períodos.
+    const [config,perfil]=await Promise.all([
+      get('config').catch(()=>null),
+      ler('kanban/usuarios/'+user.uid+'/role').catch(()=>null)
+    ]);
+    if(!valido(s)) return;
+    s.gestor=config!==null && (config.gestores?.[s.uid]===true || user.email==='caio.soares@ciahering.com.br');
+    s.adm=perfil==='adm';
+    s.config=config;
+    if(!config){
+      if(!s.adm || !await get('periodos').catch(()=>null) || !valido(s)) return;
+    }
+    tab.hidden=false;
+  }
+  async function abrir(){
+    const s=sessao;
+    if(!s || tab.hidden || s.salvando) return;
+    const req={}; s.req=req;
+    host.replaceChildren(); el('p',host,'Carregando acompanhamento…');
+    try {
+      const periodos=await get('periodos');
+      if(!valido(s)||s.req!==req) return;
+      s.periodos=periodos;
+      if(!s.periodos[s.per]) s.per=ordenar(s.periodos).find(([,p])=>p.status==='aberto')?.[0]||ordenar(s.periodos)[0]?.[0]||'';
+      const anterior=s.periodos[s.per]?.anterior;
+      const [rel,ant]=s.config && (!s.adm || s.gestor) && s.per ? await Promise.all([get('relatorios/'+s.per),anterior?get('relatorios/'+anterior):{}]) : [{},{}];
+      if(!valido(s)||s.req!==req) return;
+      s.rel=rel; s.anterior=ant; render(s);
+    }catch(err){
+      if(!valido(s)||s.req!==req) return;
+      if(/permission.denied/i.test(String(err?.code||err?.message||''))){
+        const estavaAberta=!host.hidden;
+        limpar();
+        if(estavaAberta) _okrSetView('objetivos');
+        return;
+      }
+      host.replaceChildren();
+      el('p',host,'Não foi possível carregar o acompanhamento.');
+      botao(host,'Tentar novamente',abrir);
+    }
+  }
+  function editarPeriodo(pai,s,id,per={}){
+    const {form,concluir}=formulario(pai,s,id?'Salvar período':'Criar período',async()=>{
+      const anterior=Object.entries(s.periodos).filter(([,p])=>p.status==='fechado').sort((a,b)=>b[1].fechadoEm-a[1].fechadoEm)[0]?.[0];
+      const chave=id||'p-'+crypto.randomUUID();
+      const dados={...per,rotulo:rotulo.value.trim(),inicio:ini.value,fim:fim.value,status:'aberto'};
+      if(!dados.rotulo) throw new TypeError('Informe o rótulo do período.');
+      if(!id){ dados.criadoPor=s.uid; dados.criadoEm=Date.now(); if(anterior) dados.anterior=anterior; }
+      await gravar('periodos/'+chave,dados);
+      if(valido(s)){s.per=chave;s.salvando=false;await abrir();}
+    });
+    const grid=grupo(form,id?'Editar período':'Novo período');
+    const rotulo=campo(grid,'Rótulo',per.rotulo,{max:40,obrigatorio:true});
+    const ini=campo(grid,'Início do período',per.inicio,{tipo:'date',obrigatorio:true});
+    const fim=campo(grid,'Fim do período',per.fim,{tipo:'date',obrigatorio:true});
+    validarOrdem(ini,fim); concluir();
+  }
+  function gestor(pai,s){
+    const sec=el('details',pai,null,'okr-tec-box'); el('summary',sec,'Configurar squads e pessoas');
+    const squads=s.config.squads||{};
+    const {form,concluir,status}=formulario(sec,s,'Salvar squad',async()=>{
+      const id=chave.value.trim(), nomeLimpo=nome.value.trim();
+      if(!idOk.test(id)||!nomeLimpo) throw new TypeError('Informe um nome e um identificador de até 40 caracteres (letras minúsculas, números, hífen ou sublinhado).');
+      if(!sel.value && Object.hasOwn(squads,id)) throw new TypeError('Já existe uma squad com esse identificador.');
+      const dados={nome:nomeLimpo,area:area.value,ordem:Number(ordem.value||0),ativo:ativo.checked};
+      await gravar('config/squads/'+id,dados);
+      if(valido(s)){ squads[id]=dados;s.config.squads=squads;render(s);showToast('Squad salva.'); }
+    });
+    const g=grupo(form,'Squads');
+    const sel=campo(g,'Squad para configurar','',{opcoes:{'':'Nova squad',...Object.fromEntries(Object.entries(squads).map(([id,q])=>[id,q.nome]))}});
+    const chave=campo(g,'Identificador da squad','',{max:40,obrigatorio:true});
+    const nome=campo(g,'Nome da squad','',{max:60,obrigatorio:true});
+    const area=campo(g,'Área',areas[0],{opcoes:Object.fromEntries(areas.map(a=>[a,a]))});
+    const ordem=campo(g,'Ordem',0,{tipo:'number'});
+    const ativo=campo(g,'Ativa','',{tipo:'checkbox'}); ativo.checked=true;
+    sel.onchange=()=>{
+      const q=squads[sel.value];
+      chave.value=sel.value; chave.readOnly=!!q; nome.value=q?.nome||''; area.value=q?.area||areas[0];
+      ordem.value=q?.ordem??0; ativo.checked=q?.ativo!==false; status.textContent='';
+    };
+    concluir();
+
+    const acesso=formulario(sec,s,'Salvar acesso da pessoa',async()=>{
+      const uid=pessoa.value;
+      if(!uid || !Object.hasOwn(diretorio,uid)) throw new TypeError('Escolha uma pessoa do diretório.');
+      const mapa={['config/acesso/'+uid]:leitura.checked?true:null};
+      for(const [sq,box] of editores){
+        if(leitura.checked && box.checked) mapa['config/editores/'+sq+'/'+uid]=true;
+        else if(s.config.editores?.[sq]?.[uid]) mapa['config/editores/'+sq+'/'+uid]=null;
+      }
+      await atualizar(mapa);
+      if(valido(s)){s.config=await get('config');if(valido(s)){render(s);showToast('Acesso salvo.');}}
+    });
+    const pg=grupo(acesso.form,'Pessoas e acesso');
+    const busca=campo(pg,'Buscar no diretório','');
+    const pessoa=campo(pg,'Pessoa','',{opcoes:{'':'Escolha uma pessoa'},obrigatorio:true});
+    const leitura=campo(pg,'Pode ler o acompanhamento','',{tipo:'checkbox'});
+    const editores=Object.entries(squads).map(([sq,q])=>[sq,campo(pg,'Responsável por '+q.nome,'',{tipo:'checkbox'})]);
+    el('p',acesso.form,'Tirar o acesso de leitura também remove a edição.');
+    let diretorio={};
+    function preencherPessoas(){
+      const q=busca.value.trim().toLocaleLowerCase('pt-BR');
+      pessoa.replaceChildren(); el('option',pessoa,'Escolha uma pessoa').value='';
+      if(!q) return;
+      for(const [uid,p] of Object.entries(diretorio).filter(([,p])=>String(p.nome||'').toLocaleLowerCase('pt-BR').includes(q)).slice(0,40)) el('option',pessoa,p.nome).value=uid;
+    }
+    function leituraMudou(){ for(const [,box] of editores){if(!leitura.checked) box.checked=false;box.disabled=!leitura.checked;} }
+    function pessoaMudou(){
+      leitura.checked=s.config.acesso?.[pessoa.value]===true;
+      for(const [sq,box] of editores) box.checked=s.config.editores?.[sq]?.[pessoa.value]===true;
+      leituraMudou();
+    }
+    busca.oninput=()=>{preencherPessoas();pessoaMudou();};
+    pessoa.onchange=pessoaMudou; leitura.onchange=leituraMudou; pessoaMudou();
+    sec.ontoggle=async()=>{
+      if(!sec.open || Object.keys(diretorio).length) return;
+      try{diretorio=await ler('kanban/usuarios_publicos');if(valido(s)) preencherPessoas();}
+      catch{acesso.status.textContent='Diretório indisponível. Feche e reabra a configuração para tentar novamente.';}
+    };
+    acesso.concluir();
+  }
+  function editarSquad(pai,s,sq,rel,ant){
+    const info=rel.info||{}, salvo=rel.epics||{}, herdado=ant.epics||{}, epics=new Map();
+    const {form,concluir}=formulario(pai,s,'Salvar acompanhamento',async()=>{
+      const dados={farol:farol.value,tipo:tipo.value,atualizadoPor:s.uid,atualizadoEm:Date.now()};
+      for(const [k,input] of campos) dados[k]=input.value.trim();
+      for(const [k,inputs] of numeros){
+        const vals=inputs.map(([ch,node])=>[ch,node.value]);
+        if(vals.some(([,v])=>v!=='')){
+          if(vals.some(([,v])=>v==='')) throw new TypeError('Preencha os dois valores da métrica ou deixe ambos em branco.');
+          dados[k]=Object.fromEntries(vals.map(([ch,v])=>[ch,Number(v)]));
+        }
+      }
+      for(const [k,input] of linhas){
+        const itens=input.value.split('\n').map(t=>t.trim()).filter(Boolean);
+        if(itens.length>100 || itens.some(t=>t.length>200)) throw new TypeError('Use até 100 linhas de 200 caracteres em cada lista.');
+        if(itens.length) dados[k]=itens;
+      }
+      const caminho='relatorios/'+s.per+'/'+sq;
+      const mapa={[caminho+'/info']:dados};
+      for(const [id,inputs] of epics){
+        const epic=Object.fromEntries(Object.entries(inputs).map(([k,node])=>[k,node.value]));
+        epic.nome=epic.nome.trim(); epic.avanco=Number(epic.avanco);
+        if(!epic.nome) throw new TypeError('Dê um nome para cada epic.');
+        mapa[caminho+'/epics/'+id]=epic;
+      }
+      await atualizar(mapa);
+      if(valido(s)){s.salvando=false;await abrir();showToast('Acompanhamento salvo.');}
+    });
+    const g=grupo(form,'Resumo da squad');
+    const farol=campo(g,'Farol',info.farol||'ok',{opcoes:farois});
+    const tipo=campo(g,'Tipo',info.tipo||'Run',{opcoes:tipos});
+    const campos=textos.map(([k,t,max])=>[k,campo(g,t,info[k],{max})]);
+    const numeros=metricas.map(([k,t,fields])=>{
+      const grid=grupo(form,t);
+      return [k,fields.map(([ch,n,max])=>[ch,campo(grid,n,info[k]?.[ch],{tipo:'number',max})])];
+    });
+    const lg=grupo(form,'Entregas, riscos e decisões');
+    const linhas=listas.map(([k,t])=>[k,campo(lg,t,Object.values(info[k]||{}).join('\n'),{lista:true})]);
+    const eg=el('div',form);
+    function incluir(id,dados={}){
+      const grid=grupo(eg,'Epic '+id);
+      const opts={tipo:'date',obrigatorio:true};
+      const nodes={
+        nome:campo(grid,'Nome do epic',dados.nome,{max:120,obrigatorio:true}),
+        avanco:campo(grid,'Avanço (%)',dados.avanco??0,{tipo:'number',max:100,obrigatorio:true}),
+        planoIni:campo(grid,'Início planejado',dados.planoIni,opts),planoFim:campo(grid,'Fim planejado',dados.planoFim,opts),
+        ini:campo(grid,'Início atual',dados.ini,opts),fim:campo(grid,'Fim atual',dados.fim,opts),
+        farol:campo(grid,'Farol do epic',dados.farol||'ok',{opcoes:farois})
+      };
+      if(!s.gestor && (herdado[id] || salvo[id])) nodes.planoIni.readOnly=nodes.planoFim.readOnly=true;
+      validarOrdem(nodes.planoIni,nodes.planoFim); validarOrdem(nodes.ini,nodes.fim);
+      epics.set(id,nodes);
+    }
+    for(const [id,epic] of Object.entries(rel.info ? salvo : {...herdado,...salvo})) incluir(id,epic);
+    botao(form,'Adicionar epic',()=>{
+      for(let n=0;n<100;n++) if(!epics.has('e'+n) && !herdado['e'+n]){incluir('e'+n);epics.get('e'+n).nome.focus();return;}
+      showToast('Limite de 100 epics por squad.');
+    });
+    concluir();
+  }
+  function render(s){
+    host.replaceChildren();
+    el('h2',host,'Acompanhamento de entregas');
+    const barra=el('div',host,null,'okr-tec-actions');
+    const per=s.periodos[s.per], soFecha=s.adm&&!s.gestor;
+    const seletor=campo(barra,'Período',s.per,{opcoes:{'':'Selecione',...Object.fromEntries(ordenar(s.periodos).map(([id,p])=>[id,p.rotulo+' · '+(p.status==='fechado'?'Fechado':'Aberto')]))}});
+    seletor.onchange=()=>{s.per=seletor.value;abrir();};
+    if(per && s.config && !soFecha){
+      const url=new URL('okr-apresentacao.slide.html',location.href);
+      url.search=new URLSearchParams({deck:'tecnologia',amb:'dev',per:s.per});
+      const a=el('a',barra,'🎥 Apresentar','btn btn-p btn-sm'); a.href=url.href;a.target='_blank';a.rel='noopener';
+    }
+    if(s.adm && per?.status==='aberto') botao(barra,'Fechar período',async()=>{
+      if(s.salvando || !await uiConfirm('Fechado é final. Ninguém poderá editar o período depois.',{danger:true,okText:'Fechar período'})) return;
+      if(!valido(s) || s.salvando || s.periodos[s.per]!==per) return;
+      s.salvando=true;
+      try{await gravar('periodos/'+s.per,{...per,status:'fechado',fechadoPor:s.uid,fechadoEm:Date.now()});}
+      catch{if(valido(s)) showToast('Não foi possível fechar o período.');}
+      finally{s.salvando=false;if(valido(s)) abrir();}
+    });
+    if(s.gestor){
+      const novo=el('details',host,null,'okr-tec-box');el('summary',novo,'Criar período');editarPeriodo(novo,s);
+      if(per?.status==='aberto'){const editar=el('details',host,null,'okr-tec-box');el('summary',editar,'Editar período');editarPeriodo(editar,s,s.per,per);}
+      gestor(host,s);
+    }
+    if(!per){ el('p',host,'Nenhum período disponível.');return; }
+    const dataBr=iso=>iso.split('-').reverse().join('/');
+    el('p',host,dataBr(per.inicio)+' a '+dataBr(per.fim)+' · '+(per.status==='fechado'?'Fechado':'Em preenchimento'),'okr-tec-summary');
+    if(soFecha) return;
+    const squads=Object.entries(s.config?.squads||{}).filter(([id,q])=>q.ativo!==false || s.rel[id]).sort((a,b)=>(a[1].ordem||0)-(b[1].ordem||0)||a[1].nome.localeCompare(b[1].nome));
+    if(!squads.length) el('p',host,'Nenhuma squad configurada para este acompanhamento.');
+    for(const [id,q] of squads){
+      const rel=s.rel[id]||{}, antigo=s.anterior[id]||{};
+      const pode=per.status==='aberto' && (s.gestor || (s.config.acesso?.[s.uid]===true && s.config.editores?.[id]?.[s.uid]===true));
+      const linha=el('details',host,null,'okr-tec-box');
+      el('summary',linha,q.nome+' · '+q.area+' · '+(farois[rel.info?.farol]||'Sem relatório')+(pode?' · Editar':''));
+      const anterior=antigo.info, atual=rel.info;
+      const ordem=Object.keys(farois), diff=ordem.indexOf(atual?.farol)-ordem.indexOf(anterior?.farol);
+      el('p',linha,'Tendência: '+(!anterior?'Sem anterior':!atual?'Aguardando relatório':diff<0?'Melhorou':diff>0?'Piorou':'Estável'));
+      if(anterior) el('p',linha,'Anterior · Previsibilidade: '+(anterior.entrega?.previsib??'—')+' · Incidentes: '+(anterior.estabilidade?.incidentes??'—'));
+      if(pode) editarSquad(linha,s,id,rel,antigo);
+      else if(atual){
+        for(const [k,t] of textos) if(atual[k]) el('p',linha,t+': '+atual[k]);
+        for(const [k,t,fields] of metricas) if(atual[k]) el('p',linha,t+' · '+fields.map(([ch,n])=>n+': '+atual[k][ch]).join(' · '));
+        for(const [k,t] of listas) if(atual[k]){
+          el('h3',linha,t); const ul=el('ul',linha);
+          for(const value of Object.values(atual[k])) el('li',ul,value);
+        }
+        for(const epic of Object.values(rel.epics||{})) el('p',linha,epic.nome+' · '+epic.avanco+'% · '+epic.ini+' a '+epic.fim+' · Plano: '+epic.planoIni+' a '+epic.planoFim);
+      }
+    }
+  }
+  return {iniciar,abrir,limpar};
+})();
+
 function _okrSetView(view){ // 'objetivos' | 'historico' | 'notas' | 'calendario' | 'cards' | 'datastudio'  ('agente' = legado: abre o painel flutuante e não troca de tela)
   if(view==='agente'){ _okrAbrirAgente(); return; }
+  const tec=document.getElementById('okr-tec-wrap');
+  if(view==='tecnologia' && document.getElementById('okr-tec-btn').hidden) return;
+  tec.hidden=view!=='tecnologia';
+  if(!tec.hidden) OkrTec.abrir();
   try{ window.MareDicas && MareDicas.gatilho('view:'+view); }catch(e){}   // 💡 dica do lugar onde a pessoa chegou (só abre se houver uma não vista)
   _okrShowCal = view==='calendario';
   if(!_okrShowCal) { window.MareGCal?.leituraFechar?.(); window.MareGCal?.diaPopFechar?.(); }   // 📱 leitor do Gantt fica no <body>: não sobra sobre outra tela
@@ -3892,7 +4239,7 @@ function _okrSetView(view){ // 'objetivos' | 'historico' | 'notas' | 'calendario
   if(!_okrShowDataStudio){ const w = document.getElementById('okr-ds-wrap'); if(w) w.classList.remove('okr-ds-fs'); }
   if(!_okrShowHistorico) _okrHistMetricaManual = false;   // saiu do Histórico: na próxima abertura a aba é escolhida de novo
   // abas: a ativa fica marcada (os textos dos botões não mudam mais — antes viravam "◀ Ver Objetivos")
-  const abas = {objetivos:'okr-tab-obj', calendario:'okr-cal-btn', historico:'okr-historico-btn', notas:'okr-notas-btn', cards:'okr-cards-btn', datastudio:'okr-ds-btn'};
+  const abas = {objetivos:'okr-tab-obj', calendario:'okr-cal-btn', historico:'okr-historico-btn', notas:'okr-notas-btn', cards:'okr-cards-btn', datastudio:'okr-ds-btn', tecnologia:'okr-tec-btn'};
   Object.entries(abas).forEach(([v,id])=>{ const b = document.getElementById(id); if(b){ b.classList.toggle('on', v===view); b.setAttribute('aria-selected', v===view ? 'true' : 'false'); } });
   const calWrap = document.getElementById('okr-cal-wrap'); if(calWrap) calWrap.style.display = _okrShowCal ? '' : 'none';
   document.getElementById('okr-historico-wrap').style.display = _okrShowHistorico ? '' : 'none';
@@ -10409,6 +10756,7 @@ function _painelViewerKey(email){ return String(email||'').trim().toLowerCase().
 window.addEventListener('auth-change',e=>{
   const user=e.detail;
   window._currentUser=user||null;
+  if(!user) OkrTec.limpar();
   if(user){
     const _mismatchMsg=_loginProviderMismatchMsg(user);
     if(_mismatchMsg){
@@ -10528,6 +10876,7 @@ function _finishOkrLogin(user){
   _okrSetCurrentInit(user);
   if(!window._isPainelViewer) _okrEnsureUserRecord(user).then(_okrAposCadastro);
   _okrApplyViewerLock();
+  OkrTec.iniciar(user);
   if(_okrBootedUid) return;
   _okrBootedUid = user.uid;
   loadExtraSquads();
