@@ -24,6 +24,10 @@ completo, incluindo commits antigos sem PR/descrição detalhada).
 
 ## kanban.html (produção)
 
+### 🛰️ Radar: aba Tecnologia para editar o acompanhamento (SÓ DEV) — 2026-11-30
+
+Gestores configuram squads, pessoas e períodos. Responsáveis preenchem o acompanhamento próprio, diretoria consulta e ADM fecha períodos. A aba abre a apresentação de Tecnologia no período selecionado.
+
 ### SÓ DEV — 🛰️ Radar: apresentação de Tecnologia em "carta náutica" — outra apresentação no mesmo motor (okr-apresentacao.slide.html?deck=tecnologia, no ar no merge; entrada pela aba do editor, a seguir) — 2026-11-30
 
 - Consolidado, roadmap planejado × real e um slide por squad, a partir de `kanban/tec` (`amb=dev` → `tec_dev`), com tendência e "ant." calculados do período anterior.
