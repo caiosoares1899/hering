@@ -123,7 +123,7 @@ Quem faz o quê (Claude como maestro, Antigravity e Codex), o quadro de "em anda
 |---|---|---|---|
 | Maré Digital | `kanban.html` v8.30.1022 | `kanban-dev.html` v8.30.1037-dev | `mare-login` v3 · `mare-notif` v54 · `mare-metas` v19 · `mare-dicas` v21 · `mare-sonar` v8 · `mare-timer` v1 · `mare-gcal` v11 · `mare-ferias` v7 |
 | Painel | `painel.html` v5.136 · painel | `painel-dev.html` v5.138 · painel-dev | `mare-notif` v54 · `mare-metas` v19 · `mare-plantao` v5 · `mare-dicas` v21 · `mare-gxl` v2 |
-| Radar | `okr.html` v2.155 · okr | `okr-dev.html` v2.159 · okr-dev | `mare-notif` v54 · `mare-dicas` v21 · `mare-sonar` v8 |
+| Radar | `okr.html` v2.155 · okr | `okr-dev.html` v2.161 · okr-dev | `mare-notif` v54 · `mare-dicas` v21 · `mare-sonar` v8 |
 | Oceano | `oceano.html` v2.12 · oceano | `oceano-dev.html` v2.14 · oceano-dev | `mare-login` v3 · `mare-notif` v54 · `mare-plantao` v5 · `mare-dicas` v21 · `mare-metas` v19 · `mare-sonar` v8 · `mare-perfil` v1 |
 | Escala | `escala.html` v1.17 · escala | `escala-dev.html` v1.17 · escala-dev | `mare-login` v3 |
 | Intake | `intake.html` — | `intake-dev.html` — | `mare-login` v3 |

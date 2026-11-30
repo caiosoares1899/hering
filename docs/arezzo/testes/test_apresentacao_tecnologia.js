@@ -84,6 +84,16 @@ const replay = (escritas, auth) => escritas.map(e => {
     t('regras: as mesmas gravações como ADM fora da lista são recusadas', ra.every(x => !x.passa), ra.filter(x => x.passa));
     t('sem erro de JS (gestor)', !errs.length, errs);
     await ctx.close(); }
+  // ── (1a) Farol Impedido (block, 30/11): contador próprio, chip, tendência pior que Crítico; papel de ponta a ponta ──
+  { const { ctx, p, errs } = await abrir(b, URL_TEC, P.rafa, { mudaSeed: sd => { const r = sd.kanban.tec_dev.relatorios; r.p1.b2b = { info: info({ farol: 'risk' }) }; r.p2.b2b = { info: info({ farol: 'block' }) }; } });
+    const r = await p.evaluate(() => { const sl = document.querySelector('.slide.active'); return { cont: [...sl.querySelectorAll('.tc-cont div')].map(d => d.textContent.trim()), txt: sl.textContent, fundo: getComputedStyle(sl).backgroundColor, palco: getComputedStyle(document.getElementById('slides')).backgroundColor }; });
+    t('Impedido: contador próprio no consolidado e chip "Impedido"', r.cont.some(x => /^1\s*impedido$/.test(x)) && /Portal B2B.*Impedido/.test(r.txt), r.cont);
+    t('Impedido pesa mais que Crítico na tendência (Crítico → Impedido = ▼ piorou)', /Portal B2B.*Impedido.*▼ piorou/.test(r.txt), r.txt.slice(0, 300));
+    t('papel de ponta a ponta: a área do slide inteira é papel (sem slide sobre fundo escuro)', r.fundo === 'rgb(244, 247, 250)' && r.palco === 'rgb(244, 247, 250)', r);
+    t('consolidado diz "das squads"', /Visão consolidada das squads/.test(r.txt), '');
+    t('dado real: sem "Valores ilustrativos" no rodapé', !/Valores ilustrativos/.test(r.txt), '');
+    t('sem erro de JS (Impedido)', !errs.length, errs);
+    await ctx.close(); }
   // ── (1b) Texto escrito por responsável → DOM: nunca vira HTML (decisão, nome de epic, risco; também no title da barra do roadmap) ──
   { const X = '<img src=x onerror="window.__xss=1">';
     const { ctx, p, errs } = await abrir(b, URL_TEC, P.rafa, { mudaSeed: sd => { const r = sd.kanban.tec_dev.relatorios.p2.retailsync; r.info.decisao = X; r.info.riscos = { 0: X }; r.epics.e2.nome = X; } });

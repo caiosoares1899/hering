@@ -24,6 +24,29 @@ completo, incluindo commits antigos sem PR/descrição detalhada).
 
 ## kanban.html (produção)
 
+### 🛰️ Radar: aba Tecnologia em "ficha viva" e Gestão numa tela só (SÓ DEV, okr v2.161) — 2026-11-30
+
+- **Antes:** formulário longo em caixas dentro de caixas, um Salvar no pé, três painéis separados para o gestor (criar período, editar período, squads e pessoas) e muitos cliques ("layout feio, muito quadrado", Caio).
+- **Ficha viva (T8):** a squad aberta se edita no lugar; cada campo **grava sozinho ao sair** ("salvando… / ✓ salvo / não salvo — tentar de novo", o valor nunca se perde); sem botão Salvar; campos sem borda até o foco. O relatório novo começa pelo farol (o tipo vem do período anterior); métrica só grava com o par; epics em **tabela** (no celular, empilhados), o epic novo e os herdados só nascem no **Criar epic** (o plano original trava na 1ª gravação); o gestor apaga epic com confirmação. A ficha não se redesenha depois da própria gravação (foco e texto digitado sobrevivem ao Tab) e cada gravação leva só o próprio campo (gestor e responsável não se sobrescrevem).
+- **Gestão numa tela (T9):** faixa de períodos em chips (＋ Período com datas sugeridas, período aberto editável no lugar), tabela de squads (nome e área no lugar, responsáveis em chips com busca no diretório, Arquivar/Reativar — squad não se apaga) e lista de quem lê (tirar o acesso tira a edição, com confirmação).
+- **Impedido** no farol da squad e do epic (grava depois do deploy das regras da #2071).
+- Testes: `test_radar_tecnologia_editor.js` (toda gravação por papel no simulador de regras; foco no Tab; métrica pela metade; Criar epic; falha + tentar de novo; sabotagens de "sem redesenho" e "Criar epic") e `test_radar_tecnologia_ui.js`.
+
+### SÓ DEV — 🛰️ Tecnologia: farol Impedido, apresentação em papel de ponta a ponta e "a squad" (regras kanban/tec + okr-apresentacao.slide.html; deck no ar no merge, regras depois do deploy) — 2026-11-30
+
+- **Farol "Impedido"** (`block`, pedido do Caio): roxo, o pior estado na tendência (Crítico → Impedido = ▼ piorou), contador próprio no consolidado, legenda e barra no roadmap. Regras de `kanban/tec`/`tec_dev` passam a aceitar `block` no farol da squad e do epic (só acrescenta; deploy de regras).
+- **Apresentação em papel de ponta a ponta:** a área do slide inteira é papel, sem o slide "em cima" do fundo escuro; palco sem sombra nem cantos. Squad sem relatório aparece como "sem relatório" em cinza (antes, uma bolinha escura que parecia farol); sem "Valores ilustrativos" no rodapé (os dados são reais).
+- **"A squad" no feminino** na apresentação de Tecnologia ("Visão consolidada das squads"). Maré e Painel não mudaram.
+- Testes: `tecRules.test.js` (Impedido; sabotagem contra as regras da main falha) e `test_apresentacao_tecnologia.js` (Impedido, papel, OKR idêntico à main).
+
+### 🛰️ Radar: aba Tecnologia mais clara — período no topo, squads por área, farol com cor, Salvar sempre à vista (/melhoriauiux, SÓ DEV, okr v2.160) — 2026-11-30
+
+- **Antes:** doze caixas iguais empilhadas, com as ferramentas do gestor ANTES das squads; farol só em texto; área repetida em cada squad; campos longos cortados ("Priscila / Fernando Batis…"); cada métrica numa linha inteira; cada epic com 7 campos abertos ("Epic e1"); Salvar pequeno no pé de um formulário de 4,5 mil px no celular; salvar fechava tudo.
+- **Depois:** período + datas + Apresentar/Fechar no topo; squads agrupadas pelas 6 áreas; chip de farol (cor + bolinha + texto) e "✏️ Sua squad"; ⚙️ Gestão do acompanhamento recolhida no fim (aberta no 1º uso); Objetivo/Iniciativa/Decisão com largura; Entrega · Estabilidade · Custo lado a lado; epics recolhíveis com resumo (nome · % · fim · farol); plano travado explicado; barra fixa com ➕ Adicionar epic e Salvar; o que estava aberto continua aberto depois de salvar.
+- **🔗 Link próprio da aba:** `okr-dev.html?okr=tecnologia` (com `&per=<período>`) abre direto na aba e no período; o botão "🔗 Copiar link" no topo gera o link do período escolhido. Sem acesso: aviso de restrito.
+- Barra Salvar fixa de verdade (o `body` com `overflow-x:hidden` anulava todo `position:sticky` da página → `clip`), à esquerda do 🤖 do Agente Ágil; epic recolhido com data inválida abre ao salvar (antes o Salvar ficava mudo).
+- Responsável no celular: ~4,5 mil → ~3,1 mil px. Teste: `docs/arezzo/testes/test_radar_tecnologia_ui.js` (1280/390, 3 temas).
+
 ### 🛰️ Radar: aba Tecnologia para editar o acompanhamento (SÓ DEV) — 2026-11-30
 
 Gestores configuram squads, pessoas e períodos. Responsáveis preenchem o acompanhamento próprio, diretoria consulta e ADM fecha períodos. A aba abre a apresentação de Tecnologia no período selecionado.
