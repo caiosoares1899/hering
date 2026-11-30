@@ -198,7 +198,7 @@
 <script>
 'use strict';
 // ════════ ESTADO (o formato que a fase 2 vai herdar no banco: um retrato por período) ════════
-const FAROL = {ok:'No prazo', watch:'Atenção', risk:'Crítico'};
+const FAROL = {ok:'No prazo', watch:'Atenção', risk:'Crítico', block:'Impedido'};
 const TIPO = {Run:'Run', Grow:'Grow', Transform:'Transform'};
 const TEND = {up:'▲ melhorou', same:'► estável', down:'▼ piorou', none:'— sem anterior'};
 const estado = {
@@ -272,7 +272,7 @@ function moldura(est, titulo, sub) {
 function nota(sl, esq) { const n = h('div', 'tc-nota', null, sl); h('span', null, esq, n); h('span', null, 'Valores ilustrativos', n); }
 
 function slideConsolidado(est) {
-  const { sl } = moldura(est, 'Visão consolidada dos squads', est.periodo.intervalo);
+  const { sl } = moldura(est, 'Visão consolidada das squads', est.periodo.intervalo);
   const cont = h('div', 'tc-cont', null, sl);
   const c = (n, rot, f) => { const d = h('div', null, null, cont); if (f) d.dataset.f = f; h('b', null, String(n), d); d.append(rot); };
   c(est.squads.length, 'squads');
@@ -411,7 +411,7 @@ for (const s of estado.squads) {
   for (const [k, r, t] of [['nome', 'Squad'], ['area', 'Área'], ['tipo', 'Tipo', TIPO], ['farol', 'Farol', FAROL], ['tendencia', 'Tendência', TEND], ['decisao', 'Decisão pendente'],
     ['po', 'PO / PM'], ['techLead', 'Tech lead'], ['objetivo', 'Objetivo'], ['iniciativa', 'Iniciativa estratégica'], ['valorEsperado', 'Valor esperado'], ['valorRealizado', 'Valor realizado'],
     ['entregas', 'Entregas do período (uma por linha)', 'lista'], ['proximas', 'Próximas entregas (uma por linha)', 'lista'], ['riscos', 'Riscos e bloqueios (um por linha)', 'lista']]) campo(g, s, k, r, t);
-  const fsM = h('fieldset', null, null, g); h('legend', null, 'Métricas do squad', fsM); const gm = h('div', 'ed-grid', null, fsM);
+  const fsM = h('fieldset', null, null, g); h('legend', null, 'Métricas da squad', fsM); const gm = h('div', 'ed-grid', null, fsM);
   campo(gm, s.entrega, 'previsib', 'Previsibilidade (%)', 'number'); campo(gm, s.entrega, 'anterior', 'Previsibilidade anterior (%)', 'number'); campo(gm, s.entrega, 'leadTime', 'Lead time (dias)', 'number');
   campo(gm, s.estabilidade, 'incidentes', 'Incidentes', 'number'); campo(gm, s.estabilidade, 'anterior', 'Incidentes no anterior', 'number'); campo(gm, s.estabilidade, 'falhaMudanca', 'Falha de mudança (%)', 'number');
   campo(gm, s.custo, 'usado', 'Orçamento usado (%)', 'number'); campo(gm, s.custo, 'avanco', 'Avanço do epic (%)', 'number');
