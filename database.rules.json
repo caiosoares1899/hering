@@ -1642,6 +1642,454 @@
           ".write": "auth != null && newData.child('uid').val() === auth.uid"
         }
       },
+      "tec": {
+        "config": {
+          ".read": "(auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/tec/config/gestores/' + auth.uid).val() === true || auth.token.email === 'caio.soares@ciahering.com.br')) || (auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && root.child('kanban/tec/config/acesso/' + auth.uid).val() === true)",
+          "gestores": {
+            "$uid": {
+              ".write": "(auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/tec/config/gestores/' + auth.uid).val() === true || auth.token.email === 'caio.soares@ciahering.com.br'))",
+              ".validate": "newData.val() === true"
+            }
+          },
+          "acesso": {
+            "$uid": {
+              ".write": "(auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/tec/config/gestores/' + auth.uid).val() === true || auth.token.email === 'caio.soares@ciahering.com.br'))",
+              ".validate": "newData.val() === true"
+            }
+          },
+          "editores": {
+            "$sq": {
+              "$uid": {
+                ".write": "(auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/tec/config/gestores/' + auth.uid).val() === true || auth.token.email === 'caio.soares@ciahering.com.br'))",
+                ".validate": "newData.val() === true && newData.parent().parent().parent().child('acesso').child($uid).val() === true && newData.parent().parent().parent().child('squads').child($sq).exists()"
+              }
+            }
+          },
+          "squads": {
+            "$sq": {
+              ".write": "(auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/tec/config/gestores/' + auth.uid).val() === true || auth.token.email === 'caio.soares@ciahering.com.br'))",
+              ".validate": "$sq.matches(/^[a-z0-9_-]{1,40}$/) && newData.hasChildren(['nome','area'])",
+              "nome": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+              },
+              "area": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 120"
+              },
+              "ordem": {
+                ".validate": "newData.isNumber()"
+              },
+              "ativo": {
+                ".validate": "newData.isBoolean()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "periodos": {
+          ".read": "(auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/tec/config/gestores/' + auth.uid).val() === true || auth.token.email === 'caio.soares@ciahering.com.br')) || (auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && root.child('kanban/tec/config/acesso/' + auth.uid).val() === true) || (auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/usuarios/' + auth.uid + '/role').val() === 'adm' || auth.token.email === 'caio.soares@ciahering.com.br'))",
+          "$per": {
+            ".write": "((auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/tec/config/gestores/' + auth.uid).val() === true || auth.token.email === 'caio.soares@ciahering.com.br')) && newData.exists() && (!data.exists() || data.child('status').val() === 'aberto') && newData.child('status').val() === 'aberto') || (((auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/usuarios/' + auth.uid + '/role').val() === 'adm' || auth.token.email === 'caio.soares@ciahering.com.br')) || (auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/tec/config/gestores/' + auth.uid).val() === true || auth.token.email === 'caio.soares@ciahering.com.br'))) && data.child('status').val() === 'aberto' && newData.child('status').val() === 'fechado' && newData.child('inicio').val() === data.child('inicio').val() && newData.child('fim').val() === data.child('fim').val() && newData.child('rotulo').val() === data.child('rotulo').val() && newData.child('anterior').val() === data.child('anterior').val() && newData.child('criadoPor').val() === data.child('criadoPor').val() && newData.child('criadoEm').val() === data.child('criadoEm').val() && newData.child('fechadoPor').val() === auth.uid)",
+            ".validate": "$per.matches(/^[a-z0-9_-]{1,40}$/) && newData.hasChildren(['rotulo','inicio','fim','status','criadoPor','criadoEm']) && (newData.child('status').val() === 'aberto' ? !newData.child('fechadoPor').exists() : newData.child('fechadoEm').exists())",
+            "rotulo": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+            },
+            "inicio": {
+              ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)"
+            },
+            "fim": {
+              ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)"
+            },
+            "anterior": {
+              ".validate": "newData.isString() && newData.val() !== $per && root.child('kanban/tec/periodos/' + newData.val() + '/status').val() === 'fechado'"
+            },
+            "status": {
+              ".validate": "newData.isString() && newData.val().matches(/^(aberto|fechado)$/)"
+            },
+            "criadoPor": {
+              ".validate": "newData.isString() && newData.val().length <= 128"
+            },
+            "criadoEm": {
+              ".validate": "newData.isNumber()"
+            },
+            "fechadoPor": {
+              ".validate": "newData.isString() && newData.val() === auth.uid"
+            },
+            "fechadoEm": {
+              ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "relatorios": {
+          ".read": "(auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/tec/config/gestores/' + auth.uid).val() === true || auth.token.email === 'caio.soares@ciahering.com.br')) || (auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && root.child('kanban/tec/config/acesso/' + auth.uid).val() === true)",
+          "$per": {
+            "$sq": {
+              ".validate": "$sq.matches(/^[a-z0-9_-]{1,40}$/)",
+              "info": {
+                ".write": "(root.child('kanban/tec/periodos/' + $per + '/status').val() === 'aberto' && root.child('kanban/tec/config/squads/' + $sq).exists() && ((auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/tec/config/gestores/' + auth.uid).val() === true || auth.token.email === 'caio.soares@ciahering.com.br')) || (auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && root.child('kanban/tec/config/editores/' + $sq + '/' + auth.uid).val() === true && root.child('kanban/tec/config/acesso/' + auth.uid).val() === true)))",
+                ".validate": "newData.hasChildren(['farol','tipo'])",
+                "farol": {
+                  ".validate": "newData.isString() && newData.val().matches(/^(ok|watch|risk)$/)"
+                },
+                "tipo": {
+                  ".validate": "newData.isString() && newData.val().matches(/^(Run|Grow|Transform)$/)"
+                },
+                "decisao": {
+                  ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 200"
+                },
+                "po": {
+                  ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 80"
+                },
+                "techLead": {
+                  ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 80"
+                },
+                "objetivo": {
+                  ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 160"
+                },
+                "iniciativa": {
+                  ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 120"
+                },
+                "valorEsperado": {
+                  ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 120"
+                },
+                "valorRealizado": {
+                  ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 120"
+                },
+                "entrega": {
+                  ".validate": "newData.hasChildren(['previsib','leadTime'])",
+                  "previsib": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+                  },
+                  "leadTime": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 365"
+                  },
+                  "$other": {
+                    ".validate": false
+                  }
+                },
+                "estabilidade": {
+                  ".validate": "newData.hasChildren(['incidentes','falhaMudanca'])",
+                  "incidentes": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+                  },
+                  "falhaMudanca": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+                  },
+                  "$other": {
+                    ".validate": false
+                  }
+                },
+                "custo": {
+                  ".validate": "newData.hasChildren(['usado','avanco'])",
+                  "usado": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 500"
+                  },
+                  "avanco": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+                  },
+                  "$other": {
+                    ".validate": false
+                  }
+                },
+                "entregas": {
+                  ".validate": "newData.hasChildren()",
+                  "$i": {
+                    ".validate": "$i.matches(/^[0-9]{1,2}$/) && newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
+                  }
+                },
+                "proximas": {
+                  ".validate": "newData.hasChildren()",
+                  "$i": {
+                    ".validate": "$i.matches(/^[0-9]{1,2}$/) && newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
+                  }
+                },
+                "riscos": {
+                  ".validate": "newData.hasChildren()",
+                  "$i": {
+                    ".validate": "$i.matches(/^[0-9]{1,2}$/) && newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
+                  }
+                },
+                "atualizadoPor": {
+                  ".validate": "newData.isString() && newData.val() === auth.uid"
+                },
+                "atualizadoEm": {
+                  ".validate": "newData.isNumber() && newData.val() <= now + 60000 && newData.val() >= now - 600000"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "epics": {
+                "$ep": {
+                  ".write": "(root.child('kanban/tec/periodos/' + $per + '/status').val() === 'aberto' && root.child('kanban/tec/config/squads/' + $sq).exists() && ((auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/tec/config/gestores/' + auth.uid).val() === true || auth.token.email === 'caio.soares@ciahering.com.br')) || (auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && root.child('kanban/tec/config/editores/' + $sq + '/' + auth.uid).val() === true && root.child('kanban/tec/config/acesso/' + auth.uid).val() === true))) && (newData.exists() || (auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/tec/config/gestores/' + auth.uid).val() === true || auth.token.email === 'caio.soares@ciahering.com.br')))",
+                  ".validate": "$ep.matches(/^e[0-9]{1,2}$/) && newData.hasChildren(['nome','avanco','planoIni','planoFim','ini','fim','farol'])",
+                  "nome": {
+                    ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 120"
+                  },
+                  "avanco": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+                  },
+                  "planoIni": {
+                    ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && ((auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/tec/config/gestores/' + auth.uid).val() === true || auth.token.email === 'caio.soares@ciahering.com.br')) || (root.child('kanban/tec/relatorios/' + root.child('kanban/tec/periodos/' + $per + '/anterior').val() + '/' + $sq + '/epics/' + $ep + '/planoIni').exists() ? newData.val() === root.child('kanban/tec/relatorios/' + root.child('kanban/tec/periodos/' + $per + '/anterior').val() + '/' + $sq + '/epics/' + $ep + '/planoIni').val() : (!data.exists() || newData.val() === data.val())))"
+                  },
+                  "planoFim": {
+                    ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && ((auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/tec/config/gestores/' + auth.uid).val() === true || auth.token.email === 'caio.soares@ciahering.com.br')) || (root.child('kanban/tec/relatorios/' + root.child('kanban/tec/periodos/' + $per + '/anterior').val() + '/' + $sq + '/epics/' + $ep + '/planoFim').exists() ? newData.val() === root.child('kanban/tec/relatorios/' + root.child('kanban/tec/periodos/' + $per + '/anterior').val() + '/' + $sq + '/epics/' + $ep + '/planoFim').val() : (!data.exists() || newData.val() === data.val())))"
+                  },
+                  "ini": {
+                    ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)"
+                  },
+                  "fim": {
+                    ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)"
+                  },
+                  "farol": {
+                    ".validate": "newData.isString() && newData.val().matches(/^(ok|watch|risk)$/)"
+                  },
+                  "$other": {
+                    ".validate": false
+                  }
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      },
+      "tec_dev": {
+        "config": {
+          ".read": "(auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/tec_dev/config/gestores/' + auth.uid).val() === true || auth.token.email === 'caio.soares@ciahering.com.br')) || (auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && root.child('kanban/tec_dev/config/acesso/' + auth.uid).val() === true)",
+          "gestores": {
+            "$uid": {
+              ".write": "(auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/tec_dev/config/gestores/' + auth.uid).val() === true || auth.token.email === 'caio.soares@ciahering.com.br'))",
+              ".validate": "newData.val() === true"
+            }
+          },
+          "acesso": {
+            "$uid": {
+              ".write": "(auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/tec_dev/config/gestores/' + auth.uid).val() === true || auth.token.email === 'caio.soares@ciahering.com.br'))",
+              ".validate": "newData.val() === true"
+            }
+          },
+          "editores": {
+            "$sq": {
+              "$uid": {
+                ".write": "(auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/tec_dev/config/gestores/' + auth.uid).val() === true || auth.token.email === 'caio.soares@ciahering.com.br'))",
+                ".validate": "newData.val() === true && newData.parent().parent().parent().child('acesso').child($uid).val() === true && newData.parent().parent().parent().child('squads').child($sq).exists()"
+              }
+            }
+          },
+          "squads": {
+            "$sq": {
+              ".write": "(auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/tec_dev/config/gestores/' + auth.uid).val() === true || auth.token.email === 'caio.soares@ciahering.com.br'))",
+              ".validate": "$sq.matches(/^[a-z0-9_-]{1,40}$/) && newData.hasChildren(['nome','area'])",
+              "nome": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+              },
+              "area": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 120"
+              },
+              "ordem": {
+                ".validate": "newData.isNumber()"
+              },
+              "ativo": {
+                ".validate": "newData.isBoolean()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "periodos": {
+          ".read": "(auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/tec_dev/config/gestores/' + auth.uid).val() === true || auth.token.email === 'caio.soares@ciahering.com.br')) || (auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && root.child('kanban/tec_dev/config/acesso/' + auth.uid).val() === true) || (auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/usuarios/' + auth.uid + '/role').val() === 'adm' || auth.token.email === 'caio.soares@ciahering.com.br'))",
+          "$per": {
+            ".write": "((auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/tec_dev/config/gestores/' + auth.uid).val() === true || auth.token.email === 'caio.soares@ciahering.com.br')) && newData.exists() && (!data.exists() || data.child('status').val() === 'aberto') && newData.child('status').val() === 'aberto') || (((auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/usuarios/' + auth.uid + '/role').val() === 'adm' || auth.token.email === 'caio.soares@ciahering.com.br')) || (auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/tec_dev/config/gestores/' + auth.uid).val() === true || auth.token.email === 'caio.soares@ciahering.com.br'))) && data.child('status').val() === 'aberto' && newData.child('status').val() === 'fechado' && newData.child('inicio').val() === data.child('inicio').val() && newData.child('fim').val() === data.child('fim').val() && newData.child('rotulo').val() === data.child('rotulo').val() && newData.child('anterior').val() === data.child('anterior').val() && newData.child('criadoPor').val() === data.child('criadoPor').val() && newData.child('criadoEm').val() === data.child('criadoEm').val() && newData.child('fechadoPor').val() === auth.uid)",
+            ".validate": "$per.matches(/^[a-z0-9_-]{1,40}$/) && newData.hasChildren(['rotulo','inicio','fim','status','criadoPor','criadoEm']) && (newData.child('status').val() === 'aberto' ? !newData.child('fechadoPor').exists() : newData.child('fechadoEm').exists())",
+            "rotulo": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+            },
+            "inicio": {
+              ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)"
+            },
+            "fim": {
+              ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)"
+            },
+            "anterior": {
+              ".validate": "newData.isString() && newData.val() !== $per && root.child('kanban/tec_dev/periodos/' + newData.val() + '/status').val() === 'fechado'"
+            },
+            "status": {
+              ".validate": "newData.isString() && newData.val().matches(/^(aberto|fechado)$/)"
+            },
+            "criadoPor": {
+              ".validate": "newData.isString() && newData.val().length <= 128"
+            },
+            "criadoEm": {
+              ".validate": "newData.isNumber()"
+            },
+            "fechadoPor": {
+              ".validate": "newData.isString() && newData.val() === auth.uid"
+            },
+            "fechadoEm": {
+              ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "relatorios": {
+          ".read": "(auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/tec_dev/config/gestores/' + auth.uid).val() === true || auth.token.email === 'caio.soares@ciahering.com.br')) || (auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && root.child('kanban/tec_dev/config/acesso/' + auth.uid).val() === true)",
+          "$per": {
+            "$sq": {
+              ".validate": "$sq.matches(/^[a-z0-9_-]{1,40}$/)",
+              "info": {
+                ".write": "(root.child('kanban/tec_dev/periodos/' + $per + '/status').val() === 'aberto' && root.child('kanban/tec_dev/config/squads/' + $sq).exists() && ((auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/tec_dev/config/gestores/' + auth.uid).val() === true || auth.token.email === 'caio.soares@ciahering.com.br')) || (auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && root.child('kanban/tec_dev/config/editores/' + $sq + '/' + auth.uid).val() === true && root.child('kanban/tec_dev/config/acesso/' + auth.uid).val() === true)))",
+                ".validate": "newData.hasChildren(['farol','tipo'])",
+                "farol": {
+                  ".validate": "newData.isString() && newData.val().matches(/^(ok|watch|risk)$/)"
+                },
+                "tipo": {
+                  ".validate": "newData.isString() && newData.val().matches(/^(Run|Grow|Transform)$/)"
+                },
+                "decisao": {
+                  ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 200"
+                },
+                "po": {
+                  ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 80"
+                },
+                "techLead": {
+                  ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 80"
+                },
+                "objetivo": {
+                  ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 160"
+                },
+                "iniciativa": {
+                  ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 120"
+                },
+                "valorEsperado": {
+                  ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 120"
+                },
+                "valorRealizado": {
+                  ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 120"
+                },
+                "entrega": {
+                  ".validate": "newData.hasChildren(['previsib','leadTime'])",
+                  "previsib": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+                  },
+                  "leadTime": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 365"
+                  },
+                  "$other": {
+                    ".validate": false
+                  }
+                },
+                "estabilidade": {
+                  ".validate": "newData.hasChildren(['incidentes','falhaMudanca'])",
+                  "incidentes": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+                  },
+                  "falhaMudanca": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+                  },
+                  "$other": {
+                    ".validate": false
+                  }
+                },
+                "custo": {
+                  ".validate": "newData.hasChildren(['usado','avanco'])",
+                  "usado": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 500"
+                  },
+                  "avanco": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+                  },
+                  "$other": {
+                    ".validate": false
+                  }
+                },
+                "entregas": {
+                  ".validate": "newData.hasChildren()",
+                  "$i": {
+                    ".validate": "$i.matches(/^[0-9]{1,2}$/) && newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
+                  }
+                },
+                "proximas": {
+                  ".validate": "newData.hasChildren()",
+                  "$i": {
+                    ".validate": "$i.matches(/^[0-9]{1,2}$/) && newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
+                  }
+                },
+                "riscos": {
+                  ".validate": "newData.hasChildren()",
+                  "$i": {
+                    ".validate": "$i.matches(/^[0-9]{1,2}$/) && newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
+                  }
+                },
+                "atualizadoPor": {
+                  ".validate": "newData.isString() && newData.val() === auth.uid"
+                },
+                "atualizadoEm": {
+                  ".validate": "newData.isNumber() && newData.val() <= now + 60000 && newData.val() >= now - 600000"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "epics": {
+                "$ep": {
+                  ".write": "(root.child('kanban/tec_dev/periodos/' + $per + '/status').val() === 'aberto' && root.child('kanban/tec_dev/config/squads/' + $sq).exists() && ((auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/tec_dev/config/gestores/' + auth.uid).val() === true || auth.token.email === 'caio.soares@ciahering.com.br')) || (auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && root.child('kanban/tec_dev/config/editores/' + $sq + '/' + auth.uid).val() === true && root.child('kanban/tec_dev/config/acesso/' + auth.uid).val() === true))) && (newData.exists() || (auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/tec_dev/config/gestores/' + auth.uid).val() === true || auth.token.email === 'caio.soares@ciahering.com.br')))",
+                  ".validate": "$ep.matches(/^e[0-9]{1,2}$/) && newData.hasChildren(['nome','avanco','planoIni','planoFim','ini','fim','farol'])",
+                  "nome": {
+                    ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 120"
+                  },
+                  "avanco": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+                  },
+                  "planoIni": {
+                    ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && ((auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/tec_dev/config/gestores/' + auth.uid).val() === true || auth.token.email === 'caio.soares@ciahering.com.br')) || (root.child('kanban/tec_dev/relatorios/' + root.child('kanban/tec_dev/periodos/' + $per + '/anterior').val() + '/' + $sq + '/epics/' + $ep + '/planoIni').exists() ? newData.val() === root.child('kanban/tec_dev/relatorios/' + root.child('kanban/tec_dev/periodos/' + $per + '/anterior').val() + '/' + $sq + '/epics/' + $ep + '/planoIni').val() : (!data.exists() || newData.val() === data.val())))"
+                  },
+                  "planoFim": {
+                    ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && ((auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/tec_dev/config/gestores/' + auth.uid).val() === true || auth.token.email === 'caio.soares@ciahering.com.br')) || (root.child('kanban/tec_dev/relatorios/' + root.child('kanban/tec_dev/periodos/' + $per + '/anterior').val() + '/' + $sq + '/epics/' + $ep + '/planoFim').exists() ? newData.val() === root.child('kanban/tec_dev/relatorios/' + root.child('kanban/tec_dev/periodos/' + $per + '/anterior').val() + '/' + $sq + '/epics/' + $ep + '/planoFim').val() : (!data.exists() || newData.val() === data.val())))"
+                  },
+                  "ini": {
+                    ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)"
+                  },
+                  "fim": {
+                    ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)"
+                  },
+                  "farol": {
+                    ".validate": "newData.isString() && newData.val().matches(/^(ok|watch|risk)$/)"
+                  },
+                  "$other": {
+                    ".validate": false
+                  }
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      },
       "usuarios": {
         ".read": "auth != null && (auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com') && (root.child('kanban/usuarios/' + auth.uid + '/role').val() === 'adm' || auth.token.email === 'caio.soares@ciahering.com.br')",
         "$uid": {
