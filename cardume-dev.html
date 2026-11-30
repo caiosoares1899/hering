@@ -553,7 +553,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/fireba
 import { getDatabase, ref, get, set, update, push, onValue, onDisconnect, query, orderByChild, orderByValue, equalTo, limitToLast, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 
-const VERSION = 'v0.66 · cardume-dev', VERSION_KEY = 'cardume_dev';
+const VERSION = 'v0.67 · cardume-dev', VERSION_KEY = 'cardume_dev';
 const firebaseConfig = {
   apiKey:            localStorage.getItem('fb_apiKeycardume_dev')           || 'AIzaSyBzCOFtPCpaxUcLqX5Sq1GxYL2yAWnDAWU',
   authDomain:        localStorage.getItem('fb_authDomaincardume_dev')       || 'hering-onboarding.firebaseapp.com',
@@ -721,6 +721,8 @@ const souMembro = id => ehNotas(id) ? id === minhasNotas() : ehPerm(id) ? souAdm
 const canalTemAvisos = id => !!(id && souMembro(id) && !ehNotas(id) && !ehPerm(id));   // notas e permanentes nunca têm configuração de avisos nem pulso vendo
 const notifTipoAtivo = t => !(window.MareNotif && MareNotif.cfgPronto && MareNotif.cfgPronto() && !MareNotif.cfgLigado(t, 'sino') && !MareNotif.cfgLigado(t, 'push'));
 const podeLerCanal = id => souMembro(id) || (souAdm() && !ehNotas(id)) || ehPerm(id);
+const canaisComTags = () => idsConhecidos().filter(id => !ehNotas(id) && (souMembro(id) || ehPerm(id)));
+const canaisDeMembros = () => Object.keys(meus).filter(c => ID_RE.test(c) && meus[c] === true && !ehNotas(c) && !ehPerm(c));
 const vencido = c => !!c && typeof c.fim === 'number' && c.fim <= Date.now();
 function nomeCanal(id) {
   if (ehNotas(id)) return 'Minhas notas';
@@ -1062,8 +1064,9 @@ function marcarCanalNaoLido(id) {   // 🔵 o mesmo da mensagem, a partir da úl
     .catch(e => { if (aqui) segurarLido = null; falhou('marcar como não lido', e); });
 }
 function abrirDetalhes(id) {
-  abrirCanal(id, false); verLado = true; lsSet('cardume_lado', '1'); renderLado();
-  if (window.matchMedia('(max-width: 899px)').matches) { $('app').dataset.tela = 'lado'; pulsoVendo(); }
+  const mob = window.matchMedia('(max-width: 899px)').matches;
+  abrirCanal(id, false, undefined, mob ? 'lado' : 'conversa'); verLado = true; lsSet('cardume_lado', '1'); renderLado();
+  if (mob) pulsoVendo();
 }
 function menuCanal(id, x, y, volta) {
   const membro = souMembro(id), notas = ehNotas(id), perm = ehPerm(id), u = ultDeCanal(id), itens = [];
@@ -1117,13 +1120,13 @@ $('log').addEventListener('contextmenu', e => {
 });
 
 // ═══ Canal aberto ═══
-function abrirCanal(id, foco, aid) {
+function abrirCanal(id, foco, aid, tela) {
   if (vendoMencoes) { vendoMencoes = false; $('b-mencoes').setAttribute('aria-current', 'false'); }
   sairDosFavs();
   vendoTag = ''; vendoPessoa = '';
   if (aid === undefined && atual === id) aid = assuntoAtual;   // reabrir o mesmo canal (membros mudaram, Sonar) mantém o assunto
   aid = typeof aid === 'string' && AID_RE.test(aid) ? aid : '';
-  if (atual !== id || aid !== assuntoAtual) lembrarNovas(id, aid || '_geral');
+  if ((!tela || tela === 'conversa') && (atual !== id || aid !== assuntoAtual)) lembrarNovas(id, aid || '_geral');
   if (atual !== id) {
     soltarCanal(); assuntoAtual = aid;
     entrada.value = lsGet(chaveRascunho(id, aid)) || ''; ajustarAltura(); fecharSug(); fecharEmojis(false); fecharGifs(false); limparGif(); cancelarResposta(false);
@@ -1131,7 +1134,7 @@ function abrirCanal(id, foco, aid) {
   if (atual !== id) { $('faixa-alvo').hidden = true; $('faixa-alvo').replaceChildren(); }
   atual = id; lsSet('cardume_canal', id);
   const u = new URL(location.href); u.searchParams.set('c', id); if (assuntoAtual) u.searchParams.set('a', assuntoAtual); else u.searchParams.delete('a'); history.replaceState(null, '', u);
-  $('app').dataset.tela = 'conversa';
+  $('app').dataset.tela = tela || 'conversa';
   renderLista(); renderCabecalho(); marcarLido(); pulsoVendo();
   const membro = souMembro(id);
   if (podeLerCanal(id)) {
@@ -1227,8 +1230,16 @@ function renderBarraAssuntos() {
 function marcarTudoLido(id) {
   const mapa = {};
   Object.entries(ultA[id] || {}).forEach(([k, u]) => { if ((k === '_geral' || AID_RE.test(k)) && u && typeof u.ts === 'number' && u.ts > lidoA(id, k)) { mapa[B + 'lidas_a/' + user.uid + '/' + id + '/' + k] = u.ts; if (k === '_geral' && u.ts > (lidas[id] || 0)) mapa[B + 'lidas/' + user.uid + '/' + id] = u.ts; } });
-  if (!Object.keys(mapa).length) return;
-  update(ref(db), mapa).then(() => toast('✓ ' + nomeCanal(id) + ': tudo lido.')).catch(e => falhou('marcar como lido', e));
+  const ug = ultimas[id];
+  if (ug && typeof ug.ts === 'number') {
+    const gTs = Math.max(mapa[B + 'lidas_a/' + user.uid + '/' + id + '/_geral'] || 0, ug.ts);
+    if (gTs > lidoA(id, '_geral')) mapa[B + 'lidas_a/' + user.uid + '/' + id + '/_geral'] = gTs;
+    if (gTs > (lidas[id] || 0)) mapa[B + 'lidas/' + user.uid + '/' + id] = gTs;
+  }
+  const limpouSeg = !!(segurarLido && segurarLido.id === id);
+  if (limpouSeg) { segurarLido = null; clearTimeout(marcarLido._t); }
+  if (!Object.keys(mapa).length) { if (limpouSeg) { if (id === atual) renderMsgs(); renderLista(); } return; }
+  update(ref(db), mapa).then(() => { if (limpouSeg && id === atual) renderMsgs(); renderLista(); toast('✓ ' + nomeCanal(id) + ': tudo lido.'); }).catch(e => falhou('marcar como lido', e));
 }
 const podeGerirAssunto = aid => !!assuntos[aid] && !vencido(canais[atual]) && ((assuntos[aid].por === user.uid && souMembro(atual)) || gestor(atual));
 function modalAssunto(aid) {   // '' = novo; senão renomear / encerrar / reabrir
@@ -2139,7 +2150,7 @@ function abrirTag(k, deMsg) {
   if (vendoMencoes) { vendoMencoes = false; $('b-mencoes').setAttribute('aria-current', 'false'); }
   atual = ''; vendoTag = k; vendoPessoa = ''; tagItens = null;
   $('app').dataset.tela = 'conversa'; renderLista(); renderMsgs(); renderLado(); $('canal-titulo').focus();
-  const vez = ++tagVez, canaisMeus = idsConhecidos().filter(souMembro);
+  const vez = ++tagVez, canaisMeus = canaisComTags();
   Promise.all(canaisMeus.map(c => get(query(ref(db, B + 'tags/' + c + '/' + k), orderByValue(), limitToLast(30)))
     .then(s => { const v = s.val() || {}; return Object.keys(v).filter(m => ID_RE.test(m) && typeof v[m] === 'number').map(m => ({ c, m, ts: v[m] })); })
     .catch(() => [])))
@@ -2162,7 +2173,7 @@ function renderTag(log) {
   $('canal-titulo').textContent = '#' + k; $('canal-sub').textContent = 'Mensagens com #' + k + ' nos seus canais';
   $('rodape').hidden = true; $('b-lado').hidden = true; $('faixa-alvo').hidden = true; $('assuntos-barra').hidden = true;
   const v = tagVolta;
-  if (v && (v.mencoes || v.favs || souMembro(v.c) || souAdm())) {
+  if (v && (v.mencoes || v.favs || podeLerCanal(v.c))) {
     const bv = el('button', 'voltar-tag', '← ' + (v.mencoes ? 'Voltar para @ Menções' : v.favs ? 'Voltar para 🔖 Salvos' : 'Voltar para # ' + nomeCanal(v.c))); bv.type = 'button';
     bv.onclick = voltarDaTag; log.append(bv);
   }
@@ -2245,8 +2256,8 @@ function abrirPessoa(uid) {
   if (vendoMencoes) { vendoMencoes = false; $('b-mencoes').setAttribute('aria-current', 'false'); }
   atual = ''; vendoTag = ''; vendoPessoa = uid; pessoaCanais = null;
   $('app').dataset.tela = 'conversa'; renderLista(); renderMsgs(); renderLado(); $('canal-titulo').focus();
-  const vez = ++pessoaVez, meusCanais = idsConhecidos().filter(souMembro);
-  Promise.all(meusCanais.map(c => get(ref(db, B + 'membros/' + c + '/' + uid)).then(s => s.val() === true ? c : null).catch(() => null)))
+  const vez = ++pessoaVez, meusCanais = canaisDeMembros();
+  (uid === user.uid ? Promise.resolve(meusCanais) : Promise.all(meusCanais.map(c => get(ref(db, B + 'membros/' + c + '/' + uid)).then(s => s.val() === true ? c : null).catch(() => null))))
     .then(r => { if (vez !== pessoaVez || vendoPessoa !== uid) return; pessoaCanais = r.filter(Boolean).sort((a, b) => nomeCanal(a).localeCompare(nomeCanal(b), 'pt-BR')); renderMsgs(); });
 }
 function renderPessoa(log) {
@@ -2644,7 +2655,7 @@ setInterval(() => { if (user) pulsoVendo(); }, 10000);   // parou de mexer há 6
 let tagsUlt = Object.create(null), tagsUltEm = 0, tagsUltVez = 0;   // tag → { ult, canais: [ids] }
 function carregarTagsUlt() {
   if (Date.now() - tagsUltEm < 120000) return;
-  tagsUltEm = Date.now(); const vez = ++tagsUltVez, meusCanais = idsConhecidos().filter(souMembro);
+  tagsUltEm = Date.now(); const vez = ++tagsUltVez, meusCanais = canaisComTags();
   Promise.all(meusCanais.map(c => get(ref(db, B + 'tags_ult/' + c)).then(s => [c, s.val() || {}]).catch(() => [c, {}]))).then(r => {
     if (vez !== tagsUltVez) return;
     const m = Object.create(null);
@@ -2700,13 +2711,14 @@ function ligarSonar() {
   });
 }
 function apagar(m) {
-  const canal = atual;
+  const canal = atual, eraFixada = ehFixada(m.id);
   const timer = setTimeout(async () => {
     pendentes.delete(m.id);
     const atualM = (canal === atual && msgs.find(x => x.id === m.id)) || m;   // o texto mais novo (pode ter sido editado nos 5 s)
     const mapa = { [B + 'msgs/' + canal + '/' + m.id]: Object.assign({ uid: m.uid, ts: m.ts, apagada: true }, m.a ? { a: m.a } : {}) };   // o resto guarda o assunto (não cai em geral)
     if (!ehNotas(canal)) new Set(tagsEm(m.texto).concat(tagsEm(atualM.texto))).forEach(t => { mapa[B + 'tags/' + canal + '/' + t + '/' + m.id] = null; });   // sai das #tags junto
-    if (canal === atual && ehFixada(m.id)) mapa[B + 'fixadas/' + canal + '/' + m.id] = null;   // 📌 e das fixadas (a regra deixa a autora tirar a fixada da mensagem que ela apaga)
+    const limparFix = canal === atual ? ehFixada(m.id) : (eraFixada && await get(ref(db, B + 'fixadas/' + canal + '/' + m.id)).then(s => s.exists()).catch(() => false));
+    if (limparFix) mapa[B + 'fixadas/' + canal + '/' + m.id] = null;   // 📌 e das fixadas (mesmo se trocou de canal nos 5 s)
     try { await gravarComTags(mapa); }
     catch (e) { falhou('apagar a mensagem', e); }
     if (canal === atual) renderMsgs();
@@ -2747,7 +2759,7 @@ function marcarLido() {   // por assunto (lidas_a); a vista de geral também ava
   clearTimeout(marcarLido._t);
   const primeira = k !== '_geral' && typeof (lidasA[id] || {})[k] !== 'number';   // 1ª vez no assunto: grava já (é o que faz ele acender o canal depois)
   marcarLido._t = setTimeout(() => {
-    if (atual !== id || (assuntoAtual || '_geral') !== k || ts <= lidoA(id, k)) return;
+    if (atual !== id || (assuntoAtual || '_geral') !== k || !conversaVisivel() || segurarLido || vendoTag || vendoMencoes || vendoPessoa || vendoFavs || ts <= lidoA(id, k)) return;
     const mapa = { [B + 'lidas_a/' + user.uid + '/' + id + '/' + k]: ts };
     if (k === '_geral' && ts > (lidas[id] || 0)) mapa[B + 'lidas/' + user.uid + '/' + id] = ts;
     update(ref(db), mapa).catch(() => {});
@@ -3200,7 +3212,7 @@ function limparSessao() {
   limparGif(); fecharGifs(false); gifCache.clear();   // GIF escolhido e buscas são da conta
   cancelarResposta(false); Object.keys(citVivas).forEach(k => delete citVivas[k]);   // as escutas já saíram com as outras (limparSessao)
   reacoes = {}; rxAbrindo = ''; rxFoco = null; rxAvisados.clear(); sinoMencoesNaoLidas = null;   // reações, avisos já mandados e o retrato do Sino são da conta
-  atual = ''; editando = ''; rascunhoEdicao = null; entrada.value = ''; fecharSug(); vendoMencoes = false; vendoTag = ''; tagItens = null; tagVez++; vendoPessoa = ''; pessoaCanais = null; pessoaVez++; vendoFavs = false; favTags = Object.create(null); favMsgs = Object.create(null); etqAtual = Object.create(null); segurarLido = null; novasDe = null; lidasProntas = 0; $('b-favs').setAttribute('aria-current', 'false'); tagsUlt = Object.create(null); tagsUltEm = 0; avisos = {}; seguidas = {}; notasOn = false; vendoCanal = ''; sinoMencoesNaoLidas = null; secoes = { s: {}, c: {}, r: {} }; lidasA = {}; avisosA = {}; Object.keys(ultA).forEach(k => delete ultA[k]); Object.keys(curtas).forEach(k => delete curtas[k]); mencoes = []; alvoMsg = ''; Object.keys(trechos).forEach(k => delete trechos[k]); $('faixa-alvo').hidden = true; $('mencoes-n').hidden = true;
+  atual = ''; editando = ''; rascunhoEdicao = null; entrada.value = ''; fecharSug(); vendoMencoes = false; vendoTag = ''; tagItens = null; tagVez++; vendoPessoa = ''; pessoaCanais = null; pessoaVez++; vendoFavs = false; favTags = Object.create(null); favMsgs = Object.create(null); etqAtual = Object.create(null); segurarLido = null; novasDe = null; lidasProntas = 0; $('b-favs').setAttribute('aria-current', 'false'); tagsUlt = Object.create(null); tagsUltEm = 0; avisos = {}; seguidas = {}; notasOn = false; vendoCanal = ''; secoes = { s: {}, c: {}, r: {} }; lidasA = {}; avisosA = {}; Object.keys(ultA).forEach(k => delete ultA[k]); Object.keys(curtas).forEach(k => delete curtas[k]); mencoes = []; alvoMsg = ''; Object.keys(trechos).forEach(k => delete trechos[k]); $('faixa-alvo').hidden = true; $('mencoes-n').hidden = true;
   $('lista-canais').replaceChildren(); $('log').replaceChildren(); $('lado').replaceChildren(); $('app').dataset.tela = 'canais';
 }
 // 🔔 Sino unificado (docs/ideias/sino-unificado.md, fase 1): o mesmo Sino dos outros apps, com os layouts por família.
@@ -3338,9 +3350,12 @@ document.addEventListener('visibilitychange', checarAoVoltar); window.addEventLi
 
 // Gancho só para testes automatizados e script de console (somente leitura).
 window.__cardume = {
-  get estado() { return { atual, meus: Object.keys(meus), msgs: msgs.length, souAdm: souAdm(), pendentes: pendentes.size, vendoCanal, mencoesNaoLidas: mencoes.filter(x => !x.lida).length, versao: VERSION }; },
+  get estado() { return { atual, meus: Object.keys(meus), msgs: msgs.length, souAdm: souAdm(), pendentes: pendentes.size, vendoCanal, segurarLido, mencoesNaoLidas: mencoes.filter(x => !x.lida).length, versao: VERSION }; },
   canalTemAvisos: id => canalTemAvisos(String(id || '')),
   notifTipoAtivo: t => notifTipoAtivo(String(t || '')),
+  canaisComTags: () => canaisComTags(),
+  canaisDeMembros: () => canaisDeMembros(),
+  podeLerCanal: id => podeLerCanal(String(id || '')),
 };
 </script>
 </body>

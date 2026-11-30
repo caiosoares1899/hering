@@ -87,6 +87,16 @@ Antes de alterar código compartilhado, queries do Firebase, fluxos de autentica
 
 ## 🐛 Histórico de Bugs e Correções
 
+### 2026-11-30 · /monitorarbugs (🐚 Concha): #tags em canais permanentes, 👤 Pessoa, marcarTudoLido, ℹ️ Detalhes no celular e fixada órfã no Desfazer (SÓ DEV, cardume v0.67)
+
+- **(SÓ DEV)** Varredura `/monitorarbugs` no fluxo geral da Concha (`cardume-dev.html` `v0.67`). Todos os 5 achados foram reproduzidos antes da correção (10/15 falhas em `docs/arezzo/testes/test_monitorar_concha_3011b.js`) e verificados depois (15/15 ✅), além de `docs/arezzo/testes/test_monitorar_3011.js` (21/21), `docs/arezzo/testes/test_sino_cardume.js` (27/27), `docs/arezzo/testes/test_concha_reacoes.js` (33/33), `docs/arezzo/testes/test_concha_ilha.js` (26/26), `docs/arezzo/testes/test_cardume_pagina.js` (56/56) e `functions` `npm test` (1.429 ✅):
+  - **1 · `#tags` em canais permanentes (`📢 Geral` e `🌊 #oceano`) para não-ADMs + limpeza de `📝 Minhas notas` (`canaisComTags()`, `abrirTag()`, `renderTag()`, `carregarTagsUlt()`):** `abrirTag()` e `carregarTagsUlt()` filtravam `souMembro()`, que retorna `false` em `geral`/`oceano` para não-ADMs (mostrando *"Nenhuma mensagem com #tag nos seus canais"* ao clicar numa `#tag` visível na mensagem) e incluía `eu-{uid}` mesmo com `#tags` desabilitadas nas notas. `renderTag()` checava `souMembro(v.c) || souAdm()` para mostrar `← Voltar`, ocultando a volta em `geral`/`oceano` para não-ADMs (trocado para `podeLerCanal(v.c)`).
+  - **2 · `👤 Pessoa` no Sonar (`abrirPessoa()` com `canaisDeMembros()`):** incluía `eu-{uid}`, `geral` e `oceano` (onde não existe nó `membros/{canal}`) e consultava o banco mesmo para o próprio usuário (`uid === user.uid`), gerando `PERMISSION_DENIED` desnecessários.
+  - **3 · `marcarTudoLido(id)` (`segurarLido` preso + fallback `ultima/`):** limpar todos os assuntos/mensagens não limpava `segurarLido` nem `marcarLido._t`, deixando a faixa *"Não lida a partir daqui"* visível após usar *"✓ Marcar como lido"* na conversa; além disso, canais só com `ultima/{id}` (sem `ultima_a/{id}/_geral`) faziam `marcarTudoLido()` retornar cedo sem gravar nada.
+  - **4 · `abrirDetalhes(id)` no celular (`max-width: 899px`) e timer de `marcarLido()`:** tocando em `ℹ️ Detalhes` no menu do canal, `abrirCanal()` colocava `dataset.tela = 'conversa'` e chamava `marcarLido()`/`pulsoVendo()` antes de `abrirDetalhes()` trocar para `'lado'` — agora `abrirCanal(..., tela)` já abre direto em `'lado'` e o callback do `setTimeout` em `marcarLido()` reconfere `conversaVisivel()` e `!segurarLido`.
+  - **5 · `apagar(m)` deixava `fixadas/{canal}/{m.id}` órfã ao trocar de canal:** dentro dos 5 s do `Desfazer`, se a pessoa trocasse de canal antes do timer disparar, `canal === atual` falhava e não removia a referência de `fixadas/{canal}/{m.id}` no mesmo `update` (agora captura `eraFixada` fora do timer e valida existência antes de gravar).
+  - **Limpeza:** removida a atribuição duplicada de `sinoMencoesNaoLidas = null;` em `limparSessao()`.
+
 ### 2026-11-30 · Maré: calendário próprio para Início e Fim do card no Safari (SÓ DEV, kanban v8.30.1037-dev)
 
 Os campos de período tinham o seletor nativo escondido pelo estilo global e não ofereciam o botão alternativo usado no campo Prazo. Agora Início e Fim também abrem o calendário do Maré.
