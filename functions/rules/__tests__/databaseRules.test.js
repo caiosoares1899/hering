@@ -170,7 +170,7 @@ test('modo só Hering: o arquivo de regras ativo não menciona Arezzo/Microsoft 
   assert.equal(/arezzo|microsoft/.test(txt), false);
 });
 
-test('modo só Hering: conta Arezzo (Microsoft) não lê usuarios, não escreve notificação nem feedback; Hering+Google segue passando', () => {
+test('modo só Hering: conta Arezzo (Microsoft) não lê usuarios, não escreve notificação nem feedback; ADM Hering+Google segue lendo', () => {
   const az = ATOR.arezzo;
   assert.equal(check(RULES, DB, 'read', 'kanban/usuarios', az), false);
   assert.equal(check(RULES, DB, 'write', 'kanban/feedback/f1', az, { texto: 'x' }), false);
