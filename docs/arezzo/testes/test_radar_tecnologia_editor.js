@@ -141,6 +141,42 @@ const sai=async (p,loc)=>{ await loc.press('Tab'); await p.waitForTimeout(250); 
     assert.equal(await periodoRep.inputValue(),chave.split('/')[1]);
     await tent.ctx.close();
 
+    const ficha=await abrir(browser,'resp',undefined,data=>{
+      data.kanban.tec_dev.relatorios.fev={varejo:{info:{farol:'ok',tipo:'Grow',entregas:['Entrega original'],atualizadoPor:'resp',atualizadoEm:1}}};
+    });
+    const abrirFicha=()=>painel(ficha.p).locator('.okr-tec-row[data-sq="varejo"]').click();
+    await abrirFicha();
+    const mf=ficha.p.locator('.okr-tec-modal');
+    const metrica=mf.getByLabel('Previsibilidade (%)',{exact:true});
+    await metrica.fill('0');
+    await mf.getByRole('button',{name:'Cancelar',exact:true}).click();
+    const descartar=ficha.p.locator('#_uimp-ok');
+    await descartar.waitFor({state:'visible',timeout:2000});
+    await ficha.p.locator('#_uimp-cancel').click();
+    assert.equal(await metrica.inputValue(),'0','continuar editando preserva o zero na métrica');
+    await metrica.fill('');
+    await mf.getByRole('button',{name:'Cancelar',exact:true}).click();
+    await ficha.p.locator('#okr-tec-ov').waitFor({state:'hidden',timeout:3000});
+    await validar(ficha.p,'resp',0);
+
+    await abrirFicha();
+    await mf.getByText('Entrega original',{exact:true}).click();
+    await mf.getByLabel('Editar: Entrega original',{exact:true}).fill('Entrega revisada');
+    const critico=mf.getByRole('radio',{name:/Crítico/});
+    await critico.click();
+    assert.equal(await critico.getAttribute('aria-checked'),'true','sair da edição da entrega não engole o clique no farol');
+    await mf.getByText('Entrega revisada',{exact:true}).click();
+    const edicao=mf.getByLabel('Editar: Entrega revisada',{exact:true});
+    await edicao.fill('Texto para cancelar');
+    await edicao.press('Escape');
+    await mf.getByText('Entrega revisada',{exact:true}).click();
+    await edicao.fill('Entrega salva');
+    await mf.getByRole('button',{name:'💾 Salvar'}).click();
+    await ficha.p.locator('#okr-tec-ov').waitFor({state:'hidden',timeout:3000});
+    const [wFicha]=await validar(ficha.p,'resp',1);
+    assert.deepEqual(wFicha.v['relatorios/fev/varejo/info/entregas'],['Entrega salva']);
+    await ficha.ctx.close();
+
     // ── Gestor: Gestão numa tela só ──
     const g=await abrir(browser,'gestor');
     const pg=painel(g.p);

@@ -2356,7 +2356,7 @@ body:has(.pc-modal-ov.open) .toast.okr-tec-toast-acao{bottom:84px}
   </div>
 </div>
 
-<div class="version">v2.165 · okr-dev</div>
+<div class="version">v2.166 · okr-dev</div>
 
 <!-- FIREBASE SDK -->
 <script type="module">
@@ -4448,7 +4448,7 @@ const OkrTec = (()=>{
     const eps=JSON.parse(JSON.stringify(origEp));
     const herdados=new Set(); if(editar) for(const [eid,e] of Object.entries(ant.epics||{})) if(!eps[eid]){ eps[eid]={...e}; herdados.add(eid); }   // os epics do período anterior vêm com o mesmo id e o mesmo plano
     const apagados=new Set();
-    const mudou=()=>JSON.stringify(normInfo(r))!==JSON.stringify(normInfo(orig)) || Object.keys(eps).some(k=>!origEp[k]&&!herdados.has(k) || (origEp[k] && JSON.stringify(eps[k])!==JSON.stringify(origEp[k]))) || apagados.size>0;
+    const mudou=()=>JSON.stringify(normInfo(r,true))!==JSON.stringify(normInfo(orig,true)) || Object.keys(eps).some(k=>!origEp[k]&&!herdados.has(k) || (origEp[k] && JSON.stringify(eps[k])!==JSON.stringify(origEp[k]))) || apagados.size>0;
     const mudouRef=mudou; aberto={volta:document.activeElement,mudou};
     const P='relatorios/'+s.per+'/'+id;
     function secao(cls,ico,titulo,ajuda,cont){ const sec=el('section',M.body,null,'okr-sec '+cls); sec.id='okr-tec-sec-'+cls; const hd=el('div',sec,null,'okr-sec-hd'); el('span',hd,ico,'okr-sec-ico'); el('span',hd,titulo); if(cont!=null) el('span',hd,String(cont),'okr-sec-count'); if(ajuda) el('p',sec,ajuda,'okr-tec-ajuda'); return sec; }
@@ -4533,10 +4533,17 @@ const OkrTec = (()=>{
         r[k].forEach((txt,i)=>{ const it=el('div',box,null,'okr-list-item'); const sp=el('span',it,txt,'okr-list-item-text');
           if(!editar) return;
           sp.title='Clique para editar'; sp.style.cursor='text';
-          sp.onclick=()=>{ const n=el('input',it,null,'okr-input'); n.value=txt; n.maxLength=200; n.setAttribute('aria-label','Editar: '+txt); sp.replaceWith(n); n.focus();
-            const ok=()=>{ const v=n.value.trim(); if(v) r[k][i]=v; montar(); }; n.onblur=ok; n.onkeydown=e=>{ if(e.key==='Enter') n.blur(); if(e.key==='Escape'){ e.stopPropagation(); n.value=txt; n.blur(); } }; };
+          sp.onclick=()=>{ const anterior=r[k][i];
+            const n=el('input',it,null,'okr-input'); n.value=anterior; n.maxLength=200; n.setAttribute('aria-label','Editar: '+anterior); sp.replaceWith(n); n.focus();
+            n.onblur=()=>{
+              // Redesenhar a ficha no blur remove o botão que está prestes a receber o clique.
+              r[k][i]=n.value.trim()||anterior;
+              sp.textContent=r[k][i]; menu.setAttribute('aria-label','Mais ações: '+r[k][i]);
+              n.replaceWith(sp);
+            };
+            n.onkeydown=e=>{ if(e.key==='Enter') n.blur(); if(e.key==='Escape'){ e.stopPropagation(); n.value=anterior; n.blur(); } }; };
           const mover=d=>{ const j=i+d; [r[k][i],r[k][j]]=[r[k][j],r[k][i]]; montar(); };
-          maisBtn(it,txt,()=>[
+          const menu=maisBtn(it,txt,()=>[
             {rot:'✏️ Editar',ao:()=>sp.onclick()},
             {rot:'⬆️ Subir',off:i===0,ao:()=>mover(-1)},
             {rot:'⬇️ Descer',off:i===r[k].length-1,ao:()=>mover(1)},
@@ -4578,8 +4585,12 @@ const OkrTec = (()=>{
         aberto.mudou=()=>false; await fecharModal(true); showToast('💾 '+q.nome+' salva.'); render(s);
       };
     }
-    function normInfo(x){ const o={}; for(const k of ['farol','tipo','po','techLead','objetivo','iniciativa','valorEsperado','valorRealizado','decisao']){ const v=typeof x[k]==='string'?x[k].trim():x[k]; if(v) o[k]=v; }
-      for(const [k,,fields] of metricas){ const m=x[k]||{}; const vs=fields.map(([ch])=>m[ch]); if(vs.every(v=>v!=null&&v!=='')) o[k]=Object.fromEntries(fields.map(([ch])=>[ch,Number(m[ch])])); }
+    function normInfo(x,rascunho=false){ const o={}; for(const k of ['farol','tipo','po','techLead','objetivo','iniciativa','valorEsperado','valorRealizado','decisao']){ const v=typeof x[k]==='string'?x[k].trim():x[k]; if(v) o[k]=v; }
+      for(const [k,,fields] of metricas){
+        const m=x[k]||{};
+        const preenchidos=fields.filter(([ch])=>m[ch]!=null&&m[ch]!=='');
+        if(preenchidos.length && (rascunho || preenchidos.length===fields.length)) o[k]=Object.fromEntries(preenchidos.map(([ch])=>[ch,Number(m[ch])]));
+      }
       for(const [k] of listas){ const arr=Object.values(x[k]||{}).map(t=>String(t).trim()).filter(Boolean); if(arr.length) o[k]=arr; }
       return o; }
     montar(); M.ov.classList.add('open'); M.x.focus();
