@@ -1,5 +1,5 @@
-// 🛰️ /melhoriauiux da aba Tecnologia do Radar (okr-dev.html, 30/11/2026): período no topo → squads por área → ⚙️ Gestão recolhida no fim;
-// farol com cor + texto; campos longos inteiros; métricas lado a lado; epics recolhidos com resumo; Salvar fixo; aberto preservado ao salvar.
+// 🛰️ Aba Tecnologia do Radar (okr-dev.html): período no topo → squads por área → ⚙️ Gestão no fim; farol com cor + texto; campos longos inteiros;
+// ficha viva (grava ao sair do campo, sem Salvar, epics em tabela — T8, 30/11/2026); celular com epics empilhados; link próprio da aba.
 // Rodar: python3 -m http.server 8970 --directory . (na raiz) e `node docs/arezzo/testes/test_radar_tecnologia_ui.js` (BASE_URL troca o servidor).
 const fs=require('fs'),path=require('path'),home=require('os').homedir();
 const R=require('path').join(__dirname,'..','..','..');
@@ -47,15 +47,15 @@ async function abrir(b,uid,vp,tema,muda,qs){ const data=seed(); if(muda) muda(da
    t('farol do resumo: cor (data-f) + texto; sem relatório em cinza', r.chips.includes('risk:Crítico') && r.chips.includes('watch:Em atenção') && r.chips.includes('ok:No prazo') && r.chips.includes('none:Sem relatório'), r.chips);
    await p.locator('#okr-tec-wrap summary').filter({hasText:/^RetailSync/}).click(); await p.waitForTimeout(200);
    const f=await p.evaluate(()=>{ const w=document.querySelector('details[data-k="sq:retailsync"]'), obj=w.querySelector('input[aria-label="Objetivo"]'), dec=w.querySelector('input[aria-label="Decisão pendente"]');
-     const bar=w.querySelector('.okr-tec-salvar'), bs=[...bar.querySelectorAll('button')].map(x=>x.getBoundingClientRect());
-     return { objInteiro: obj.scrollWidth<=obj.clientWidth+1, decInteiro: dec.scrollWidth<=dec.clientWidth+1, epicsFechados:[...w.querySelectorAll('.okr-tec-epic')].every(d=>!d.open), nEpics:w.querySelectorAll('.okr-tec-epic').length,
-       resumoEpic:w.querySelector('.okr-tec-epic>summary').textContent, barSticky:getComputedStyle(bar).position, mesmaLinha: bs.length===2 && Math.abs(bs[0].top-bs[1].top)<2, metricasLado: getComputedStyle(w.querySelector('.okr-tec-metricas')).gridTemplateColumns.split(' ').length }; });
+     return { objInteiro: obj.scrollWidth<=obj.clientWidth+1, decInteiro: dec.scrollWidth<=dec.clientWidth+1, linhas:w.querySelectorAll('.okr-tec-ep:not(.okr-tec-ep-cab)').length,
+       cab:[...w.querySelectorAll('.okr-tec-ep-cab span')].map(x=>x.textContent).join('|'), salvar:[...w.querySelectorAll('button')].filter(b=>/^Salvar/.test(b.textContent)).length,
+       caixasDentro:w.querySelectorAll('.okr-tec-ficha fieldset').length, metricasLado: getComputedStyle(w.querySelector('.okr-tec-metricas')).gridTemplateColumns.split(' ').length }; });
    t('campos longos (Objetivo, Decisão) não cortam o texto', f.objInteiro && f.decInteiro, f);
-   t('epics recolhidos com resumo (nome · % · fim · farol)', f.epicsFechados && f.nEpics===5 && /POC \.NET.*20% · fim 20\/02.*No prazo/.test(f.resumoEpic), f);
-   t('Salvar fixo no pé, com "Adicionar epic" na mesma linha; métricas lado a lado', f.barSticky==='sticky' && f.mesmaLinha && f.metricasLado===3, f);
-   await p.locator('details[data-k="sq:retailsync"] .okr-tec-salvar button[type=submit]').click(); await p.waitForTimeout(900);
-   const depois=await p.evaluate(()=>document.querySelector('details[data-k="sq:retailsync"]')?.open);
-   t('depois de salvar, a squad continua aberta (antes tudo se fechava)', depois===true, depois);
+   t('ficha viva: epics em tabela (5 linhas + cabeçalho), sem botão Salvar, sem caixa dentro de caixa', f.linhas===5 && /Epic\|%\|Plano início/.test(f.cab) && f.salvar===0 && f.caixasDentro===0, f);
+   t('métricas lado a lado', f.metricasLado===3, f);
+   const ob=p.locator('details[data-k="sq:retailsync"] input[aria-label="Objetivo"]'); await ob.fill('Desligar o Mono até abr/27'); await ob.press('Tab'); await p.waitForTimeout(500);
+   const depois=await p.evaluate(()=>({ aberta:document.querySelector('details[data-k="sq:retailsync"]').open, foco:document.activeElement?.getAttribute('aria-label'), salvo:document.querySelector('details[data-k="sq:retailsync"] input[aria-label="Objetivo"]').parentElement.textContent }));
+   t('grava ao sair do campo: "✓ salvo", a squad segue aberta e o foco vai para o campo seguinte', depois.aberta && depois.foco==='Iniciativa' && /✓ salvo/.test(depois.salvo), depois);
    t('sem erro de JS (gestor)', !errs.length, errs);
    await p.locator('#okr-tec-wrap').screenshot({path:path.join(CAP,'gestor-1280.png')}); await ctx.close(); }
  // 2) 1º uso: sem período → Gestão já aberta e a orientação aponta para ela
@@ -71,15 +71,15 @@ async function abrir(b,uid,vp,tema,muda,qs){ const data=seed(); if(muda) muda(da
    t(`responsável ${w} px ${tema||'abrolhos'}: sem rolagem lateral, "Sua squad", plano travado explicado, sem Gestão`, r.sw===w && r.sua && r.trava && !r.gestao, r);
    t(`sem erro de JS (responsável ${w} ${tema||'abrolhos'})`, !errs.length, errs);
    await p.locator('#okr-tec-wrap').screenshot({path:path.join(CAP,`resp-${w}-${tema||'abrolhos'}.png`)}); await ctx.close(); }
- // 4) Epic recolhido com data fora de ordem: Salvar abre o epic (o navegador não foca campo escondido) e nada é gravado
+ // 4) Epic com data fora de ordem: não grava e o campo diz o porquê
  { const {ctx,p,errs}=await abrir(b,'resp',{width:1280,height:900},'');
    await p.locator('#okr-tec-wrap summary').filter({hasText:/^RetailSync/}).click(); await p.waitForTimeout(200);
-   await p.evaluate(()=>{ const ep=document.querySelector('details[data-k$=":retailsync:e2"]'); const fim=ep.querySelector('input[aria-label="Fim atual"]'); fim.value='2026-12-01'; fim.dispatchEvent(new Event('input')); ep.open=false; window.__escritasTodas=[]; });
-   await p.locator('details[data-k="sq:retailsync"] .okr-tec-salvar button[type=submit]').click(); await p.waitForTimeout(500);
-   const r=await p.evaluate(()=>({ aberto:document.querySelector('details[data-k$=":retailsync:e2"]').open, gravou:(window.__escritasTodas||[]).filter(w=>/relatorios\//.test(w.p)).length }));
-   t('epic recolhido com data inválida: Salvar abre o epic e não grava nada', r.aberto===true && r.gravou===0, r);
+   await p.evaluate(()=>{ window.__escritasTodas=[]; });
+   const fim=p.locator('details[data-k="sq:retailsync"] [data-ep="e2"] input[aria-label="Fim atual"]'); await fim.fill('2026-12-01'); await fim.press('Tab'); await p.waitForTimeout(400);
+   const r=await p.evaluate(()=>({ invalido:!document.querySelector('[data-ep="e2"] input[aria-label="Fim atual"]').checkValidity(), gravou:(window.__escritasTodas||[]).filter(w=>JSON.stringify(w.v||{}).includes('epics/e2')).length }));
+   t('epic com fim antes do início: não grava e o campo fica inválido', r.invalido && r.gravou===0, r);
    t('sem erro de JS (epic inválido)', !errs.length, errs); await ctx.close(); }
- // 5) Celular de verdade (toque): a barra gruda no pé da tela e o Salvar não fica sob o 🤖 do Agente Ágil
+ // 5) Celular: a tabela de epics vira linhas empilhadas, sem rolagem lateral e com alvos ≥ 44 px (toque)
  { const ctx=await b.newContext({viewport:{width:390,height:800},isMobile:true,hasTouch:true}); const data=seed(); await fake.install(ctx,data);
    const bloq=['config','periodos','relatorios/p2','relatorios/p1'].filter(x=>!check(rules,data,'read','kanban/tec_dev/'+x,auth('resp'))).map(x=>'kanban/tec_dev/'+x);
    await ctx.addInitScript(paths=>{window.__denyGet=x=>paths.includes(x);},bloq);
@@ -87,13 +87,10 @@ async function abrir(b,uid,vp,tema,muda,qs){ const data=seed(); if(muda) muda(da
    await p.evaluate(()=>window.__authCb({uid:'resp',email:'resp@ciahering.com.br',displayName:'resp',providerData:[{providerId:'google.com'}]})); await p.waitForTimeout(1500);
    await p.getByRole('tab',{name:/Tecnologia/}).click(); await p.waitForTimeout(700);
    await p.locator('#okr-tec-wrap summary').filter({hasText:/^RetailSync/}).click(); await p.waitForTimeout(300);
-   const r=await p.evaluate(()=>{ const sq=document.querySelector('details[data-k="sq:retailsync"]'); const q=sq.getBoundingClientRect(); window.scrollTo(0,window.scrollY+q.top+q.height/2-innerHeight/2);
-     const bar=sq.querySelector('.okr-tec-salvar'), br=bar.getBoundingClientRect(), sv=bar.querySelector('button[type=submit]'), sr=sv.getBoundingClientRect();
-     const fab=[...document.querySelectorAll('button,div,a')].filter(e=>{const c=getComputedStyle(e);return c.position==='fixed'&&/agente/i.test(e.id+e.className+e.textContent)&&e.offsetWidth<400}).map(e=>e.getBoundingClientRect());
-     const peq=[...sq.querySelectorAll('button,summary,select,input,textarea')].filter(e=>e.offsetParent&&e.getBoundingClientRect().height<44).length;
-     return { pe:Math.round(br.bottom), alto:innerHeight, livre:!fab.some(f=>!(f.right<sr.left||f.left>sr.right||f.bottom<sr.top||f.top>sr.bottom)), peq }; });
-   t('celular: barra Salvar grudada no pé da tela, longe do 🤖, alvos ≥ 44 px na squad aberta', Math.abs(r.pe-r.alto)<=2 && r.livre && r.peq===0, r);
-   await p.screenshot({path:path.join(CAP,'celular-barra-salvar.png')}); await ctx.close(); }
+   const r=await p.evaluate(()=>{ const sq=document.querySelector('details[data-k="sq:retailsync"]');
+     return { sw:document.documentElement.scrollWidth, cab:getComputedStyle(sq.querySelector('.okr-tec-ep-cab')).display, peq:[...sq.querySelectorAll('button,summary,select,input,textarea')].filter(e=>e.offsetParent&&e.getBoundingClientRect().height<44).length }; });
+   t('celular: epics empilhados (sem cabeçalho de tabela), sem rolagem lateral, alvos ≥ 44 px', r.sw===390 && r.cab==='none' && r.peq===0, r);
+   await p.screenshot({path:path.join(CAP,'celular-ficha.png'),fullPage:true}); await ctx.close(); }
  // 6) Diretoria (só leitura) no celular
  { const {ctx,p,errs}=await abrir(b,'dir',{width:390,height:800},'');
    await p.locator('#okr-tec-wrap summary').filter({hasText:/^RetailSync/}).click(); await p.waitForTimeout(200);

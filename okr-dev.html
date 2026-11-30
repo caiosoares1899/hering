@@ -1712,6 +1712,57 @@ window.MARE_SO_HERING = true;
 #okr-tec-wrap .tabnum{font-variant-numeric:tabular-nums}
 @media (max-width:700px){.okr-tec-metricas{grid-template-columns:1fr}#okr-tec-wrap .okr-tec-grid>label.largo{grid-column:auto}.okr-tec-topo .okr-tec-esp{display:none}}
 @media (hover:none) and (pointer:coarse){#okr-tec-wrap .pt-filter-input,#okr-tec-wrap select{min-height:44px}}
+/* ═══ Ficha viva + Gestão numa tela (T8/T9, 30/11): sem caixa dentro de caixa; campo sem borda até receber foco; grava sozinho ═══ */
+:root{--tec-block:#c3a2ff} :root[data-theme="light"]{--tec-block:#5b2d91} :root[data-theme="vice"]{--tec-block:#d9b8ff}
+.okr-tec-chip[data-f=block]{color:var(--tec-block)}
+.okr-tec-ficha{display:grid;gap:14px;padding-top:4px}
+.okr-tec-linha{display:flex;flex-wrap:wrap;align-items:end;gap:8px 12px}
+.okr-tec-linha>label{flex:0 1 200px}
+.okr-tec-linha[hidden]{display:none}
+.okr-tec-resto{display:grid;gap:14px}
+.okr-tec-travado{opacity:.45}
+.okr-tec-ficha .pt-filter-input,.okr-tec-gestao .pt-filter-input{background:transparent;border-color:transparent;border-bottom:1px solid var(--glass-b);border-radius:6px 6px 0 0}
+.okr-tec-ficha .pt-filter-input:hover,.okr-tec-gestao .pt-filter-input:hover{border-bottom-color:var(--accent)}
+.okr-tec-ficha .pt-filter-input:focus,.okr-tec-gestao .pt-filter-input:focus{background:rgba(var(--slate-rgb),.55);border-color:var(--accent);border-radius:6px}
+.okr-tec-ficha textarea.pt-filter-input{border:1px solid var(--glass-b);border-radius:8px}
+.okr-tec-salvo{font-size:12px;color:var(--txt2);min-height:1em;white-space:nowrap}
+.okr-tec-salvo[data-e=erro]{color:var(--danger)} .okr-tec-salvo[data-e=aviso]{color:var(--warn)}
+.okr-tec-link{background:none;border:0;padding:0 0 0 6px;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit}
+@media (hover:none) and (pointer:coarse){.okr-tec-link,.okr-tec-x{min-height:44px;min-width:44px}}
+.okr-tec-metricas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px}
+.okr-tec-metrica h4{margin:0 0 2px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--txt2)}
+.okr-tec-epics{display:grid;gap:2px}
+.okr-tec-ep{display:grid;grid-template-columns:minmax(160px,2.2fr) 70px repeat(4,minmax(118px,1fr)) minmax(120px,1fr) auto;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--glass-b)}
+#okr-tec-wrap .okr-tec-ep>label,#okr-tec-wrap .okr-tec-sqrow>label{font-size:0;gap:0}
+.okr-tec-resto>button,.okr-tec-ficha>button{justify-self:start}   /* rótulo vira cabeçalho da tabela; o nome acessível fica no aria-label do campo */
+.okr-tec-ep-cab{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--txt2);border-bottom-color:var(--glass-b)}
+.okr-tec-ep-novo{background:rgba(var(--slate-rgb),.35);border-radius:8px;padding:6px}
+.okr-tec-ep-acoes{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.okr-tec-x{background:none;border:0;color:var(--txt2);cursor:pointer;font-size:14px;padding:2px 6px;border-radius:6px}
+.okr-tec-x:hover{color:var(--danger)}
+.okr-tec-faixa{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.okr-tec-per-chip{cursor:pointer;color:var(--txt)}
+.okr-tec-per-chip.on{border-color:var(--accent);color:var(--accent)}
+.okr-tec-squads{display:grid;gap:4px}
+.okr-tec-sqrow{display:grid;grid-template-columns:minmax(160px,1.4fr) minmax(170px,1.2fr) auto minmax(200px,2fr) auto;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--glass-b)}
+.okr-tec-sqrow.arquivada{opacity:.55}
+.okr-tec-sqnova{border-bottom:0}
+.okr-tec-pessoas{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.okr-tec-busca{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.okr-tec-busca>input{width:180px}
+.okr-tec-sugestoes{display:flex;flex-wrap:wrap;gap:4px}
+.okr-tec-sug{cursor:pointer;color:var(--txt)}
+.okr-tec-mais{border-style:dashed}
+@media (max-width:860px){
+  .okr-tec-ep{grid-template-columns:1fr 1fr;border:1px solid var(--glass-b);border-radius:10px;padding:8px;margin-bottom:6px}
+  #okr-tec-wrap .okr-tec-ep>label,#okr-tec-wrap .okr-tec-sqrow>label{font-size:12px;gap:4px}
+  .okr-tec-ep{grid-template-areas:"nome nome" "av farol" "pi pf" "ai af" "acoes acoes"}   /* plano com plano, atual com atual */
+  .okr-tec-ep>:nth-child(1){grid-area:nome} .okr-tec-ep>:nth-child(2){grid-area:av} .okr-tec-ep>:nth-child(3){grid-area:pi} .okr-tec-ep>:nth-child(4){grid-area:pf} .okr-tec-ep>:nth-child(5){grid-area:ai} .okr-tec-ep>:nth-child(6){grid-area:af} .okr-tec-ep>:nth-child(7){grid-area:farol} .okr-tec-ep>:nth-child(8){grid-area:acoes}
+  .okr-tec-ep-cab{display:none}
+  .okr-tec-ep-acoes{grid-column:1/-1}
+  .okr-tec-sqrow{grid-template-columns:1fr;border:1px solid var(--glass-b);border-radius:10px;padding:8px}
+  .okr-tec-metricas{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -2176,7 +2227,7 @@ window.MARE_SO_HERING = true;
   </div>
 </div>
 
-<div class="version">v2.160 · okr-dev</div>
+<div class="version">v2.161 · okr-dev</div>
 
 <!-- FIREBASE SDK -->
 <script type="module">
@@ -3944,7 +3995,7 @@ function _okrNotifyMencao(uids, texto, data){
 const OkrTec = (()=>{
   const base='kanban/tec_dev', idOk=/^[a-z0-9_-]{1,40}$/;
   const areas=['Varejo Físico, B2B e Digital','RetailSync','Cross','Dados','Sistemas internos','Governança de TI'];
-  const farois={ok:'No prazo',watch:'Em atenção',risk:'Crítico'};
+  const farois={ok:'No prazo',watch:'Em atenção',risk:'Crítico',block:'Impedido'};   // a ORDEM é o peso na tendência: Impedido é o pior (T7)
   const tipos={Run:'Run',Grow:'Grow',Transform:'Transform'};
   const textos=[['po','PO / PM',80],['techLead','Tech lead',80],['objetivo','Objetivo',160],['iniciativa','Iniciativa',120],['valorEsperado','Valor esperado',120],['valorRealizado','Valor realizado',120],['decisao','Decisão pendente',200]];
   const metricas=[['entrega','Entrega',[['previsib','Previsibilidade (%)',100],['leadTime','Lead time (dias)',365]]],['estabilidade','Estabilidade',[['incidentes','Incidentes',999],['falhaMudanca','Falha em mudanças (%)',100]]],['custo','Custo',[['usado','Orçamento usado (%)',500],['avanco','Avanço do escopo (%)',100]]]];
@@ -4076,173 +4127,215 @@ const OkrTec = (()=>{
       botao(host,'Tentar novamente',abrir);
     }
   }
-  function editarPeriodo(pai,s,id,per={}){
-    const {form,concluir}=formulario(pai,s,id?'Salvar período':'Criar período',async()=>{
-      const anterior=Object.entries(s.periodos).filter(([,p])=>p.status==='fechado').sort((a,b)=>b[1].fechadoEm-a[1].fechadoEm)[0]?.[0];
-      const chave=id||'p-'+crypto.randomUUID();
-      const dados={...per,rotulo:rotulo.value.trim(),inicio:ini.value,fim:fim.value,status:'aberto'};
-      if(!dados.rotulo) throw new TypeError('Informe o rótulo do período.');
-      if(!id){ dados.criadoPor=s.uid; dados.criadoEm=Date.now(); if(anterior) dados.anterior=anterior; }
-      await gravar('periodos/'+chave,dados);
-      if(valido(s)){s.per=chave;s.salvando=false;await abrir();}
-    });
-    const grid=grupo(form,id?'Editar período':'Novo período');
-    const rotulo=campo(grid,'Rótulo',per.rotulo,{max:40,obrigatorio:true});
-    const ini=campo(grid,'Início do período',per.inicio,{tipo:'date',obrigatorio:true});
-    const fim=campo(grid,'Fim do período',per.fim,{tipo:'date',obrigatorio:true});
-    validarOrdem(ini,fim); concluir();
+  // ═══ Ficha viva + Gestão numa tela (decisões T8/T9, 30/11/2026) ═══
+  // Cada valor se edita no lugar e grava sozinho ao sair do campo; a ficha NÃO é redesenhada depois da própria gravação
+  // (redesenhar a cada Tab perdia foco e o que já se digitava no campo seguinte). Escrita por campo: info/<campo> + autor/hora,
+  // assim gestor e responsável mexendo em campos diferentes não se sobrescrevem.
+  const meta=s=>({atualizadoPor:s.uid,atualizadoEm:Date.now()});
+  function marca(pai){ const m=el('span',pai,null,'okr-tec-salvo'); m.setAttribute('role','status'); m.setAttribute('aria-live','polite'); return m; }
+  async function salvarCom(s,m,mapa,depois){
+    if(!valido(s)) return false;
+    m.textContent='salvando…'; m.dataset.e='ok';
+    try{ await atualizar(mapa); if(!valido(s)) return false; m.textContent='✓ salvo'; if(depois) depois(); return true; }
+    catch(err){
+      if(!valido(s)) return false;
+      const fechado=/permission/i.test(String(err?.code||err?.message||''));
+      m.replaceChildren(); m.dataset.e='erro'; m.append(fechado?'⚠ não salvo: o banco recusou (confira o período e o plano)':'⚠ não salvo');
+      const b=el('button',m,'tentar de novo','okr-tec-link'); b.type='button'; b.onclick=()=>salvarCom(s,m,mapa,depois);
+      return false;
+    }
   }
-  function gestor(pai,s){
-    const sec=caixa(pai,'gestao:squads'); el('summary',sec,'Configurar squads e pessoas');
-    const squads=s.config.squads||{};
-    const {form,concluir,status}=formulario(sec,s,'Salvar squad',async()=>{
-      const id=chave.value.trim(), nomeLimpo=nome.value.trim();
-      if(!idOk.test(id)||!nomeLimpo) throw new TypeError('Informe um nome e um identificador de até 40 caracteres (letras minúsculas, números, hífen ou sublinhado).');
-      if(!sel.value && Object.hasOwn(squads,id)) throw new TypeError('Já existe uma squad com esse identificador.');
-      const dados={nome:nomeLimpo,area:area.value,ordem:Number(ordem.value||0),ativo:ativo.checked};
-      await gravar('config/squads/'+id,dados);
-      if(valido(s)){ squads[id]=dados;s.config.squads=squads;render(s);showToast('Squad salva.'); }
-    });
-    const g=grupo(form,'Squads');
-    const sel=campo(g,'Squad para configurar','',{opcoes:{'':'Nova squad',...Object.fromEntries(Object.entries(squads).map(([id,q])=>[id,q.nome]))}});
-    const chave=campo(g,'Identificador da squad','',{max:40,obrigatorio:true});
-    const nome=campo(g,'Nome da squad','',{max:60,obrigatorio:true});
-    const area=campo(g,'Área',areas[0],{opcoes:Object.fromEntries(areas.map(a=>[a,a]))});
-    const ordem=campo(g,'Ordem',0,{tipo:'number'});
-    const ativo=campo(g,'Ativa','',{tipo:'checkbox'}); ativo.checked=true;
-    sel.onchange=()=>{
-      const q=squads[sel.value];
-      chave.value=sel.value; chave.readOnly=!!q; nome.value=q?.nome||''; area.value=q?.area||areas[0];
-      ordem.value=q?.ordem??0; ativo.checked=q?.ativo!==false; status.textContent='';
-    };
-    concluir();
+  function vivo(node,ao){   // grava ao sair do campo (ou ao mudar um select), só se o valor mudou
+    let antes=node.value;
+    const ir=()=>{ if(node.value===antes) return; if(node.checkValidity && !node.checkValidity()){ node.reportValidity?.(); return; } const v=node.value; ao(v).then(ok=>{ if(ok) antes=v; }); };
+    node.addEventListener(node.tagName==='SELECT'?'change':'blur',ir);
+    return node;
+  }
+  function listaTxt(o){ return Object.values(o||{}).join('\n'); }
+  function listaArr(v){ const it=v.split('\n').map(t=>t.trim()).filter(Boolean); if(it.length>100 || it.some(t=>t.length>200)) throw new TypeError('Use até 100 linhas de 200 caracteres.'); return it.length?it:null; }
 
-    const acesso=formulario(sec,s,'Salvar acesso da pessoa',async()=>{
-      const uid=pessoa.value;
-      if(!uid || !Object.hasOwn(diretorio,uid)) throw new TypeError('Escolha uma pessoa do diretório.');
-      const mapa={['config/acesso/'+uid]:leitura.checked?true:null};
-      for(const [sq,box] of editores){
-        if(leitura.checked && box.checked) mapa['config/editores/'+sq+'/'+uid]=true;
-        else if(s.config.editores?.[sq]?.[uid]) mapa['config/editores/'+sq+'/'+uid]=null;
-      }
-      await atualizar(mapa);
-      if(valido(s)){s.config=await get('config');if(valido(s)){render(s);showToast('Acesso salvo.');}}
-    });
-    const pg=grupo(acesso.form,'Pessoas e acesso');
-    const busca=campo(pg,'Buscar no diretório','');
-    const pessoa=campo(pg,'Pessoa','',{opcoes:{'':'Escolha uma pessoa'},obrigatorio:true});
-    const leitura=campo(pg,'Pode ler o acompanhamento','',{tipo:'checkbox'});
-    const editores=Object.entries(squads).map(([sq,q])=>[sq,campo(pg,'Responsável por '+q.nome,'',{tipo:'checkbox'})]);
-    el('p',acesso.form,'Tirar o acesso de leitura também remove a edição.');
-    let diretorio={};
-    function preencherPessoas(){
-      const q=busca.value.trim().toLocaleLowerCase('pt-BR');
-      pessoa.replaceChildren(); el('option',pessoa,'Escolha uma pessoa').value='';
-      if(!q) return;
-      for(const [uid,p] of Object.entries(diretorio).filter(([,p])=>String(p.nome||'').toLocaleLowerCase('pt-BR').includes(q)).slice(0,40)) el('option',pessoa,p.nome).value=uid;
-    }
-    function leituraMudou(){ for(const [,box] of editores){if(!leitura.checked) box.checked=false;box.disabled=!leitura.checked;} }
-    function pessoaMudou(){
-      leitura.checked=s.config.acesso?.[pessoa.value]===true;
-      for(const [sq,box] of editores) box.checked=s.config.editores?.[sq]?.[pessoa.value]===true;
-      leituraMudou();
-    }
-    busca.oninput=()=>{preencherPessoas();pessoaMudou();};
-    pessoa.onchange=pessoaMudou; leitura.onchange=leituraMudou; pessoaMudou();
-    sec.ontoggle=async()=>{
-      if(!sec.open || Object.keys(diretorio).length) return;
-      try{diretorio=await ler('kanban/usuarios_publicos');if(valido(s)) preencherPessoas();}
-      catch{acesso.status.textContent='Diretório indisponível. Feche e reabra a configuração para tentar novamente.';}
+  function fichaSquad(pai,s,sq,rel,ant){
+    const per=s.per, P='relatorios/'+per+'/'+sq;
+    rel.info=rel.info||null; rel.epics=rel.epics||{};
+    const herdado=(ant.epics)||{};
+    const box=el('div',pai,null,'okr-tec-ficha');
+    // 1) farol e tipo primeiro: o relatório só nasce com os dois (regra: info exige farol e tipo)
+    const topo=el('div',box,null,'okr-tec-linha');
+    const farol=campo(topo,'Farol',rel.info?.farol||'',{opcoes:{'':'Escolha o farol',...farois},obrigatorio:true});
+    const tipo=campo(topo,'Tipo',rel.info?.tipo||ant.info?.tipo||'Run',{opcoes:tipos});
+    const mTopo=marca(topo);
+    const resto=el('div',box,null,'okr-tec-resto');
+    const aviso=el('p',box,'Escolha o farol para começar — o tipo vem do período anterior.','okr-tec-ctx');
+    const travar=()=>{ const novo=!rel.info; resto.inert=novo; resto.classList.toggle('okr-tec-travado',novo); aviso.hidden=!novo; };
+    const gravaTopo=async ()=>{
+      if(!farol.value) return false;
+      const mapa={[P+'/info/farol']:farol.value,[P+'/info/tipo']:tipo.value,[P+'/info/atualizadoPor']:s.uid,[P+'/info/atualizadoEm']:Date.now()};
+      return salvarCom(s,mTopo,mapa,()=>{ rel.info=Object.assign(rel.info||{},{farol:farol.value,tipo:tipo.value}); travar();
+        const c=pai.closest('details')?.querySelector(':scope>summary .okr-tec-chip:not(.sua)'); if(c){ c.dataset.f=farol.value; c.lastChild.textContent=farois[farol.value]; } });
     };
-    acesso.concluir();
-  }
-  function editarSquad(pai,s,sq,rel,ant){
-    const info=rel.info||{}, salvo=rel.epics||{}, herdado=ant.epics||{}, epics=new Map();
-    const {form,concluir}=formulario(pai,s,'Salvar acompanhamento',async()=>{
-      const dados={farol:farol.value,tipo:tipo.value,atualizadoPor:s.uid,atualizadoEm:Date.now()};
-      for(const [k,input] of campos) dados[k]=input.value.trim();
-      for(const [k,inputs] of numeros){
-        const vals=inputs.map(([ch,node])=>[ch,node.value]);
-        if(vals.some(([,v])=>v!=='')){
-          if(vals.some(([,v])=>v==='')) throw new TypeError('Preencha os dois valores da métrica ou deixe ambos em branco.');
-          dados[k]=Object.fromEntries(vals.map(([ch,v])=>[ch,Number(v)]));
-        }
-      }
-      for(const [k,input] of linhas){
-        const itens=input.value.split('\n').map(t=>t.trim()).filter(Boolean);
-        if(itens.length>100 || itens.some(t=>t.length>200)) throw new TypeError('Use até 100 linhas de 200 caracteres em cada lista.');
-        if(itens.length) dados[k]=itens;
-      }
-      const caminho='relatorios/'+s.per+'/'+sq;
-      const mapa={[caminho+'/info']:dados};
-      for(const [id,inputs] of epics){
-        const epic=Object.fromEntries(Object.entries(inputs).map(([k,node])=>[k,node.value]));
-        epic.nome=epic.nome.trim(); epic.avanco=Number(epic.avanco);
-        if(!epic.nome) throw new TypeError('Dê um nome para cada epic.');
-        mapa[caminho+'/epics/'+id]=epic;
-      }
-      await atualizar(mapa);
-      if(valido(s)){s.salvando=false;await abrir();showToast('Acompanhamento salvo.');host.querySelector('details[data-k="sq:'+sq+'"] .okr-tec-salvar button[type=submit]')?.focus();}   // foco volta para onde a pessoa estava
-    });
-    const g=grupo(form,'Resumo da squad');
-    const farol=campo(g,'Farol',info.farol||'',{opcoes:{'':'Escolha o farol',...farois},obrigatorio:true});   // relatório novo não nasce "No prazo"
-    const tipo=campo(g,'Tipo',info.tipo||'Run',{opcoes:tipos});
-    const LARG={objetivo:'largo',iniciativa:'largo',decisao:'cheio'};   // texto longo não é cortado num campo estreito
-    const campos=textos.map(([k,t,max])=>{ const n=campo(g,t,info[k],{max}); if(LARG[k]) n.parentElement.classList.add(LARG[k]); return [k,n]; });
-    const mg=el('div',form,null,'okr-tec-metricas');   // Entrega · Estabilidade · Custo lado a lado (no celular, empilha)
-    const numeros=metricas.map(([k,t,fields])=>{
-      const grid=grupo(mg,t);
-      return [k,fields.map(([ch,n,max])=>[ch,campo(grid,n,info[k]?.[ch],{tipo:'number',max})])];
-    });
-    const lg=grupo(form,'Entregas, riscos e decisões');
-    const linhas=listas.map(([k,t])=>[k,campo(lg,t,Object.values(info[k]||{}).join('\n'),{lista:true})]);
-    el('h3',form,'Epics do período','okr-tec-epics-tit');
-    const eg=el('div',form,null,'okr-tec-form');
-    let travouPlano=false;
-    function incluir(id,dados={},abrirJa=false){
-      const box=caixa(eg,'ep:'+s.per+':'+sq+':'+id,'okr-tec-epic');   // epic recolhível: o resumo diz o essencial
-      const sum=el('summary',box), nomeSum=el('b',sum,dados.nome||'Epic novo'), meta=el('span',sum,null,'okr-tec-ctx'), fs=chip(sum,dados.farol||'ok');
-      const resumo=()=>{ nomeSum.textContent=nodes.nome.value.trim()||'Epic novo'; meta.textContent=(nodes.avanco.value||0)+'% · fim '+ddmm(nodes.fim.value); fs.dataset.f=nodes.farol.value; fs.lastChild.textContent=farois[nodes.farol.value]; };
-      const grid=el('div',box,null,'okr-tec-grid');
-      const opts={tipo:'date',obrigatorio:true};
-      const nodes={
-        nome:campo(grid,'Nome do epic',dados.nome,{max:120,obrigatorio:true}),
-        avanco:campo(grid,'Avanço (%)',dados.avanco??0,{tipo:'number',max:100,obrigatorio:true}),
-        planoIni:campo(grid,'Início planejado',dados.planoIni,opts),planoFim:campo(grid,'Fim planejado',dados.planoFim,opts),
-        ini:campo(grid,'Início atual',dados.ini,opts),fim:campo(grid,'Fim atual',dados.fim,opts),
-        farol:campo(grid,'Farol do epic',dados.farol||'ok',{opcoes:farois})
-      };
-      nodes.nome.parentElement.classList.add('largo');
-      if(!s.gestor && (herdado[id] || salvo[id])){ nodes.planoIni.readOnly=nodes.planoFim.readOnly=true; nodes.planoIni.title=nodes.planoFim.title='Plano original: só um gestor muda'; travouPlano=true; }
-      validarOrdem(nodes.planoIni,nodes.planoFim); validarOrdem(nodes.ini,nodes.fim);
-      grid.addEventListener('input',resumo); grid.addEventListener('change',resumo); resumo();
-      if(abrirJa) box.open=true;
-      epics.set(id,nodes);
+    vivo(farol,gravaTopo); vivo(tipo,gravaTopo);
+    const campoInfo=(pai2,k,t,max,classe)=>{ const n=campo(pai2,t,rel.info?.[k],{max}); if(classe) n.parentElement.classList.add(classe); const m=marca(n.parentElement);
+      vivo(n,v=>salvarCom(s,m,{[P+'/info/'+k]:v.trim(),[P+'/info/atualizadoPor']:s.uid,[P+'/info/atualizadoEm']:Date.now()},()=>{ rel.info[k]=v.trim(); })); return n; };
+    // 2) pessoas e propósito
+    const g1=el('div',resto,null,'okr-tec-grid');
+    for(const [k,t,max] of textos) campoInfo(g1,k,t,max,{objetivo:'largo',iniciativa:'largo',decisao:'cheio'}[k]);
+    // 3) métricas: cada uma grava o PAR (a regra exige os dois valores)
+    const mg=el('div',resto,null,'okr-tec-metricas');
+    for(const [k,t,fields] of metricas){
+      const caixa2=el('div',mg,null,'okr-tec-metrica'); el('h4',caixa2,t);
+      const linha=el('div',caixa2,null,'okr-tec-grid'); const m=marca(caixa2);
+      const nodes=fields.map(([ch,n,max])=>[ch,campo(linha,n,rel.info?.[k]?.[ch],{tipo:'number',max})]);
+      const ir=async ()=>{ const vals=nodes.map(([ch,nd])=>[ch,nd.value]);
+        if(vals.every(([,v])=>v==='')) return salvarCom(s,m,{[P+'/info/'+k]:null,[P+'/info/atualizadoPor']:s.uid,[P+'/info/atualizadoEm']:Date.now()},()=>{ if(rel.info) delete rel.info[k]; });
+        if(vals.some(([,v])=>v==='')){ m.dataset.e='aviso'; m.textContent='falta o outro valor'; return false; }
+        if(nodes.some(([,nd])=>!nd.checkValidity())){ m.dataset.e='aviso'; m.textContent='valor fora do limite'; return false; }
+        const obj=Object.fromEntries(vals.map(([ch,v])=>[ch,Number(v)]));
+        return salvarCom(s,m,{[P+'/info/'+k]:obj,[P+'/info/atualizadoPor']:s.uid,[P+'/info/atualizadoEm']:Date.now()},()=>{ rel.info[k]=obj; }); };
+      for(const [,nd] of nodes) vivo(nd,ir);
     }
-    for(const [id,epic] of Object.entries(rel.info ? salvo : {...herdado,...salvo})) incluir(id,epic);
-    if(!epics.size) el('p',eg,'Nenhum epic ainda. Use “Adicionar epic”.','okr-tec-ctx');
-    if(travouPlano) el('p',form,'🔒 O plano original (início e fim planejados) dos epics que já existiam só um gestor muda.','okr-tec-ctx');
-    const barraSalvar=el('div',form,null,'okr-tec-salvar');   // Salvar sempre à vista, mesmo com muitos epics
-    botao(barraSalvar,'➕ Adicionar epic',()=>{
-      for(let n=0;n<100;n++) if(!epics.has('e'+n) && !herdado['e'+n]){ eg.querySelector(':scope>p.okr-tec-ctx')?.remove(); incluir('e'+n,{},true);epics.get('e'+n).nome.focus();return;}
-      showToast('Limite de 100 epics por squad.');
-    }).setAttribute('aria-label','Adicionar epic');
-    el('span',barraSalvar,null,'okr-tec-esp');
-    concluir(); const salvarBtn=form.lastElementChild; barraSalvar.prepend(salvarBtn);   // Salvar à ESQUERDA: o 🤖 do Agente Ágil fica fixo no canto inferior direito
-    // Epic recolhido com campo inválido (data fora de ordem, nome vazio): o navegador não foca campo escondido e o Salvar ficava mudo — abre antes da validação
-    salvarBtn.addEventListener('click',()=>{ for(const d of form.querySelectorAll('details')) if(d.querySelector(':invalid')) d.open=true; });
+    // 4) listas (uma linha por item)
+    const lg=el('div',resto,null,'okr-tec-grid');
+    for(const [k,t] of listas){ const n=campo(lg,t,listaTxt(rel.info?.[k]),{lista:true}); const m=marca(n.parentElement);
+      vivo(n,async v=>{ let arr; try{ arr=listaArr(v); }catch(e){ m.dataset.e='aviso'; m.textContent=e.message; return false; }
+        return salvarCom(s,m,{[P+'/info/'+k]:arr,[P+'/info/atualizadoPor']:s.uid,[P+'/info/atualizadoEm']:Date.now()},()=>{ rel.info[k]=arr; }); }); }
+    // 5) epics em tabela: os que existem gravam sozinhos; o novo só nasce no "Criar epic" (o plano original trava na 1ª gravação)
+    el('h3',resto,'Epics do período','okr-tec-epics-tit');
+    const tab2=el('div',resto,null,'okr-tec-epics'); tab2.setAttribute('role','table'); tab2.setAttribute('aria-label','Epics do período');
+    const cab=el('div',tab2,null,'okr-tec-ep okr-tec-ep-cab'); cab.setAttribute('role','row');
+    for(const t of ['Epic','%','Plano início','Plano fim','Início atual','Fim atual','Farol','']) el('span',cab,t).setAttribute('role','columnheader');
+    let travou=false;
+    function linhaEpic(id,dados,novo){
+      const row=el('div',tab2,null,'okr-tec-ep'+(novo?' okr-tec-ep-novo':'')); row.setAttribute('role','row'); row.dataset.ep=id;
+      const opts={tipo:'date',obrigatorio:true};
+      const n={ nome:campo(row,'Nome do epic',dados.nome,{max:120,obrigatorio:true}), avanco:campo(row,'Avanço (%)',dados.avanco??0,{tipo:'number',max:100,obrigatorio:true}),
+        planoIni:campo(row,'Início planejado',dados.planoIni,opts), planoFim:campo(row,'Fim planejado',dados.planoFim,opts),
+        ini:campo(row,'Início atual',dados.ini,opts), fim:campo(row,'Fim atual',dados.fim,opts), farol:campo(row,'Farol do epic',dados.farol||'ok',{opcoes:farois}) };
+      validarOrdem(n.planoIni,n.planoFim); validarOrdem(n.ini,n.fim);
+      if((!novo || herdado[id]) && !s.gestor){ n.planoIni.readOnly=n.planoFim.readOnly=true; n.planoIni.title=n.planoFim.title='Plano original: só um gestor muda'; travou=true; }
+      const acoes=el('span',row,null,'okr-tec-ep-acoes'); const m=marca(acoes);
+      const valor=()=>({nome:n.nome.value.trim(),avanco:Number(n.avanco.value),planoIni:n.planoIni.value,planoFim:n.planoFim.value,ini:n.ini.value,fim:n.fim.value,farol:n.farol.value});
+      const valida=()=>{ for(const nd of Object.values(n)) if(!nd.checkValidity()){ nd.reportValidity?.(); return false; } return !!valor().nome; };
+      if(novo){
+        const criar=el('button',acoes,'Criar epic','btn btn-p btn-sm'); criar.type='button';
+        el('span',acoes,'Confira o plano original: depois de criado, só um gestor muda.','okr-tec-ctx');
+        criar.onclick=async ()=>{ if(!valida()) return; const v=valor(); criar.disabled=true;
+          const ok=await salvarCom(s,m,{[P+'/epics/'+id]:v,[P+'/info/atualizadoPor']:s.uid,[P+'/info/atualizadoEm']:Date.now()},()=>{ rel.epics[id]=v; });
+          criar.disabled=false; if(!ok) return;
+          row.remove(); const r=linhaEpic(id,v,false); tab2.insertBefore(r,tab2.querySelector('.okr-tec-ep-novo')||null); r.querySelector('input')?.focus(); };
+      } else {
+        const gravaLinha=()=>{ if(!valida()) return Promise.resolve(false); const v=valor();
+          return salvarCom(s,m,{[P+'/epics/'+id]:v,[P+'/info/atualizadoPor']:s.uid,[P+'/info/atualizadoEm']:Date.now()},()=>{ rel.epics[id]=v; }); };
+        for(const nd of Object.values(n)) vivo(nd,gravaLinha);
+        if(s.gestor){ const x=el('button',acoes,'✕','btn btn-sm okr-tec-x'); x.type='button'; x.setAttribute('aria-label','Apagar o epic '+(dados.nome||id));
+          x.onclick=async ()=>{ if(!await uiConfirm('Apagar o epic "'+(dados.nome||id)+'" deste período?',{danger:true,okText:'Apagar'})) return;
+            if(await salvarCom(s,m,{[P+'/epics/'+id]:null},()=>{ delete rel.epics[id]; })) row.remove(); }; }
+      }
+      return row;
+    }
+    const fonte={...herdado,...rel.epics};   // os epics do período anterior vêm com os mesmos ids e o mesmo plano — SEMPRE, até serem criados (antes sumiam depois da 1ª gravação)
+    const pendentesHerdados=Object.keys(herdado).filter(id=>!rel.epics[id]);
+    for(const [id,e] of Object.entries(fonte)) tab2.append(linhaEpic(id,e,pendentesHerdados.includes(id)));
+    if(pendentesHerdados.length) el('p',resto,'Os epics do período anterior já vêm preenchidos: confira e use "Criar epic" em cada um.','okr-tec-ctx');
+    const add=el('button',resto,'＋ Epic','btn btn-sm'); add.type='button'; add.setAttribute('aria-label','Adicionar epic');
+    add.onclick=()=>{ for(let k=0;k<100;k++){ const id='e'+k; if(!rel.epics[id] && !herdado[id] && !tab2.querySelector('[data-ep="'+id+'"]')){ const r=linhaEpic(id,{},true); tab2.append(r); r.querySelector('input').focus(); return; } } showToast('Limite de 100 epics por squad.'); };
+    if(travou) el('p',resto,'🔒 O plano original dos epics que já existiam só um gestor muda.','okr-tec-ctx');
+    travar();
   }
+
+  // ═══ Gestão numa tela só (T9) ═══
+  function slug(t){ return String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40); }
+  let diretorio=null;
+  async function carregarDiretorio(){ if(diretorio) return diretorio; diretorio=await ler('kanban/usuarios_publicos').catch(()=>({})); return diretorio; }
+  const nomeDe=uid=>String(diretorio?.[uid]?.nome||uid);
+  function escolherPessoa(pai,rotulo,aoEscolher){   // busca no diretório público, aberta só quando a pessoa clica
+    const b=el('button',pai,'＋ '+rotulo,'btn btn-sm okr-tec-mais'); b.type='button';
+    b.onclick=async ()=>{ await carregarDiretorio(); b.hidden=true;
+      const w=el('span',pai,null,'okr-tec-busca'); const inp=el('input',w,null,'pt-filter-input'); inp.placeholder='Nome da pessoa'; inp.setAttribute('aria-label',rotulo+': buscar no diretório');
+      const lista=el('span',w,null,'okr-tec-sugestoes');
+      const fechar=()=>{ w.remove(); b.hidden=false; b.focus(); };
+      inp.oninput=()=>{ lista.replaceChildren(); const q=inp.value.trim().toLocaleLowerCase('pt-BR'); if(q.length<2) return;
+        for(const [uid,p] of Object.entries(diretorio).filter(([,p])=>String(p.nome||'').toLocaleLowerCase('pt-BR').includes(q)).slice(0,8)){
+          const o=el('button',lista,p.nome||uid,'okr-tec-chip okr-tec-sug'); o.type='button'; o.onclick=async ()=>{ fechar(); await aoEscolher(uid); }; } };
+      inp.onkeydown=e=>{ if(e.key==='Escape') fechar(); };
+      el('button',w,'cancelar','okr-tec-link').onclick=fechar; inp.focus(); };
+  }
+  function gestao(pai,s){
+    const g=caixa(pai,'gestao','okr-tec-gestao'); el('summary',g,'⚙️ Gestão do acompanhamento');
+    if(!s.per || !Object.keys(s.config?.squads||{}).length) g.open=true;   // 1º uso: o caminho é por aqui
+    g.addEventListener('toggle',()=>{ if(g.open) carregarDiretorio().then(()=>{ if(valido(s)) for(const n of g.querySelectorAll('[data-uid]')) n.firstChild.textContent=nomeDe(n.dataset.uid); }); });
+    const cfg=s.config, refazer=()=>{ if(valido(s)) render(s); };
+    // Períodos: faixa de chips
+    el('h3',g,'Períodos','okr-tec-epics-tit');
+    const faixa=el('div',g,null,'okr-tec-faixa');
+    for(const [id,p] of ordenar(s.periodos)){ const c=el('button',faixa,(p.status==='fechado'?'🔒 ':'✏️ ')+p.rotulo,'okr-tec-chip okr-tec-per-chip'+(id===s.per?' on':'')); c.type='button'; c.setAttribute('aria-pressed',id===s.per?'true':'false'); c.onclick=()=>{ s.per=id; abrir(); }; }
+    const novoP=el('button',faixa,'＋ Período','btn btn-sm'); novoP.type='button';
+    const formP=el('div',g,null,'okr-tec-linha'); formP.hidden=true;
+    const ultimo=ordenar(s.periodos)[0]?.[1];
+    const dIni=ultimo? new Date(Date.parse(ultimo.fim+'T00:00:00Z')+86400000).toISOString().slice(0,10) : new Date().toISOString().slice(0,10);
+    const dFim=new Date(Date.parse(dIni+'T00:00:00Z')+13*86400000).toISOString().slice(0,10);
+    const rot=campo(formP,'Rótulo do período','',{max:40,obrigatorio:true}), ini=campo(formP,'Início do período',dIni,{tipo:'date',obrigatorio:true}), fim=campo(formP,'Fim do período',dFim,{tipo:'date',obrigatorio:true});
+    validarOrdem(ini,fim);
+    const criarP=el('button',formP,'Criar período','btn btn-p btn-sm'); criarP.type='button'; const mP=marca(formP);
+    novoP.onclick=()=>{ formP.hidden=!formP.hidden; if(!formP.hidden) rot.focus(); };
+    criarP.onclick=async ()=>{ for(const n of [rot,ini,fim]) if(!n.checkValidity()){ n.reportValidity?.(); return; }
+      if(!rot.value.trim()){ rot.setCustomValidity('Informe o rótulo.'); rot.reportValidity?.(); rot.setCustomValidity(''); return; }
+      const anterior=Object.entries(s.periodos).filter(([,p])=>p.status==='fechado').sort((a,b)=>b[1].fechadoEm-a[1].fechadoEm)[0]?.[0];
+      const id='p-'+crypto.randomUUID(), dados=Object.assign({rotulo:rot.value.trim(),inicio:ini.value,fim:fim.value,status:'aberto',criadoPor:s.uid,criadoEm:Date.now()},anterior?{anterior}:{});
+      if(await salvarCom(s,mP,{['periodos/'+id]:dados})){ s.per=id; abrir(); } };
+    const atual=s.periodos[s.per];
+    if(atual?.status==='aberto'){   // o período escolhido, aberto: rótulo e datas editáveis no lugar
+      const ed=el('div',g,null,'okr-tec-linha'); el('span',ed,'Período '+atual.rotulo+':','okr-tec-ctx');
+      const r2=campo(ed,'Rótulo',atual.rotulo,{max:40,obrigatorio:true}), i2=campo(ed,'Início',atual.inicio,{tipo:'date',obrigatorio:true}), f2=campo(ed,'Fim',atual.fim,{tipo:'date',obrigatorio:true}); validarOrdem(i2,f2);
+      const m2=marca(ed); const grava=()=>{ if(!r2.value.trim() || !i2.checkValidity() || !f2.checkValidity()){ f2.reportValidity?.(); return Promise.resolve(false); } const d={...atual,rotulo:r2.value.trim(),inicio:i2.value,fim:f2.value}; return salvarCom(s,m2,{['periodos/'+s.per]:d},()=>{ Object.assign(atual,d); }); };
+      vivo(r2,grava); vivo(i2,grava); vivo(f2,grava);
+    }
+    // Squads: uma tabela, edição no lugar; responsáveis em chips
+    el('h3',g,'Squads e responsáveis','okr-tec-epics-tit');
+    const tb=el('div',g,null,'okr-tec-squads'); tb.setAttribute('role','table'); tb.setAttribute('aria-label','Squads e responsáveis');
+    const ord=Object.entries(cfg.squads||{}).sort((a,b)=>areas.indexOf(a[1].area)-areas.indexOf(b[1].area)||(a[1].ordem||0)-(b[1].ordem||0));
+    for(const [id,q] of ord){
+      const row=el('div',tb,null,'okr-tec-sqrow'+(q.ativo===false?' arquivada':'')); row.setAttribute('role','row'); row.dataset.sq=id;
+      const nome=campo(row,'Nome da squad',q.nome,{max:60,obrigatorio:true}), area=campo(row,'Área',q.area,{opcoes:Object.fromEntries(areas.map(a=>[a,a]))});
+      const m=marca(row);
+      const grava=()=>{ if(!nome.value.trim()) return Promise.resolve(false); const d={nome:nome.value.trim(),area:area.value,ordem:q.ordem||0,ativo:q.ativo!==false}; return salvarCom(s,m,{['config/squads/'+id]:d},()=>{ Object.assign(q,d); }); };
+      vivo(nome,grava); vivo(area,grava);
+      const pessoas=el('span',row,null,'okr-tec-pessoas');
+      for(const uid of Object.keys(cfg.editores?.[id]||{})){ const c=el('span',pessoas,null,'okr-tec-chip'); c.dataset.uid=uid; c.append(nomeDe(uid));
+        const x=el('button',c,'✕','okr-tec-x'); x.type='button'; x.setAttribute('aria-label','Tirar '+nomeDe(uid)+' dos responsáveis de '+q.nome);
+        x.onclick=async ()=>{ if(await salvarCom(s,m,{['config/editores/'+id+'/'+uid]:null},()=>{ delete cfg.editores[id][uid]; })) refazer(); }; }
+      escolherPessoa(pessoas,'Responsável',async uid=>{ if(await salvarCom(s,m,{['config/acesso/'+uid]:true,['config/editores/'+id+'/'+uid]:true},()=>{ (cfg.acesso=cfg.acesso||{})[uid]=true; ((cfg.editores=cfg.editores||{})[id]=cfg.editores[id]||{})[uid]=true; })) refazer(); });
+      const arq=el('button',row,q.ativo===false?'Reativar':'Arquivar','btn btn-sm'); arq.type='button';
+      arq.onclick=async ()=>{ const d={nome:q.nome,area:q.area,ordem:q.ordem||0,ativo:q.ativo===false}; if(await salvarCom(s,m,{['config/squads/'+id]:d},()=>{ Object.assign(q,d); })) refazer(); };
+    }
+    const nova=el('div',tb,null,'okr-tec-sqrow okr-tec-sqnova');
+    const nn=campo(nova,'Nova squad','',{max:60}); nn.placeholder='Nome da nova squad'; const na=campo(nova,'Área da nova squad',areas[0],{opcoes:Object.fromEntries(areas.map(a=>[a,a]))});
+    const cria=el('button',nova,'＋ Squad','btn btn-sm'); cria.type='button'; const mn=marca(nova);
+    cria.onclick=async ()=>{ const nomeN=nn.value.trim(); let id=slug(nomeN); if(!nomeN||!idOk.test(id)){ nn.setCustomValidity('Informe o nome da squad.'); nn.reportValidity?.(); nn.setCustomValidity(''); return; }
+      for(let k=2;cfg.squads?.[id];k++) id=slug(nomeN).slice(0,36)+'-'+k;
+      if(await salvarCom(s,mn,{['config/squads/'+id]:{nome:nomeN,area:na.value,ordem:Object.keys(cfg.squads||{}).length,ativo:true}},()=>{ (cfg.squads=cfg.squads||{})[id]={nome:nomeN,area:na.value,ordem:0,ativo:true}; })) refazer(); };
+    // Leitura (diretoria e quem acompanha): tirar o acesso tira também a edição
+    el('h3',g,'Quem lê o acompanhamento','okr-tec-epics-tit');
+    const lei=el('div',g,null,'okr-tec-pessoas'); const ml=marca(lei);
+    for(const uid of Object.keys(cfg.acesso||{})){ const c=el('span',lei,null,'okr-tec-chip'); c.dataset.uid=uid; c.append(nomeDe(uid));
+      const x=el('button',c,'✕','okr-tec-x'); x.type='button'; x.setAttribute('aria-label','Tirar o acesso de '+nomeDe(uid));
+      x.onclick=async ()=>{ const sqs=Object.keys(cfg.editores||{}).filter(sq=>cfg.editores[sq]?.[uid]);
+        if(!await uiConfirm('Tirar o acesso de '+nomeDe(uid)+'?'+(sqs.length?' Ela também deixa de editar: '+sqs.map(sq=>cfg.squads?.[sq]?.nome||sq).join(', ')+'.':''),{danger:true,okText:'Tirar acesso'})) return;
+        const mapa={['config/acesso/'+uid]:null}; for(const sq of sqs) mapa['config/editores/'+sq+'/'+uid]=null;
+        if(await salvarCom(s,ml,mapa,()=>{ delete cfg.acesso[uid]; for(const sq of sqs) delete cfg.editores[sq][uid]; })) refazer(); }; }
+    escolherPessoa(lei,'Leitura',async uid=>{ if(await salvarCom(s,ml,{['config/acesso/'+uid]:true},()=>{ (cfg.acesso=cfg.acesso||{})[uid]=true; })) refazer(); });
+    el('p',g,'Responsável também lê. Tirar o acesso de leitura tira a edição.','okr-tec-ctx');
+  }
+
   const dataBr=iso=>String(iso||'').split('-').reverse().join('/');
   const ddmm=iso=>iso?String(iso).slice(8,10)+'/'+String(iso).slice(5,7):'—';
   function chip(pai,f,texto){ const c=el('span',pai,null,'okr-tec-chip'); c.dataset.f=f in farois?f:'none'; el('i',c).setAttribute('aria-hidden','true'); c.append(texto||farois[f]||'Sem relatório'); return c; }
-  // Abre/fecha preservados entre redesenhos (salvar redesenha a aba; antes tudo se fechava a cada gravação)
   function caixa(pai,chave,classe){ const d=el('details',pai,null,'okr-tec-box'+(classe?' '+classe:'')); d.dataset.k=chave; return d; }
   function render(s){
     const abertos=new Set([...(s.abertosK||[]),...[...host.querySelectorAll('details[data-k][open]')].map(d=>d.dataset.k)]); s.abertosK=null;
     host.replaceChildren();
     el('h2',host,'Acompanhamento de entregas');
     const barra=el('div',host,null,'okr-tec-topo');
-    const per=s.periodos[s.per], soFecha=s.adm&&!s.gestor&&!s.config;   // "só fecha" = ADM SEM acesso; ADM que é responsável ou diretoria usa a aba normalmente (revisão da #2066)
+    const per=s.periodos[s.per], soFecha=s.adm&&!s.gestor&&!s.config;   // "só fecha" = ADM SEM acesso
     const seletor=campo(barra,'Período',s.per,{opcoes:{'':'Selecione',...Object.fromEntries(ordenar(s.periodos).map(([id,p])=>[id,p.rotulo+' · '+(p.status==='fechado'?'Fechado':'Aberto')]))}});
     seletor.onchange=()=>{s.per=seletor.value;abrir();};
     if(per) el('span',barra,dataBr(per.inicio)+' a '+dataBr(per.fim)+' · '+(per.status==='fechado'?'🔒 Fechado':'✏️ Em preenchimento'),'okr-tec-per tabnum');
@@ -4251,12 +4344,8 @@ const OkrTec = (()=>{
       const url=new URL('okr-apresentacao.slide.html',location.href);
       url.search=new URLSearchParams({deck:'tecnologia',amb:'dev',per:s.per});
       const a=el('a',barra,'🎥 Apresentar','btn btn-p btn-sm'); a.href=url.href;a.target='_blank';a.rel='noopener';
+      botao(barra,'🔗 Copiar link',async()=>{ const u=link(s.per); try{ await navigator.clipboard.writeText(u); showToast('🔗 Link da aba Tecnologia copiado (período '+(per.rotulo||'')+').'); }catch(e){ window.prompt('Copie o link da aba Tecnologia:', u); } }).setAttribute('aria-label','Copiar link desta aba no período escolhido');
     }
-    if(per && s.config && !soFecha) botao(barra,'🔗 Copiar link',async()=>{   // link próprio da aba, já no período escolhido
-      const url=link(s.per);
-      try{ await navigator.clipboard.writeText(url); showToast('🔗 Link da aba Tecnologia copiado (período '+(per.rotulo||'')+').'); }
-      catch(e){ window.prompt('Copie o link da aba Tecnologia:', url); }
-    }).setAttribute('aria-label','Copiar link desta aba no período escolhido');
     if((s.adm || s.gestor) && per?.status==='aberto') botao(barra,'Fechar período',async()=>{
       if(s.salvando || !await uiConfirm('Fechado é final. Ninguém poderá editar o período depois.',{danger:true,okText:'Fechar período'})) return;
       if(!valido(s) || s.salvando || s.periodos[s.per]!==per) return;
@@ -4268,40 +4357,31 @@ const OkrTec = (()=>{
     if(!per) el('p',host,s.gestor?'Nenhum período ainda. Crie o primeiro em ⚙️ Gestão do acompanhamento, logo abaixo.':'Nenhum período disponível ainda. Um gestor cria o período.','okr-tec-ctx');
     else if(!soFecha){
       const squads=Object.entries(s.config?.squads||{}).filter(([id,q])=>q.ativo!==false || s.rel[id]);
-      if(!squads.length) el('p',host,s.gestor?'Nenhuma squad configurada. Cadastre em ⚙️ Gestão do acompanhamento.':'Nenhuma squad configurada para este acompanhamento.','okr-tec-ctx');
+      if(!squads.length) el('p',host,s.gestor?'Nenhuma squad cadastrada. Cadastre em ⚙️ Gestão do acompanhamento.':'Nenhuma squad cadastrada neste acompanhamento.','okr-tec-ctx');
       const idx=a=>{const i=areas.indexOf(a);return i<0?99:i;};
       squads.sort((a,b)=>idx(a[1].area)-idx(b[1].area)||(a[1].ordem||0)-(b[1].ordem||0)||a[1].nome.localeCompare(b[1].nome));
       let areaAtual=null;
       for(const [id,q] of squads){
         if(q.area!==areaAtual){ areaAtual=q.area; el('h3',host,q.area||'Sem área','okr-tec-area'); }
-        const rel=s.rel[id]||{}, antigo=s.anterior[id]||{};
+        const rel=s.rel[id]=s.rel[id]||{}, antigo=s.anterior[id]||{};
         const pode=per.status==='aberto' && (s.gestor || (s.config.acesso?.[s.uid]===true && s.config.editores?.[id]?.[s.uid]===true));
         const linha=caixa(host,'sq:'+id,'okr-tec-sq');
         const sum=el('summary',linha); el('b',sum,q.nome); chip(sum,rel.info?.farol);
-        if(pode) el('span',sum,s.gestor && s.config.editores?.[id]?.[s.uid]!==true?'✏️ Editar':'✏️ Sua squad','okr-tec-chip sua');   // não é farol: sem bolinha
+        if(pode) el('span',sum,s.gestor && s.config.editores?.[id]?.[s.uid]!==true?'✏️ Editar':'✏️ Sua squad','okr-tec-chip sua');
         const anterior=antigo.info, atual=rel.info;
         const ordem=Object.keys(farois), diff=ordem.indexOf(atual?.farol)-ordem.indexOf(anterior?.farol);
         const tend=!anterior?'Sem anterior':!atual?'Aguardando relatório':diff<0?'▲ Melhorou':diff>0?'▼ Piorou':'► Estável';
         el('p',linha,'Tendência: '+tend+(anterior?' · Período anterior: previsibilidade '+(anterior.entrega?.previsib??'—')+'% · '+(anterior.estabilidade?.incidentes??'—')+' incidente(s)':''),'okr-tec-ctx');
-        if(pode) editarSquad(linha,s,id,rel,antigo);
+        if(pode) fichaSquad(linha,s,id,rel,antigo);
         else if(atual){
           for(const [k,t] of textos) if(atual[k]) el('p',linha,t+': '+atual[k]);
           for(const [k,t,fields] of metricas) if(atual[k]) el('p',linha,t+' · '+fields.map(([ch,n])=>n+': '+atual[k][ch]).join(' · '),'tabnum');
-          for(const [k,t] of listas) if(atual[k]){
-            el('h3',linha,t,'okr-tec-epics-tit'); const ul=el('ul',linha);
-            for(const value of Object.values(atual[k])) el('li',ul,value);
-          }
+          for(const [k,t] of listas) if(atual[k]){ el('h3',linha,t,'okr-tec-epics-tit'); const ul=el('ul',linha); for(const value of Object.values(atual[k])) el('li',ul,value); }
           for(const epic of Object.values(rel.epics||{})){ const pe=el('p',linha,epic.nome+' · '+epic.avanco+'% · atual '+ddmm(epic.ini)+'–'+ddmm(epic.fim)+' · plano '+ddmm(epic.planoIni)+'–'+ddmm(epic.planoFim)+' ','tabnum'); chip(pe,epic.farol); }
         } else el('p',linha,'Ainda sem relatório neste período.','okr-tec-ctx');
       }
     }
-    if(s.gestor){
-      const g=caixa(host,'gestao','okr-tec-gestao'); el('summary',g,'⚙️ Gestão do acompanhamento');
-      if(!per || !Object.keys(s.config?.squads||{}).length) g.open=true;   // 1º uso: o caminho é por aqui
-      const novo=caixa(g,'gestao:novo');el('summary',novo,'Criar período');editarPeriodo(novo,s);
-      if(per?.status==='aberto'){const editar=caixa(g,'gestao:editar');el('summary',editar,'Editar período');editarPeriodo(editar,s,s.per,per);}
-      gestor(g,s);
-    }
+    if(s.gestor && s.config) gestao(host,s);
     for(const d of host.querySelectorAll('details[data-k]')) if(abertos.has(d.dataset.k)) d.open=true;
   }
   return {iniciar,abrir,limpar,link,get decidido(){return decidido;}};

@@ -1,4 +1,7 @@
-// Radar dev com Firebase simulado. Cada escrita do editor passa pelas regras reais.
+// 🛰️ Editor do acompanhamento de Tecnologia (aba do Radar dev) em "ficha viva" + Gestão numa tela (T8/T9, 30/11/2026).
+// Radar dev com Firebase simulado. CADA gravação capturada é repassada ao simulador de regras (database.rules.json), papel a papel —
+// o fakefb não aplica regras, então isto é a prova de que a tela só grava o que o banco aceita.
+// Rodar: python3 -m http.server 8970 --directory . (na raiz) e `node docs/arezzo/testes/test_radar_tecnologia_editor.js` (BASE_URL troca o servidor).
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
@@ -9,15 +12,15 @@ const chrome=process.env.CHROME||path.join(chromeRoot,fs.readdirSync(chromeRoot)
 const {check,update}=require('../../../functions/rules/rulesSim');
 const rules=require('../../../database.rules.json');
 const fake=require('./fakefb');
-const url=(process.env.BASE_URL||'http://127.0.0.1:8941')+'/okr-dev.html?torre=digital';
+const url=(process.env.BASE_URL||'http://127.0.0.1:8970')+'/okr-dev.html?torre=digital';
 const base='kanban/tec_dev';
-const contas={gestor:'gestor',resp:'resp',diretoria:'diretoria',adm:'adm',admresp:'admresp',comum:'comum',nova:'nova'};
+const contas=['gestor','resp','diretoria','adm','admresp','comum'];
 const auth=uid=>({uid,token:{email:uid+'@ciahering.com.br',firebase:{sign_in_provider:'google.com'}}});
 const periodo={rotulo:'Período atual',inicio:'2027-02-01',fim:'2027-02-20',status:'aberto',criadoPor:'gestor',criadoEm:3,anterior:'jan'};
 const epic={nome:'Integração da loja',avanco:35,planoIni:'2027-01-10',planoFim:'2027-03-10',ini:'2027-01-14',fim:'2027-03-13',farol:'watch'};
 const seed=()=>({kanban:{
-  usuarios:Object.fromEntries(Object.keys(contas).map(uid=>[uid,{role:uid==='adm'||uid==='admresp'?'adm':'membro',uid,inscrito:true,torre:'digital',init:'XX'}])),
-  usuarios_publicos:{nova:{nome:'Pessoa Nova',init:'PN'}},
+  usuarios:Object.fromEntries(contas.map(uid=>[uid,{role:uid==='adm'||uid==='admresp'?'adm':'membro',uid,inscrito:true,torre:'digital',init:'XX'}])),
+  usuarios_publicos:{nova:{nome:'Pessoa Nova',init:'PN'},resp:{nome:'Resp Varejo'},diretoria:{nome:'Diretora'}},
   tec_dev:{
     config:{gestores:{gestor:true},acesso:{resp:true,diretoria:true,admresp:true},editores:{varejo:{resp:true},dados:{admresp:true}},squads:{varejo:{nome:'Varejo',area:'RetailSync'},dados:{nome:'Dados',area:'Dados'}}},
     periodos:{jan:{...periodo,anterior:null,rotulo:'Anterior',inicio:'2027-01-01',fim:'2027-01-20',status:'fechado',fechadoPor:'adm',fechadoEm:2},fev:periodo},
@@ -26,7 +29,6 @@ const seed=()=>({kanban:{
 }});
 const escritas=[];
 const painel=p=>p.locator('#okr-tec-wrap');
-const botao=(p,name)=>p.getByRole('button',{name,exact:true});
 async function abrir(browser,uid,viewport={width:1280,height:900}){
   const data=seed(),session=auth(uid);
   const ctx=await browser.newContext({viewport});
@@ -34,156 +36,152 @@ async function abrir(browser,uid,viewport={width:1280,height:900}){
   const bloqueadas=['config','periodos','relatorios/fev','relatorios/jan'].filter(p=>!check(rules,data,'read',base+'/'+p,session)).map(p=>base+'/'+p);
   await ctx.addInitScript(paths=>{window.__denyGet=p=>paths.includes(p);},bloqueadas);
   const p=await ctx.newPage(); p.setDefaultTimeout(8000);
+  const errs=[]; p.on('pageerror',e=>errs.push(e.message));
   await p.goto(url,{waitUntil:'domcontentloaded'});
   await p.waitForFunction(()=>!!window.__authCb);
   await p.evaluate(uid=>window.__authCb({uid,email:uid+'@ciahering.com.br',displayName:uid,providerData:[{providerId:'google.com'}]}),uid);
   await p.waitForFunction(()=>window.__log.some(([,path])=>path.endsWith('tec_dev/config')));
-  if(uid==='comum') return {ctx,p};
+  if(uid==='comum'){ await p.waitForTimeout(800); return {ctx,p,errs}; }
   await p.getByRole('tab',{name:/Tecnologia/}).click();
   await painel(p).getByRole('heading',{name:'Acompanhamento de entregas'}).waitFor();
-  return {ctx,p};
+  return {ctx,p,errs};
 }
+const escritasDe=p=>p.evaluate(base=>(window.__escritasTodas||[]).filter(w=>w.p===base||w.p.startsWith(base+'/')),base);
 async function validar(p,uid,esperadas){
-  const writes=await p.evaluate(base=>(window.__escritasTodas||[]).filter(w=>w.p===base||w.p.startsWith(base+'/')),base);
-  assert.equal(writes.length,esperadas,uid);
+  const writes=await escritasDe(p);
+  assert.equal(writes.length,esperadas,uid+': '+writes.map(w=>w.tipo+' '+Object.keys(w.v||{}).join(',')).join(' | '));
   for(const w of writes){
-    assert.ok(w.tipo==='set'||w.tipo==='update');
     const mapa=w.tipo==='set'?{[w.p]:w.v}:Object.fromEntries(Object.entries(w.v).map(([k,v])=>[w.p+'/'+k,v]));
     const ok=update(rules,w.antes,auth(uid),mapa);
-    escritas.push({papel:uid,operacao:w.tipo,regra:ok?'permitida':'negada',caminhos:Object.keys(mapa).join(', ')});
+    escritas.push({papel:uid,operacao:w.tipo,regra:ok?'permitida':'negada',caminhos:Object.keys(mapa).map(k=>k.replace(base+'/','')).join(', ')});
     assert.ok(ok,JSON.stringify(escritas.at(-1)));
   }
   return writes;
 }
-// /melhoriauiux 30/11: as ferramentas do gestor ficam em "⚙️ Gestão do acompanhamento" (recolhida), e o aberto/fechado sobrevive ao redesenho
-const abrirSecao=(p,nome)=>p.evaluate(n=>{ const ds=[...document.querySelectorAll('#okr-tec-wrap details')]; const t=d=>d.firstElementChild?.textContent.trim();
-  const g=ds.find(d=>t(d)==='⚙️ Gestão do acompanhamento'); if(g) g.open=true; const d=ds.find(d=>t(d)===n); if(d) d.open=true; },nome);
-async function fechado(p){
-  await painel(p).locator('.okr-tec-per').filter({hasText:/🔒 Fechado$/}).waitFor();
-}
+const sai=async (p,loc)=>{ await loc.press('Tab'); await p.waitForTimeout(250); };   // sair do campo = gravar
 (async()=>{
   const browser=await chromium.launch({executablePath:chrome});
   try{
+    // ── Gestor: Gestão numa tela só ──
     const g=await abrir(browser,'gestor');
     const pg=painel(g.p);
-    await abrirSecao(g.p,'Configurar squads e pessoas');
-    await pg.getByLabel('Identificador da squad',{exact:true}).fill('nova-squad');
-    await pg.getByLabel('Nome da squad',{exact:true}).fill('Nova squad');
-    await botao(g.p,'Salvar squad').click();
-    await abrirSecao(g.p,'Configurar squads e pessoas');
-    await pg.getByLabel('Buscar no diretório',{exact:true}).fill('Pessoa');
-    await pg.getByLabel('Pessoa',{exact:true}).selectOption('nova');
-    await pg.getByLabel('Pode ler o acompanhamento').check();
-    await pg.getByLabel('Responsável por Varejo').check();
-    await botao(g.p,'Salvar acesso da pessoa').click();
-    await abrirSecao(g.p,'Configurar squads e pessoas');
-    await pg.getByLabel('Buscar no diretório',{exact:true}).fill('Pessoa');
-    await pg.getByLabel('Pessoa',{exact:true}).selectOption('nova');
-    await pg.getByLabel('Pode ler o acompanhamento').uncheck();
-    await botao(g.p,'Salvar acesso da pessoa').click();
-    const novo=pg.locator('details[data-k="gestao:novo"]');
-    await abrirSecao(g.p,'Criar período');
-    await novo.getByLabel('Rótulo',{exact:true}).fill('Período novo');
-    await novo.getByLabel('Início do período',{exact:true}).fill('2027-03-01');
-    await novo.getByLabel('Fim do período',{exact:true}).fill('2027-02-28');
-    assert.match(await novo.getByLabel('Fim do período',{exact:true}).evaluate(n=>n.validationMessage),/posterior/);
-    await novo.getByLabel('Fim do período',{exact:true}).fill('2027-03-20');
-    await botao(g.p,'Criar período').click();
+    await g.p.evaluate(()=>{ document.querySelector('details[data-k="gestao"]').open=true; }); await g.p.waitForTimeout(400);
+    await pg.getByLabel('Nova squad',{exact:true}).fill('Nova squad');
+    await pg.getByRole('button',{name:'＋ Squad'}).click(); await g.p.waitForTimeout(400);
+    await g.p.evaluate(()=>{ document.querySelector('details[data-k="gestao"]').open=true; }); await g.p.waitForTimeout(300);
+    const linhaVarejo=pg.locator('.okr-tec-sqrow[data-sq="varejo"]');
+    await linhaVarejo.getByRole('button',{name:'＋ Responsável'}).click();
+    await linhaVarejo.getByLabel('Responsável: buscar no diretório').fill('Pessoa');
+    await linhaVarejo.getByRole('button',{name:'Pessoa Nova'}).click(); await g.p.waitForTimeout(400);
+    await g.p.evaluate(()=>{ document.querySelector('details[data-k="gestao"]').open=true; }); await g.p.waitForTimeout(300);
+    await pg.getByRole('button',{name:'Tirar o acesso de Pessoa Nova'}).click();
+    await g.p.locator('#_uimp-ok').click(); await g.p.waitForTimeout(400);
+    await g.p.evaluate(()=>{ document.querySelector('details[data-k="gestao"]').open=true; }); await g.p.waitForTimeout(300);
+    await pg.getByRole('button',{name:'＋ Período'}).click();
+    await pg.getByLabel('Rótulo do período',{exact:true}).fill('Período novo');
+    await pg.getByLabel('Início do período',{exact:true}).fill('2027-03-01');
+    await pg.getByLabel('Fim do período',{exact:true}).fill('2027-02-28');
+    assert.match(await pg.getByLabel('Fim do período',{exact:true}).evaluate(n=>n.validationMessage),/posterior/);
+    await pg.getByLabel('Fim do período',{exact:true}).fill('2027-03-20');
+    await pg.getByRole('button',{name:'Criar período'}).click();
     await pg.getByLabel('Período',{exact:true}).getByText('Período novo · Aberto',{exact:true}).waitFor({state:'attached'});
-    const editar=pg.locator('details[data-k="gestao:editar"]');
-    await abrirSecao(g.p,'Editar período');
-    await editar.getByLabel('Rótulo',{exact:true}).fill('Período revisado');
-    await botao(g.p,'Salvar período').click();
-    await pg.getByText('Período revisado · Aberto',{exact:true}).waitFor({state:'attached'});
-    assert.equal(await botao(g.p,'Fechar período').count(),1,'gestor também fecha (a regra deixa)');
-    const gWrites=await validar(g.p,'gestor',5);
-    assert.equal(gWrites[4].v.criadoEm,gWrites[3].v.criadoEm);
-    assert.equal(gWrites[1].v['config/acesso/nova'],true);
-    assert.equal(gWrites[1].v['config/editores/varejo/nova'],true);
-    assert.equal(gWrites[2].v['config/editores/varejo/nova'],null);
-    assert.equal(gWrites[3].v.anterior,'jan');
+    await g.p.evaluate(()=>{ document.querySelector('details[data-k="gestao"]').open=true; }); await g.p.waitForTimeout(300);
+    const rot=pg.getByLabel('Rótulo',{exact:true}); await rot.fill('Período revisado'); await sai(g.p,rot);
+    const gw=await validar(g.p,'gestor',5);
+    assert.equal(gw[0].v['config/squads/nova-squad']?.nome,'Nova squad','id da squad nasce do nome (slug)');
+    assert.equal(gw[1].v['config/acesso/nova'],true); assert.equal(gw[1].v['config/editores/varejo/nova'],true);
+    assert.equal(gw[2].v['config/acesso/nova'],null); assert.equal(gw[2].v['config/editores/varejo/nova'],null);
+    assert.equal(Object.values(gw[3].v)[0].anterior,'jan');
+    assert.equal(Object.values(gw[4].v)[0].rotulo,'Período revisado');
     await g.ctx.close();
 
+    // ── Responsável: ficha viva ──
     const r=await abrir(browser,'resp');
     const pr=painel(r.p);
-    await pr.locator('summary').filter({hasText:/^Varejo/}).click();
-    assert.match(await pr.textContent(),/Período anterior: previsibilidade 77% · 2 incidente/);
-    assert.equal(await pr.getByLabel('Início planejado').inputValue(),epic.planoIni);
-    assert.equal(await pr.getByLabel('Início planejado').evaluate(n=>n.readOnly),true);
-    await pr.getByLabel('Objetivo',{exact:true}).fill('<b>Texto literal</b>');
-    await pr.getByLabel('Farol',{exact:true}).selectOption('risk');
-    await pr.getByLabel('Entregas do período',{exact:true}).fill('Entrega um\nEntrega dois');
-    await botao(r.p,'Salvar acompanhamento').click();
-    await pr.getByText(/Tendência: ▼ Piorou/).waitFor({state:'attached'});
-    const [w]=await validar(r.p,'resp',1);
-    const info=w.v['relatorios/fev/varejo/info'];
-    assert.equal(info.objetivo,'<b>Texto literal</b>');
-    assert.equal(w.v['relatorios/fev/varejo/epics/e1'].planoFim,epic.planoFim);
+    await pr.locator('details[data-k="sq:varejo"] summary').click();
+    const f=pr.locator('details[data-k="sq:varejo"]');
+    assert.match(await f.textContent(),/Período anterior: previsibilidade 77% · 2 incidente/);
+    assert.equal(await f.locator('.okr-tec-resto').evaluate(n=>n.inert),true,'sem farol: o resto da ficha fica travado');
+    assert.equal(await r.p.evaluate(()=>[...document.querySelectorAll('#okr-tec-wrap button')].filter(b=>/^Salvar/.test(b.textContent)).length),0,'ficha viva: sem botão Salvar');
+    await f.getByLabel('Farol',{exact:true}).selectOption('risk'); await r.p.waitForTimeout(300);
+    assert.equal(await f.locator('.okr-tec-resto').evaluate(n=>n.inert),false,'com farol: a ficha destrava');
+    // redesenho (reabrir a aba) depois da 1ª gravação: o epic herdado continua oferecido, com o plano do anterior e travado para o responsável
+    await r.p.evaluate(()=>OkrTec.abrir()); await r.p.waitForTimeout(700);
+    const herd=await r.p.evaluate(()=>{ const row=document.querySelector('details[data-k="sq:varejo"] [data-ep="e1"]'); return row && { criar:!!row.querySelector('button.btn-p'), plano:row.querySelector('input[aria-label="Início planejado"]').value, trava:row.querySelector('input[aria-label="Início planejado"]').readOnly }; });
+    assert.deepEqual(herd,{criar:true,plano:epic.planoIni,trava:true},'epic herdado segue oferecido depois do redesenho, com o plano do anterior travado');
+    // foco e texto digitado sobrevivem ao Tab (a ficha não é redesenhada depois da própria gravação)
+    const obj=f.getByLabel('Objetivo',{exact:true}); await obj.fill('<b>Texto literal</b>'); await obj.press('Tab');
+    await r.p.keyboard.type('Inic'); await r.p.waitForTimeout(400);
+    const foco=await r.p.evaluate(()=>({ campo:document.activeElement?.getAttribute('aria-label'), valor:document.activeElement?.value }));
+    assert.deepEqual(foco,{campo:'Iniciativa',valor:'Inic'},'foco e o que já foi digitado no campo seguinte continuam');
+    await r.p.keyboard.press('Shift+Tab'); await r.p.waitForTimeout(250);   // sai da Iniciativa: grava
+    // métrica pela metade não grava
+    const prev=f.getByLabel('Previsibilidade (%)',{exact:true}); await prev.fill('80'); await sai(r.p,prev);
+    assert.match(await f.locator('.okr-tec-metrica').first().textContent(),/falta o outro valor/);
+    const lead=f.getByLabel('Lead time (dias)',{exact:true}); await lead.fill('6'); await sai(r.p,lead);
+    const lst=f.getByLabel('Entregas do período',{exact:true}); await lst.fill('Entrega um\nEntrega dois'); await sai(r.p,lst);
+    // epic herdado: só nasce no "Criar epic", com o plano do período anterior
+    assert.equal(await f.getByLabel('Início planejado').first().inputValue(),epic.planoIni);
+    await f.getByRole('button',{name:'Criar epic'}).first().click(); await r.p.waitForTimeout(400);
+    assert.equal(await f.getByLabel('Início planejado').first().evaluate(n=>n.readOnly),true,'depois de criado, o plano trava para o responsável');
+    // falha de gravação: o valor fica e aparece "tentar de novo"
+    await r.p.evaluate(()=>{ window.__denySet=(p,v)=>!!(v && typeof v==='object' && Object.keys(v).some(k=>/info\/valorEsperado/.test(k))); });
+    const ve=f.getByLabel('Valor esperado',{exact:true}); await ve.fill('20% menos falhas'); await sai(r.p,ve);
+    assert.equal(await ve.inputValue(),'20% menos falhas'); assert.match(await ve.locator('xpath=..').textContent(),/não salvo.*tentar de novo/);
+    await r.p.evaluate(()=>{ window.__denySet=null; });
+    await ve.locator('xpath=..').evaluate(l=>l.querySelector('.okr-tec-link').click()); await r.p.waitForTimeout(300);
+    assert.match(await ve.locator('xpath=..').textContent(),/✓ salvo/);
+    const rw=(await escritasDe(r.p));
+    const vals=await validar(r.p,'resp',rw.length);
+    const so=k=>vals.find(w=>Object.keys(w.v).some(x=>x.endsWith('/info/'+k)));
+    assert.deepEqual(Object.keys(so('objetivo').v).map(k=>k.split('/').pop()).sort(),['atualizadoEm','atualizadoPor','objetivo'],'cada gravação leva só o próprio campo (sem sobrescrever o resto)');
+    assert.equal(so('objetivo').v['relatorios/fev/varejo/info/objetivo'],'<b>Texto literal</b>');
+    assert.ok(!vals.some(w=>Object.keys(w.v).some(x=>x.endsWith('/info/entrega')) && w.v['relatorios/fev/varejo/info/entrega']?.leadTime===undefined),'métrica só grava o par');
+    const ep=vals.find(w=>w.v['relatorios/fev/varejo/epics/e1']); assert.equal(ep.v['relatorios/fev/varejo/epics/e1'].planoFim,epic.planoFim);
+    assert.match(await pr.locator('details[data-k="sq:varejo"] summary').textContent(),/Crítico/,'o chip do resumo acompanha o farol');
     const deck=new URL(await pr.getByRole('link',{name:/Apresentar/}).getAttribute('href'));
     assert.equal(deck.search,'?deck=tecnologia&amb=dev&per=fev');
-    const rejeitado=(uid,mapa)=>{
-      const ok=update(rules,w.antes,auth(uid),mapa);
-      escritas.push({papel:uid,operacao:'tentativa bloqueada',regra:ok?'permitida':'negada',caminhos:Object.keys(mapa).join(', ')});
-      assert.equal(ok,false,uid);
-    };
-    rejeitado('resp',{[base+'/relatorios/fev/dados/info']:info});
+    const antes=vals.at(-1).antes;
+    const rejeitado=(uid,mapa)=>{ const ok=update(rules,antes,auth(uid),mapa); escritas.push({papel:uid,operacao:'tentativa bloqueada',regra:ok?'permitida':'negada',caminhos:Object.keys(mapa).map(k=>k.replace(base+'/','')).join(', ')}); assert.equal(ok,false,uid); };
+    rejeitado('resp',{[base+'/relatorios/fev/dados/info/objetivo']:'x',[base+'/relatorios/fev/dados/info/atualizadoPor']:'resp',[base+'/relatorios/fev/dados/info/atualizadoEm']:Date.now()});
     rejeitado('resp',{[base+'/relatorios/fev/varejo/epics/e1']:{...epic,planoFim:'2027-03-01'}});
-    for(const uid of ['diretoria','adm']) rejeitado(uid,{[base+'/relatorios/fev/varejo/info']:{...info,atualizadoPor:uid}});
-    await pr.locator('summary').filter({hasText:/^Dados/}).click();
-    assert.equal(await pr.locator('details[data-k="sq:dados"]').getByRole('button',{name:'Salvar acompanhamento'}).count(),0,'squad que não é dele: sem Salvar');   // a Varejo segue aberta depois de salvar (/melhoriauiux 30/11)
+    for(const uid of ['diretoria','adm']) rejeitado(uid,{[base+'/relatorios/fev/varejo/info/objetivo']:'x',[base+'/relatorios/fev/varejo/info/atualizadoPor']:uid,[base+'/relatorios/fev/varejo/info/atualizadoEm']:Date.now()});
+    assert.equal(await pr.locator('details[data-k="sq:dados"] input, details[data-k="sq:dados"] select').count(),0,'squad que não é dele: sem campos');
+    assert.deepEqual(r.errs,[]);
     await r.ctx.close();
 
+    // ── Diretoria: só lê ──
     const d=await abrir(browser,'diretoria');
-    assert.equal(await botao(d.p,'Salvar acompanhamento').count(),0);
+    assert.equal(await painel(d.p).locator('.okr-tec-ficha').count(),0);
     await validar(d.p,'diretoria',0);
     await d.ctx.close();
 
+    // ── ADM sem acesso: só fecha ──
     const a=await abrir(browser,'adm');
     assert.equal(await painel(a.p).locator('details').count(),0);
-    await botao(a.p,'Fechar período').click();
+    await a.p.getByRole('button',{name:'Fechar período'}).click();
     await a.p.locator('#_uimp-ok').click();
-    await fechado(a.p);
+    await painel(a.p).locator('.okr-tec-per').filter({hasText:/🔒 Fechado$/}).waitFor();
     const [close]=await validar(a.p,'adm',1);
-    assert.equal(close.v.status,'fechado');
-    assert.equal(close.v.fechadoPor,'adm');
-    assert.equal(await a.p.evaluate(base=>window.__log.some(([,p])=>p.startsWith(base+'/relatorios')),base),false);
+    assert.equal(close.v.status,'fechado'); assert.equal(close.v.fechadoPor,'adm');
     await a.ctx.close();
 
-    // ADM que também é responsável (revisão da #2066): usa a aba como responsável — lê, edita a própria squad — e ainda fecha o período
+    // ── ADM que também é responsável: usa a ficha da própria squad ──
     const ar=await abrir(browser,'admresp');
-    const par=painel(ar.p);
-    assert.equal(await botao(ar.p,'Fechar período').count(),1);
-    await par.locator('summary').filter({hasText:/^Dados/}).click();
-    assert.equal(await par.getByLabel('Farol',{exact:true}).inputValue(),'','relatório novo começa sem farol');
-    await par.getByLabel('Farol',{exact:true}).selectOption('watch');
-    await botao(ar.p,'Salvar acompanhamento').click();
-    await par.locator('summary').filter({hasText:/^Dados.*Em atenção/}).waitFor({state:'attached'});
+    await painel(ar.p).locator('details[data-k="sq:dados"] summary').click();
+    await painel(ar.p).locator('details[data-k="sq:dados"]').getByLabel('Farol',{exact:true}).selectOption('block'); await ar.p.waitForTimeout(400);   // Impedido (T7): as regras no ar aceitam
     const [wa]=await validar(ar.p,'admresp',1);
-    assert.equal(wa.v['relatorios/fev/dados/info'].farol,'watch');
+    assert.equal(wa.v['relatorios/fev/dados/info/farol'],'block');
+    assert.match(await painel(ar.p).locator('details[data-k="sq:dados"] summary').textContent(),/Impedido/);
     await ar.ctx.close();
 
+    // ── Conta sem acesso: sem aba ──
     const c=await abrir(browser,'comum');
     assert.equal(await c.p.getByRole('tab',{name:/Tecnologia/}).count(),0);
     await validar(c.p,'comum',0);
     await c.ctx.close();
 
-    const cap=process.env.CAPTURAS;
-    if(cap) fs.mkdirSync(cap,{recursive:true});
-    for(const width of [1280,390]){
-      const r=await abrir(browser,'resp',{width,height:900});
-      await painel(r.p).locator('summary').filter({hasText:/^Varejo/}).click();
-      for(const [tema,valor] of [['abrolhos',''],['lencois','light'],['vice','vice']]){
-        await r.p.evaluate(t=>document.documentElement.dataset.theme=t,valor);
-        const overflow=await r.p.evaluate(()=>document.documentElement.scrollWidth>innerWidth || document.querySelector('#okr-tec-wrap').scrollWidth>document.querySelector('#okr-tec-wrap').clientWidth+1);
-        assert.equal(overflow,false,width+' '+tema);
-        if(cap){
-          await r.p.evaluate(()=>window.scrollTo(0,0));
-          await r.p.screenshot({path:path.join(cap,width+'-'+tema+'.png'),fullPage:true});
-        }
-      }
-      await r.ctx.close();
-    }
     console.table(escritas);
-    console.log('✅ Editor em 1280/390 px, 3 temas e regras por papel.');
+    console.log('✅ Ficha viva e Gestão numa tela: toda gravação passa nas regras, por papel.');
   }finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

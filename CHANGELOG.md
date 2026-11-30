@@ -24,6 +24,14 @@ completo, incluindo commits antigos sem PR/descrição detalhada).
 
 ## kanban.html (produção)
 
+### 🛰️ Radar: aba Tecnologia em "ficha viva" e Gestão numa tela só (SÓ DEV, okr v2.161) — 2026-11-30
+
+- **Antes:** formulário longo em caixas dentro de caixas, um Salvar no pé, três painéis separados para o gestor (criar período, editar período, squads e pessoas) e muitos cliques ("layout feio, muito quadrado", Caio).
+- **Ficha viva (T8):** a squad aberta se edita no lugar; cada campo **grava sozinho ao sair** ("salvando… / ✓ salvo / não salvo — tentar de novo", o valor nunca se perde); sem botão Salvar; campos sem borda até o foco. O relatório novo começa pelo farol (o tipo vem do período anterior); métrica só grava com o par; epics em **tabela** (no celular, empilhados), o epic novo e os herdados só nascem no **Criar epic** (o plano original trava na 1ª gravação); o gestor apaga epic com confirmação. A ficha não se redesenha depois da própria gravação (foco e texto digitado sobrevivem ao Tab) e cada gravação leva só o próprio campo (gestor e responsável não se sobrescrevem).
+- **Gestão numa tela (T9):** faixa de períodos em chips (＋ Período com datas sugeridas, período aberto editável no lugar), tabela de squads (nome e área no lugar, responsáveis em chips com busca no diretório, Arquivar/Reativar — squad não se apaga) e lista de quem lê (tirar o acesso tira a edição, com confirmação).
+- **Impedido** no farol da squad e do epic (grava depois do deploy das regras da #2071).
+- Testes: `test_radar_tecnologia_editor.js` (toda gravação por papel no simulador de regras; foco no Tab; métrica pela metade; Criar epic; falha + tentar de novo; sabotagens de "sem redesenho" e "Criar epic") e `test_radar_tecnologia_ui.js`.
+
 ### SÓ DEV — 🛰️ Tecnologia: farol Impedido, apresentação em papel de ponta a ponta e "a squad" (regras kanban/tec + okr-apresentacao.slide.html; deck no ar no merge, regras depois do deploy) — 2026-11-30
 
 - **Farol "Impedido"** (`block`, pedido do Caio): roxo, o pior estado na tendência (Crítico → Impedido = ▼ piorou), contador próprio no consolidado, legenda e barra no roadmap. Regras de `kanban/tec`/`tec_dev` passam a aceitar `block` no farol da squad e do epic (só acrescenta; deploy de regras).

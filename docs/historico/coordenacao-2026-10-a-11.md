@@ -387,3 +387,7 @@ Caio confirmou o merge e o deploy da #1986 (regras do `enc` e `functions:conchaA
 - **Restaurar comentários sem reativar o Agente Ágil, e alarmes de ADM também por `adm_emails`** (#1874): `backupCompletoApi`, `backupVigia`, `vtexStatus`, `githubStatus` e `firebaseStatus`, rodado pelo Caio.
 - **Fica no Quadro:** Polvo (segredos do Databricks e `oceanoGenie`). O Caio decidiu deixar para depois.
 
+## Confirmação de deploy — 30/11/2026 (Tecnologia: farol Impedido)
+- **Regras:** `firebase deploy --only database` rodado pelo Caio depois do merge da #2071. `kanban/tec`/`tec_dev` passaram a aceitar `block` (Impedido) no farol da squad e do epic.
+- **Tag:** `radar-tecnologia-v1.1` no merge da #2071.
+
