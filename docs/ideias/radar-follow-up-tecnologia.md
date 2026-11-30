@@ -143,3 +143,60 @@ Abra [o protótipo](radar-follow-up-tecnologia.html?hoje=2027-02-05), edite uma 
 Com o repositório servido em localhost, rode `BASE_URL=http://127.0.0.1:8941 node docs/arezzo/testes/test_radar_follow_up_tecnologia.js`. Para regenerar as imagens, use também `CAPTURAS=docs/capturas/radar-follow-up-tecnologia`.
 
 A primeira versão (#2051, Codex) usou como referências as tabelas e os indicadores de [BoardUI](https://www.boardui.com/), as linhas e controles de [Arc UI](https://uiarc.dev/) e [Kobra](https://kobra.systems/), e a hierarquia de dashboard de [Watermelon UI](https://ui.watermelon.sh/). A implementação é em HTML, CSS e JavaScript do próprio protótipo. O redesenho de 30/11 (carta náutica) segue os modelos de slide do Caio e a regra de tradução da `/melhoriauiux`: só HTML/CSS/JS puro, sem fontes nem bibliotecas de fora (serifa e monoespaçada do sistema).
+
+## Fase 3 — divisão e contrato do editor (30/11/2026)
+
+| Parte | Quem | Arquivos |
+|---|---|---|
+| Regras da reunião (sala, anotações, agenda) | Claude | `database.rules.json` (#2061) |
+| **Editor** numa aba nova do Radar | **Codex**, pelo contrato abaixo | `okr-dev.html` |
+| **Deck** "outra apresentação" no motor | Claude | `okr-apresentacao.slide.html` |
+
+**Interface fixa entre editor e deck** (não mudar sem combinar): o editor abre a apresentação em
+`okr-apresentacao.slide.html?deck=tecnologia&amb=dev&per=<id do período>`. No `okr.html` de prod, quando for promovido, vai sem `amb`. O deck lê `kanban/tec_dev` com `amb=dev` e `kanban/tec` sem ele. Sem `per`, abre o período aberto mais recente.
+
+### Contrato para o Codex (colar na janela dele)
+
+```
+Objetivo: aba "🛰️ Tecnologia" no Radar dev (okr-dev.html) para preencher o acompanhamento de entregas de Tecnologia — gestor cadastra squads, pessoas e períodos; responsáveis preenchem a sua squad; qualquer ADM fecha o período; botão abre a apresentação de Tecnologia. Só dev (grava em kanban/tec_dev).
+
+Risco: R3 (grava em nó com regras novas)  ·  Modelo e esforço: Sol high  ·  Orçamento: ~3 h; estourou, para e relata
+
+Contexto:
+- Leia antes, inteiro: docs/ideias/radar-follow-up-tecnologia.md (decisões T1–T6, seção "Fase 2", "Reunião de Tecnologia", "Para a fase 3"), docs/GUIA_UI_UX.md (1–6), MARINE_GLASS.md (o editor é Marine Glass NORMAL; só o deck é "carta náutica").
+- Regras: database.rules.json › kanban.tec_dev (iguais às de tec). Teste das regras: functions/rules/__tests__/tecRules.test.js — os casos dele são o contrato de quem pode o quê.
+- Protótipo do formulário (campos, listas, métricas): docs/ideias/radar-follow-up-tecnologia.html (o editor de lá é neutro; aqui ganha os componentes da casa: .panel, .ov, chips, uiConfirm, showToast).
+- O Radar não tem "torre de Tecnologia" (MARE_SO_HERING: torre única). A entrada é uma ABA nova em #okr-tabs, ao lado de 📈 Data Studio, que só aparece para quem lê kanban/tec_dev/config (gestor ou acesso). Quem não tem acesso não vê a aba; o erro de permissão nunca vira tela de erro.
+
+Obrigatório:
+1. GRAVAÇÃO: só update multi-caminho nos filhos — relatorios/{per}/{sq}/info (o objeto info inteiro) e relatorios/{per}/{sq}/epics/{eN}. NUNCA set em relatorios/{per}/{sq}. info sempre com farol, tipo, atualizadoPor (= uid) e atualizadoEm (= Date.now()).
+2. PERÍODO NOVO: anterior = o último período FECHADO. Ao abrir uma squad num período novo, os epics do período anterior vêm AUTOMATICAMENTE, com os MESMOS ids (eN) e o mesmo plano (planoIni/planoFim) — a regra recusa plano diferente para epic que existe no anterior. Epic novo ganha o próximo eN livre.
+3. CALCULADO, NÃO DIGITADO: tendência (farol vs. período anterior; 1º período = "sem anterior") e o "ant." de previsibilidade e incidentes vêm do relatório da mesma squad no período anterior. Não há campo para digitar.
+4. ORDEM DAS DATAS no formulário (as regras não conferem): início ≤ fim no período e no epic (plano e atual). Mensagem clara no campo.
+5. TELAS DO GESTOR (gestor = kanban/tec_dev/config/gestores/{uid} ou o e-mail do Caio):
+   - squads (nome, área — as 6 áreas do plano —, ordem, ativo);
+   - pessoas: acesso (leitura) e responsáveis por squad. Responsável novo grava acesso/{uid} E editores/{sq}/{uid} NO MESMO update (a regra exige acesso). Tirar o acesso tira a edição: avise na tela.
+   - períodos: criar (rótulo, início, fim, anterior = último fechado), editar enquanto aberto.
+   Busca de pessoa pelo diretório público (kanban/usuarios_publicos), nunca kanban/usuarios.
+6. ADM (role adm no PRÓPRIO cadastro) que não é gestor vê na aba SÓ os períodos e o botão "Fechar período" (com uiConfirm: "fechado é final, ninguém edita depois"). Fechar = set em periodos/{per} com os mesmos campos + status 'fechado', fechadoPor = uid, fechadoEm = Date.now().
+7. Responsável vê só as squads dele para editar; lê todas (tem acesso).
+8. Botão "🎥 Apresentar" abre okr-apresentacao.slide.html?deck=tecnologia&amb=dev&per=<id> em aba nova (o deck é do Claude, em paralelo; até ele entrar, a página ignora o parâmetro e abre o OKR — tudo bem).
+9. Texto de pessoa só por textContent/esc(); nada de innerHTML com dado.
+
+Arquivos: okr-dev.html (+ bump: node scripts/mare-cli.js bump okr-dev) · teste novo docs/arezzo/testes/test_radar_tecnologia_editor.js · CHANGELOG.md (log --type feature, "SÓ DEV").
+Reservados por outros (não tocar): okr-apresentacao.slide.html (Claude, deck), database.rules.json; conferir o Em andamento do Quadro.
+
+Critérios de aceite:
+- PROVA DAS REGRAS (a principal): o fakefb NÃO aplica regras. O teste captura TODAS as gravações que o editor faz (window.__log / interceptar _set/_update) e REPASSA cada uma pelo rulesSim.update contra database.rules.json, como gestor, responsável, diretoria e ADM — toda gravação que a tela permite tem de passar; toda que a tela esconde tem de ser recusada. (Precedente: docs/arezzo/testes/test_monitorar_3011.js importa o rulesSim.)
+- Período novo traz os epics do anterior com os mesmos ids e plano; mudar o plano como responsável fica bloqueado na tela (e a regra recusa).
+- Responsável de A não vê edição de B; diretoria (só acesso) não vê botão de salvar; ADM só fecha; conta sem acesso não vê a aba (e nenhum erro na tela).
+- 1280 e 390 px, 3 temas (Abrolhos, Lençóis, Vice), sem rolagem lateral; capturas em docs/capturas/radar-tecnologia-editor/.
+- node scripts/checar.js e cd functions && npm test verdes.
+
+Não fazer: deploy, merge, promoção para okr.html, mexer em database.rules.json (se a regra recusar algo legítimo, PARE e relate), ler kanban/usuarios, mexer no deck.
+
+Prova: saída do teste (incluindo a tabela gravação × papel × regra) · capturas · o que NÃO verificou.
+
+Entrega: branch codex/radar-tecnologia-editor a partir de origin/main + PR (sem merge) + resumo com o que fez, a Prova, "Fronteira:" (texto de pessoa → DOM; quem grava o quê) e "Dica:" (provável sim: a aba nova).
+```
+
