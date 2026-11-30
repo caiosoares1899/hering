@@ -169,9 +169,10 @@ const sai=async (p,loc)=>{ await loc.press('Tab'); await p.waitForTimeout(250); 
     // ── ADM que também é responsável: usa a ficha da própria squad ──
     const ar=await abrir(browser,'admresp');
     await painel(ar.p).locator('details[data-k="sq:dados"] summary').click();
-    await painel(ar.p).locator('details[data-k="sq:dados"]').getByLabel('Farol',{exact:true}).selectOption('watch'); await ar.p.waitForTimeout(400);
+    await painel(ar.p).locator('details[data-k="sq:dados"]').getByLabel('Farol',{exact:true}).selectOption('block'); await ar.p.waitForTimeout(400);   // Impedido (T7): as regras no ar aceitam
     const [wa]=await validar(ar.p,'admresp',1);
-    assert.equal(wa.v['relatorios/fev/dados/info/farol'],'watch');
+    assert.equal(wa.v['relatorios/fev/dados/info/farol'],'block');
+    assert.match(await painel(ar.p).locator('details[data-k="sq:dados"] summary').textContent(),/Impedido/);
     await ar.ctx.close();
 
     // ── Conta sem acesso: sem aba ──

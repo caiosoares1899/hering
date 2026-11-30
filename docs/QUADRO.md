@@ -8,7 +8,6 @@
 
 | Agente | Branch | Arquivos | Desde |
 |---|---|---|---|
-| Claude | `claude/tec-impedido-deck` → depois `claude/tec-ficha-viva` | `database.rules.json`, `okr-apresentacao.slide.html`, `functions/rules/__tests__/tecRules.test.js`; depois `okr-dev.html` (aba Tecnologia) | 30/11/2026 |
 
 
 ## Fila
@@ -48,7 +47,6 @@ Só o Caio roda, depois do resync do clone. O agente que deixa um deploy para tr
 
 | Quem adicionou | O que mudou | Comando | Data |
 |---|---|---|---|
-| Claude | 🛰️ Tecnologia: farol **Impedido** (`block`) nas regras de `kanban/tec`/`tec_dev` (só acrescenta) — da `main`, **depois do merge** | `firebase deploy --only database --project hering-onboarding` | 30/11/2026 |
 | Antigravity | 🐙 Oceano · Polvo (`oceanoGenie` + nó fechado `kanban/genie`): ~~1) regras~~ (no ar desde 30/11, junto da fase C); **2)** 4 segredos no Secret Manager; **3)** função ([desenho](ideias/genie-oceano.md)) | `firebase functions:secrets:set DATABRICKS_HOST` (e `GENIE_SPACE_ID`, `DATABRICKS_CLIENT_ID`, `DATABRICKS_CLIENT_SECRET`) · `firebase deploy --only functions:oceanoGenie --project hering-onboarding` | 27/11/2026 |
 
 ## Backlog
