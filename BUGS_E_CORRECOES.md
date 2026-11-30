@@ -97,6 +97,12 @@ Antes de alterar código compartilhado, queries do Firebase, fluxos de autentica
   - **5 · Ilha Dinâmica (`mare-ilha-dev.js` ?v=5) ignorava `MareNotif.dndAtivo()`:** `MareIlha.notifs()` seguia expandindo o banner `.mi-aviso` por 6 s mesmo com `🔕 Não Perturbe` ligado.
   - **Observação de produto/R3 (mantida sem alterar código):** `📢 Geral` e `🌊 #oceano` não possuem `membros/{canal}` por desenho R3, então `conchaAvisoMsg` não dispara push de mensagem nova nem de `#tag seguida` nesses dois canais (alinhado ao item já escalado em `docs/QUADRO.md`).
 
+### 2026-11-30 · ♿ Radar: o "pensando…" do Agente Ágil pulsava mesmo com movimento reduzido (SÓ DEV, okr v2.157)
+
+- **O quê:** `.okr-agente-typing` usa `okrPulse` infinito e o `okr-dev.html` não tinha nenhum bloco `prefers-reduced-motion` (escalado de 09/11).
+- **Correção:** `@media (prefers-reduced-motion: reduce){ .okr-agente-typing{animation:none;} }`. Os realces curtos (`okrSecFlash`, `hlpFlash`) rodam uma vez só e ficam.
+- **Teste:** `docs/arezzo/testes/test_radar_reduced_motion.js` (reduce → `none`, sem preferência → `okrPulse`); falha no `okr.html` de prod, que ainda não tem a regra.
+
 ### 2026-11-30 · 🔒 Fase C: kanban/usuarios deixa de ser legível por toda conta Hering — nó-pai só para ADM (regras; deploy só depois do checklist)
 
 - **Antes:** o `.read` do nó-pai dava a qualquer conta Google @ciahering, em cascata, as notificações (inclusive o "{nome} marcou que não está bem hoje" da Travessia), os `fcm_tokens` e o `notif_prefs` de todo mundo (escalado de 24/11, achado na #1931).

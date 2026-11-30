@@ -23,7 +23,6 @@ Contratos prontos, na ordem. O Caio manda uma linha ("pegue o próximo da sua fi
 | Codex | R3 | 🔍 Revisão cruzada das 🏷️ Etiquetas da Concha (`etiquetas/{canal}/{uid}`: só a própria grava, membro de canal ativo; ADM só tira) — só revisar, comentar no PR | [desenho](ideias/cardume-v0-banco.md#️-etiquetas-por-pessoa-por-canal-27112026-r3) |
 | Codex | R3 | 🔍 Revisão cruzada da 🧹 limpeza da Concha (`cardumeLimpeza`: o que sai, órfãos, temático inteiro, Minhas notas fora do backup) — só revisar, comentar no PR | [contrato](ideias/cardume-v0-banco.md#etapa-6--contrato-28112026-r3) |
 | Antigravity | R3 | 🛡️ `/auditoriaseguranca` da 🧹 limpeza da Concha (apagar dado real: canal permanente/nota nunca sai, retenção mínima, backup sem notas) | [contrato](ideias/cardume-v0-banco.md#etapa-6--contrato-28112026-r3) |
-| Codex | R1 | 💡 Dica "🧭 Boas-vindas em ❓ Ajuda" no `mare-dicas-dev.js` + `quando` no `kanban-dev.html` (só quem não fez o guia; `?v=21` em 4 páginas -dev) | [contrato](ideias/onboarding-mare.md#dica--boas-vindas-em--ajuda--contrato-para-o-codex-30112026-r1) |
 
 ## Escalado
 
@@ -31,8 +30,6 @@ Contratos prontos, na ordem. O Caio manda uma linha ("pegue o próximo da sua fi
 |---|---|---|---|
 | Codex → Claude | R3 · #oceano: avisos de promoção enviados pelo perfil de sistema Agente Ágil, com publicação acionada por ADM. | [escopo](quadro/escalados.md#concha-agente-ágil-como-remetente) | 26/11/2026 |
 | Codex | 🏖️ UI/UX Férias: **UI01, UI02 e UI04 resolvidos em 16/11** (tela cheia); faltam UI03 (foco preso na 🧳), UI05 (títulos cortados na 🧳), UI06 (alvos de toque) e UI07 (fonte no tablet do Radar) — módulo é do Claude | [auditoria](FERIAS_UI_AUDITORIA_2026-11-13.md) | 13/11/2026 |
-| Claude | `okr-dev.html` sem `prefers-reduced-motion`: o `okrPulse` do "digitando…" do Agente roda com movimento reduzido | [escalados](quadro/escalados.md#radar-reduced-motion) | 09/11/2026 |
-| Claude | `test_dicas.js` desatualizado: espera 33–35 dicas no Painel, hoje são 38 (falha também na `main`); e tem caminho do Playwright/porta fixos do Linux | `docs/arezzo/testes/test_dicas.js` L133 | 13/11/2026 |
 | Antigravity | `database.rules.json`: `humor`/`humor_comp` da Travessia aceitam nota decimal (ex.: `1.5`); exigir inteiro | [escalados](quadro/escalados.md#travessia-humor-inteiro) | 11/11/2026 |
 | Codex | Radar: recalcular espaço do detalhe após #1866, reduzir vazios no rodapé e preservar Marcos; Progressos pode rolar | [escopo](quadro/escalados.md#apresentacao-sem-rolagem) | 18/11/2026 |
 | Caio | Radar: gráfico de Evolução do atingimento com a meta como linha d’água na apresentação | [escopo](quadro/escalados.md#apresentacao-linha-dagua) | 18/11/2026 |
@@ -47,13 +44,9 @@ Só o Caio roda, depois do resync do clone. O agente que deixa um deploy para tr
 
 | Quem adicionou | O que mudou | Comando | Data |
 |---|---|---|---|
+| Claude | 👤 Perfil: backup com o nó `kanban/perfis` (as regras do nó já estão no ar desde 30/11, junto da fase C; falta só a função) | `firebase deploy --only functions:backupCompletoSemanal,functions:backupGlobalDiario --project hering-onboarding` | 30/11/2026 |
 | Claude | 🧠 Conhecimento do Agente Ágil com o FAQ do Oceano de prod (👤 cartão), da promoção de 28/11 — **depois do merge** | `firebase deploy --only functions:agenteAgilMencao,functions:agenteAgilMencaoDados,functions:agenteAgilIntake,functions:agenteAgilAnalisePO,functions:okrAgenteChat --project hering-onboarding` | 28/11/2026 |
-| Antigravity | 🐙 Oceano · Polvo (`oceanoGenie` + nó fechado `kanban/genie`): **1)** regras **antes do merge** a partir de `antigravity/oceano-genie`; **2)** 4 segredos no Secret Manager; **3)** função após o merge ([desenho](ideias/genie-oceano.md)) | `firebase deploy --only database --project hering-onboarding` · `firebase functions:secrets:set DATABRICKS_HOST` (e `GENIE_SPACE_ID`, `DATABRICKS_CLIENT_ID`, `DATABRICKS_CLIENT_SECRET`) · `firebase deploy --only functions:oceanoGenie --project hering-onboarding` | 27/11/2026 |
-| Claude | 🏷️ Concha: regra das Etiquetas (`etiquetas/{canal}/{uid}`) — **antes do merge**, a partir da branch `claude/concha-etiquetas` | `firebase deploy --only database --project hering-onboarding` | 27/11/2026 |
-| Claude | ⭐ Concha: regras dos Favoritos (`fav_tags/{uid}`, `fav_msgs/{uid}`; só a dona) — **antes do merge**, a partir da branch `claude/concha-favoritos` | `firebase deploy --only database --project hering-onboarding` | 27/11/2026 |
-| Claude | 👤 Perfil da pessoa: nó `kanban/perfis/{uid}` (só a Hering lê, só a dona grava) — **antes do merge**, a partir da branch `claude/perfil-cartao` (já traz as regras da `main`); depois o backup passa a guardar `perfis` | `firebase deploy --only database --project hering-onboarding` e, após o merge, `firebase deploy --only functions:backupCompletoSemanal,functions:backupGlobalDiario --project hering-onboarding` | 26/11/2026 |
-| Antigravity | 📢 Concha: regras dos canais permanentes `geral` e `oceano` (leitura para toda conta Hering; escrita exclusiva de ADM) — **antes do merge**, a partir da branch `antigravity/concha-canais-gerais` | `firebase deploy --only database --project hering-onboarding` | 26/11/2026 |
-| Claude | 📝 Concha: regras das Minhas notas (canal `eu-{uid}` só da dona; nó `notas/{uid}`) — **antes do merge**, a partir da branch `claude/concha-minhas-notas` | `firebase deploy --only database --project hering-onboarding` | 26/11/2026 |
+| Antigravity | 🐙 Oceano · Polvo (`oceanoGenie` + nó fechado `kanban/genie`): ~~1) regras~~ (no ar desde 30/11, junto da fase C); **2)** 4 segredos no Secret Manager; **3)** função ([desenho](ideias/genie-oceano.md)) | `firebase functions:secrets:set DATABRICKS_HOST` (e `GENIE_SPACE_ID`, `DATABRICKS_CLIENT_ID`, `DATABRICKS_CLIENT_SECRET`) · `firebase deploy --only functions:oceanoGenie --project hering-onboarding` | 27/11/2026 |
 | Claude | 🛟 Restaurar comentários sem reativar o Agente Ágil e alarmes de ADM também por `adm_emails` (#1874) | `firebase deploy --only functions:backupCompletoApi,functions:backupVigia,functions:vtexStatus,functions:githubStatus,functions:firebaseStatus --project hering-onboarding` | 19/11/2026 |
 
 ## Backlog

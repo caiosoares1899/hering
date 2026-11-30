@@ -1,14 +1,20 @@
 // 💡 Dicas (mini popups) — mare-dicas(-dev).js em Radar (okr-dev), Maré (kanban-dev) e Oceano (oceano-dev). SUFIXO=-dev (padrão) ou '' pra testar a prod.
-const { chromium } = require('/opt/node22/lib/node_modules/playwright'); const fake=require('./fakefb.js');
+// Roda no Linux (caminhos /opt do ambiente antigo) e no Mac (~/hering-tools). PLAYWRIGHT_MODULE, CHROME e BASE_URL sobrescrevem.
+// Rodar: python3 -m http.server 8941 --directory . (na raiz) e `node docs/arezzo/testes/test_dicas.js`.
+const fs=require('fs'), path=require('path'), home=require('os').homedir();
+const PW_LINUX='/opt/node22/lib/node_modules/playwright', CHROME_LINUX='/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || (fs.existsSync(PW_LINUX) ? PW_LINUX : path.join(home,'hering-tools/playwright/node_modules/playwright'))); const fake=require('./fakefb.js');
+const CHROME = process.env.CHROME || (fs.existsSync(CHROME_LINUX) ? CHROME_LINUX : (()=>{ const cr=path.join(home,'hering-tools/chrome'); return path.join(cr, fs.readdirSync(cr).find(n=>n.startsWith('mac_arm-')), 'chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing'); })());
+const BASE = process.env.BASE_URL || 'http://localhost:8941';
 const SUF = process.env.SUFIXO===undefined ? '-dev' : process.env.SUFIXO;
 const U=(uid,n,email)=>({uid,email:email||uid+'@ciahering.com.br',displayName:n,photoURL:'',providerData:[{providerId:'google.com'}]});
 const mk=(id,t,o)=>({id,titulo:t,areaId:'geral',trimestres:['2026-Q4'],responsaveis:['ana'],tagIds:[],history:[],indicadores:[],progressos:[],proximosPassos:[],riscos:[],planosAcao:[],descricao:'',torre:'digital',...o});
 const base=(extra)=>({kanban:Object.assign({okr:{objetivos:{d1:mk('d1','Fidelidade',{ordem:0}),d2:mk('d2','Checkout',{ordem:1})},marcos:{},tags:{},reuniao_notas:{},snapshots:{}},
   usuarios:{ana:{uid:'ana',nome:'Ana ADM',email:'ana@ciahering.com.br',inscrito:true,init:'AA',role:'adm',squads:{dev:true}}},usuarios_publicos:{ana:{uid:'ana',nome:'Ana ADM',init:'AA'}},config:{adm_emails:['ana@ciahering.com.br']},
   squads_meta:{dev:{label:'Dev',emoji:'💻',color:'#1de9b6'}}},extra||{})});
-(async()=>{ const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome',args:['--no-sandbox']}); let ok=true; const t=(n,c,d)=>{ if(!c) ok=false; console.log((c?'✅ ':'❌ ')+n+(c?'':' → '+JSON.stringify(d).slice(0,300))); };
+(async()=>{ const b=await chromium.launch({executablePath:CHROME,args:['--no-sandbox']}); let ok=true; const t=(n,c,d)=>{ if(!c) ok=false; console.log((c?'✅ ':'❌ ')+n+(c?'':' → '+JSON.stringify(d).slice(0,300))); };
  const abrir=async(page,seedX,w,h,qs)=>{ const ctx=await b.newContext({viewport:{width:w||1280,height:h||800}}); await fake.install(ctx,seedX||base()); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message)); p.on('dialog',d=>d.accept());
-   await p.goto('http://localhost:8941/'+page+SUF+'.html'+(qs||'')); await p.waitForFunction(()=>!!window.__authCb); await p.evaluate(x=>window.__authCb(x),U('ana','Ana ADM')); await p.waitForTimeout(1800); return {ctx,p,errs}; };
+   await p.goto(BASE+'/'+page+SUF+'.html'+(qs||'')); await p.waitForFunction(()=>!!window.__authCb); await p.evaluate(x=>window.__authCb(x),U('ana','Ana ADM')); await p.waitForTimeout(1800); return {ctx,p,errs}; };
  const dica=p=>p.evaluate(()=>{ const e=document.getElementById('mare-dica'); return e?{t:e.querySelector('.mdica-t').textContent, mais:!!e.querySelector('[data-a=mais]'), titulo:e.querySelector('.mdica-h b').textContent}:null; });
  const estado=p=>p.evaluate(()=>window.MareDicas._estado());
 
@@ -55,7 +61,7 @@ const base=(extra)=>({kanban:Object.assign({okr:{objetivos:{d1:mk('d1','Fidelida
 
  // visualizador externo: sem Firebase, só localStorage
  { const ctx=await b.newContext({viewport:{width:1280,height:800}}); await fake.install(ctx,(()=>{ const sx=base(); sx.kanban.painel_viewers={'ext@gmail,com':true}; return sx; })()); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
-   await p.goto('http://localhost:8941/okr'+SUF+'.html'); await p.waitForFunction(()=>!!window.__authCb); await p.evaluate(x=>window.__authCb(x),U('ext','Externo','ext@gmail.com')); await p.waitForTimeout(6800);
+   await p.goto(BASE+'/okr'+SUF+'.html'); await p.waitForFunction(()=>!!window.__authCb); await p.evaluate(x=>window.__authCb(x),U('ext','Externo','ext@gmail.com')); await p.waitForTimeout(6800);
    const e=await estado(p); t('Radar (externo): não quebra e guarda só no aparelho (sem erro de JS)', !errs.length && e.app==='radar', {errs,e}); await ctx.close(); }
 
  // ── OCEANO ──
@@ -87,7 +93,7 @@ const base=(extra)=>({kanban:Object.assign({okr:{objetivos:{d1:mk('d1','Fidelida
  // (1) visualizador externo só acompanha: nunca recebe dica que manda editar/criar
  { const sx=base(); sx.kanban.painel_viewers={'ext@gmail,com':true};
    const ctx=await b.newContext({viewport:{width:1280,height:800}}); await fake.install(ctx,sx); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
-   await p.goto('http://localhost:8941/okr'+SUF+'.html?torre=digital'); await p.waitForFunction(()=>!!window.__authCb); await p.evaluate(x=>window.__authCb(x),U('ext','Externo','ext@gmail.com')); await p.waitForTimeout(6800);
+   await p.goto(BASE+'/okr'+SUF+'.html?torre=digital'); await p.waitForFunction(()=>!!window.__authCb); await p.evaluate(x=>window.__authCb(x),U('ext','Externo','ext@gmail.com')); await p.waitForTimeout(6800);
    const d=await dica(p); t('Externo (só leitura): a dica de entrada NÃO manda editar — é a da Apresentação', d && /Apresenta/.test(d.t) && !/Atualize|Converse|registrar|botão direito/i.test(d.t), d);
    const ed=await p.evaluate(()=>{ const c=MareDicas.catalogo().radar.dicas; return {edita:c.filter(x=>x.edita).map(x=>x.id)}; });
    t('Externo: as dicas de edição existem no catálogo (flag edita) e continuam pros demais', ed.edita.length===6 || ed.edita.length===7, ed);
@@ -97,8 +103,8 @@ const base=(extra)=>({kanban:Object.assign({okr:{objetivos:{d1:mk('d1','Fidelida
  // (2) Oceano: com um produto aberto aqui dentro, a dica de entrada do lobby NÃO cobre o produto
  { const sx=base({notif_feed:{}}); const ctx=await b.newContext({viewport:{width:1280,height:800}}); await fake.install(ctx,sx);
    await ctx.addInitScript(()=>{ try{ localStorage.setItem('oceano_prefs', JSON.stringify({abrir:'aqui'})); }catch(e){} });
-   const p=await ctx.newPage(); await p.goto('http://localhost:8941/oceano'+SUF+'.html'); await p.waitForFunction(()=>!!window.__authCb); await p.evaluate(x=>window.__authCb(x),U('ana','Ana ADM')); await p.waitForTimeout(1500);
-   await p.click('#tiles .tile-main[data-app="okr"]'); await p.waitForTimeout(500);
+   const p=await ctx.newPage(); await p.goto(BASE+'/oceano'+SUF+'.html'); await p.waitForFunction(()=>!!window.__authCb); await p.evaluate(x=>window.__authCb(x),U('ana','Ana ADM')); await p.waitForTimeout(1500);
+   await p.click('#rail-apps [data-rail="okr"]');   // desde o menu lateral 🧭 (Oceano v2.11+) os apps abrem por ele; o cartão da home não está visível no boot await p.waitForTimeout(500);
    await p.evaluate(()=>{ MareDicas.reiniciar(); MareDicas.gatilho('boot'); }); await p.waitForTimeout(2300);
    t('Oceano: com o Radar aberto aqui dentro a dica de entrada do lobby não aparece', (await dica(p))===null, await dica(p));
    await p.evaluate(()=>{ document.getElementById('host').classList.remove('on'); MareDicas.reiniciar(); MareDicas.gatilho('boot'); }); await p.waitForTimeout(2300);

@@ -1489,6 +1489,8 @@ body:has(#okr-help-ov.open) .version{display:none;}   /* o rótulo de versão (z
 .okr-agente-list{flex:1;min-height:0;overflow-y:auto;padding:8px 14px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
 .okr-agente-typing{font-size:11px;color:var(--txt3);padding:6px 2px;animation:okrPulse 1.2s ease-in-out infinite;}
 @keyframes okrPulse{50%{opacity:.35;}}
+/* Movimento reduzido (escalado de 09/11): o "pensando…" do Agente fica parado. Os realces curtos (okrSecFlash, hlpFlash) rodam uma vez só e ficam. */
+@media (prefers-reduced-motion: reduce){ .okr-agente-typing{animation:none;} }
 .okr-agente-ex{display:flex;gap:6px;padding:6px 14px 2px;overflow-x:auto;flex-shrink:0;scrollbar-width:none;}
 .okr-agente-ex::-webkit-scrollbar{display:none;}
 .okr-agente-ex[hidden]{display:none;}
@@ -2119,7 +2121,7 @@ window.MARE_SO_HERING = true;
   </div>
 </div>
 
-<div class="version">v2.156 · okr-dev</div>
+<div class="version">v2.157 · okr-dev</div>
 
 <!-- FIREBASE SDK -->
 <script type="module">
