@@ -143,7 +143,8 @@
     const ids = new Set(lista.filter(n => n && n.id).map(chave));
     if(vistos === null){ vistos = ids; return; }
     const recente = n => { const t = typeof n.ts === 'number' ? n.ts : Date.parse(n.ts || ''); return !isNaN(t) && t >= desde - 5000; };   // a lista chega aos poucos: só é "nova" a que chegou depois de abrir a página
-    const novo = lista.find(n => n && n.id && !vistos.has(chave(n)) && n.unread && recente(n) && !(cfg.silenciar && cfg.silenciar(n)));
+    const dnd = !!(window.MareNotif && window.MareNotif.dndAtivo && window.MareNotif.dndAtivo());
+    const novo = dnd ? null : lista.find(n => n && n.id && !vistos.has(chave(n)) && n.unread && recente(n) && !(cfg.silenciar && cfg.silenciar(n)));
     vistos = ids;
     if(!novo) return;
     const t = String(novo.title || 'Notificação nova').slice(0, 80), s = String(novo.sub || '').slice(0, 80);
@@ -187,5 +188,5 @@
     if(raiz) raiz.remove(); raiz = pil = painel = bSino = null;
   }
 
-  window.MareIlha = { pilula: () => pil, iniciar, parar, notifs, botaoSino: () => bSino, aberta: () => aberta, _estado: () => ({ timers: timers.length, aviso: !!aviso, aberta }) };
+  window.MareIlha = { pilula: () => pil, iniciar, parar, notifs, botaoSino: () => bSino, aberta: () => aberta, avisoAtivo: () => !!aviso, _estado: () => ({ timers: timers.length, aviso: !!aviso, aberta }) };
 })();

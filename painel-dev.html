@@ -3244,7 +3244,7 @@ window.MARE_LOGIN_PELO_OCEANO = true;
   </form>
 </aside>
 
-<div class="version">v5.137 · painel-dev</div>
+<div class="version">v5.138 · painel-dev</div>
 
 <script>
 // ═══ 🤖 Agente Ágil no Painel — gaveta de conversa (docs/AGENTE_AGIL_PAINEL.md) ═══
@@ -8269,7 +8269,7 @@ function loadPainelNotifs(){
     // chave por cima) -- mesmo padrão aqui: chave real sempre vence.
     const notifs = Object.entries(val).filter(([,n])=>n && (!window.MareNotif || MareNotif.viva(n))).map(([nid,n])=>({   // mesmo TTL do sino do kanban/OKR
       _kind:'notif', id:nid, noTTLDelete:!!n.noTTLDelete, title:n.title||'', sub:n.sub||'', cardId:n.cardId||'',
-      ts:n.ts||'', read:!!n.read, squad:n.squad||'', type:n.type||'', link:n.link||'', okrObjId:n.okrObjId||'', okrEventoId:n.okrEventoId||'', okrEventoData:n.okrEventoData||'', cal:n.cal||'', onde:n.onde||'',
+      ts:n.ts||'', read:!!n.read, squad:n.squad||'', type:n.type||'', link:n.link||'', okrObjId:n.okrObjId||'', okrEventoId:n.okrEventoId||'', okrEventoData:n.okrEventoData||'', cal:n.cal||'', onde:n.onde||'', cardumeRef:n.cardumeRef||'', dev:n.dev,
     }));
     _mergePainelNotifs('notif', notifs);
   });
@@ -8398,25 +8398,27 @@ function renderPainelNotifs(){
     // Notificações do OKR (okr_*) não têm card nem aba: levam à página do OKR (Objetivo / Central do Agente / Anotações) — mesmo mapa do openNotif() do kanban.
     const _okrAlvo = n._kind==='feed' ? '' : String(n.type||'').startsWith('okr_') ? (n.type==='okr_agente' ? 'chat' : (n.type==='okr_mencao' ? 'notas' : n.okrObjId)) : '';
     const openAttr = n._kind==='feed'
-      ? `onclick="MareNotif.abrirFeed(${jsq(n.id)});togglePainelNotif(event);" style="cursor:pointer;"`
+      ? `onclick="MareNotif.abrirFeed(${jsq(n.id)});togglePainelNotif(event);"`
       : n.okrEventoId
-      ? `onclick="_markOnePainelNotifRead(${jsq(n.id)});MareNotif.abrirPagina(OKR_PAGE+'?evento='+encodeURIComponent(${jsq(n.okrEventoId)})+'&data='+encodeURIComponent(${jsq(n.okrEventoData||'')}));" style="cursor:pointer;"`
+      ? `onclick="_markOnePainelNotifRead(${jsq(n.id)});MareNotif.abrirPagina(OKR_PAGE+'?evento='+encodeURIComponent(${jsq(n.okrEventoId)})+'&data='+encodeURIComponent(${jsq(n.okrEventoData||'')}));"`
       : _okrAlvo
-      ? `onclick="_markOnePainelNotifRead(${jsq(n.id)});MareNotif.abrirPagina(OKR_PAGE+'?okr='+encodeURIComponent(${jsq(_okrAlvo)}));" style="cursor:pointer;"`
+      ? `onclick="_markOnePainelNotifRead(${jsq(n.id)});MareNotif.abrirPagina(OKR_PAGE+'?okr='+encodeURIComponent(${jsq(_okrAlvo)}));"`
+      : (n.type==='cardume_mencao' || n.type==='cardume_reacao')
+      ? (()=>{ const _cu = window.MareNotif && MareNotif.urlPessoal({type:n.type, cardumeRef:n.cardumeRef||'', dev:n.dev}); return _cu && _cu.url ? `onclick="_markOnePainelNotifRead(${jsq(n.id)});MareNotif.abrirPagina(${jsq(_cu.url)});"` : ''; })()
       : n.type==='gantt_pedido'   // 📣 pedido de atualização: abre o Maré no 📤 daquele calendário
-      ? `onclick="_markOnePainelNotifRead(${jsq(n.id)});MareNotif.abrirPagina(MareNotif.urlPessoal({type:'gantt_pedido',cal:${jsq(n.cal||'')}}).url);" style="cursor:pointer;"`
+      ? `onclick="_markOnePainelNotifRead(${jsq(n.id)});MareNotif.abrirPagina(MareNotif.urlPessoal({type:'gantt_pedido',cal:${jsq(n.cal||'')}}).url);"`
       : n.type==='gantt_cal'   // 🔔 calendário do Gantt atualizado: abre o Gantt naquele calendário (Maré ou Radar, onde a pessoa se inscreveu)
-      ? `onclick="_markOnePainelNotifRead(${jsq(n.id)});MareNotif.abrirPagina(MareNotif.urlPessoal({type:'gantt_cal',cal:${jsq(n.cal||'')},onde:${jsq(n.onde||'')}}).url);" style="cursor:pointer;"`
+      ? `onclick="_markOnePainelNotifRead(${jsq(n.id)});MareNotif.abrirPagina(MareNotif.urlPessoal({type:'gantt_cal',cal:${jsq(n.cal||'')},onde:${jsq(n.onde||'')}}).url);"`
       : n.type==='escala'
-      ? `onclick="_markOnePainelNotifRead(${jsq(n.id)});MareNotif.abrirPagina('escala-dev.html?visao=squad&squad='+encodeURIComponent(${jsq(n.squad||'')})+'&semana='+encodeURIComponent(${jsq(n.okrObjId||'')}));" style="cursor:pointer;"`
+      ? `onclick="_markOnePainelNotifRead(${jsq(n.id)});MareNotif.abrirPagina('escala-dev.html?visao=squad&squad='+encodeURIComponent(${jsq(n.squad||'')})+'&semana='+encodeURIComponent(${jsq(n.okrObjId||'')}));"`
       : n.type==='meta_lembrete'
-      ? `onclick="_markOnePainelNotifRead(${jsq(n.id)});${n.okrObjId==='digital'?`swPtab('dados');togglePainelNotif(event);`:`MareNotif.abrirPagina('kanban-dev.html?squad='+encodeURIComponent(${jsq(n.squad||'')})+'&dados=squad');`}" style="cursor:pointer;"`   // 🐟 lembrete de meta: Digital → aba Dados daqui; squad → aba Dados do Maré
+      ? `onclick="_markOnePainelNotifRead(${jsq(n.id)});${n.okrObjId==='digital'?`swPtab('dados');togglePainelNotif(event);`:`MareNotif.abrirPagina('kanban-dev.html?squad='+encodeURIComponent(${jsq(n.squad||'')})+'&dados=squad');`}"`   // 🐟 lembrete de meta: Digital → aba Dados daqui; squad → aba Dados do Maré
       : (n.type==='github_incidente' || n.type==='github_monitor_falhou' || n.type==='firebase_incidente' || n.type==='firebase_monitor_falhou' || n.type==='backup_falhou')
-      ? `onclick="_markOnePainelNotifRead(${jsq(n.id)});swPtab('status');togglePainelNotif(event);" style="cursor:pointer;"`
+      ? `onclick="_markOnePainelNotifRead(${jsq(n.id)});swPtab('status');togglePainelNotif(event);"`
       : n.link
-      ? `onclick="${n._kind==='notif'?`_markOnePainelNotifRead(${jsq(n.id)});`:''}swPtab(${jsq(n.link)});togglePainelNotif(event);" style="cursor:pointer;"`
-      : (n.cardId && n.squad) ? (()=>{ const _cardUrl='kanban-dev.html?squad='+encodeURIComponent(n.squad)+'&opencard='+encodeURIComponent(n.cardId); return `onclick="${n._kind==='notif'?`_markOnePainelNotifRead(${jsq(n.id)});`:''}window.open(${jsq(_cardUrl)},'_blank')" style="cursor:pointer;"`; })() : '';
-    return `<div ${openAttr} style="padding:9px 11px;border-radius:9px;margin-bottom:5px;background:rgba(var(--slate-rgb),.4);border:1px solid var(--glass-b);display:flex;gap:8px;align-items:flex-start;${n.cardId?'cursor:pointer;':''}" ${n.cardId?'onmouseover="this.style.background=\'rgba(56,182,255,.1)\'" onmouseout="this.style.background=\'rgba(var(--slate-rgb),.4)\'"':''}>
+      ? `onclick="${n._kind==='notif'?`_markOnePainelNotifRead(${jsq(n.id)});`:''}swPtab(${jsq(n.link)});togglePainelNotif(event);"`
+      : (n.cardId && n.squad) ? (()=>{ const _cardUrl='kanban-dev.html?squad='+encodeURIComponent(n.squad)+'&opencard='+encodeURIComponent(n.cardId); return `onclick="${n._kind==='notif'?`_markOnePainelNotifRead(${jsq(n.id)});`:''}window.open(${jsq(_cardUrl)},'_blank')"`; })() : '';
+    return `<div ${openAttr} style="padding:9px 11px;border-radius:9px;margin-bottom:5px;background:rgba(var(--slate-rgb),.4);border:1px solid var(--glass-b);display:flex;gap:8px;align-items:flex-start;${openAttr?'cursor:pointer;':''}" ${openAttr?'onmouseover="this.style.background=\'rgba(56,182,255,.1)\'" onmouseout="this.style.background=\'rgba(var(--slate-rgb),.4)\'"':''}>
       <span style="font-size:13px;flex-shrink:0;">${icon}</span>
       <div style="flex:1;min-width:0;">
         <div style="font-size:11px;color:var(--txt);line-height:1.4;">${esc(n.title)}</div>
