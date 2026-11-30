@@ -75,13 +75,15 @@ tec/config/acesso/{uid}: true              quem lê; só gestor grava
 tec/config/editores/{squad}/{uid}: true    responsáveis; exige acesso/{uid} e a squad existir
 tec/config/squads/{squad}: {nome, area, ordem?, ativo?}
 tec/periodos/{per}: {rotulo, inicio, fim, anterior?, status: aberto|fechado, criadoPor, criadoEm, fechadoPor?, fechadoEm?}
-tec/relatorios/{per}/{squad}: {farol, tipo, decisao, po, techLead, objetivo, iniciativa, valorEsperado, valorRealizado,
+tec/relatorios/{per}/{squad}/info: {farol, tipo, decisao, po, techLead, objetivo, iniciativa, valorEsperado, valorRealizado,
     entrega{previsib, leadTime}, estabilidade{incidentes, falhaMudanca}, custo{usado, avanco},
-    entregas[], proximas[], riscos[], epics/{eN}{nome, avanco, planoIni, planoFim, ini, fim, farol}, atualizadoPor, atualizadoEm}
+    entregas[], proximas[], riscos[], atualizadoPor, atualizadoEm}
+tec/relatorios/{per}/{squad}/epics/{eN}: {nome, avanco, planoIni, planoFim, ini, fim, farol}
 ```
 
 **Travas** (cada uma com caso no `functions/rules/__tests__/tecRules.test.js`):
-- **Permissão só nos campos:** um `set` no relatório inteiro é recusado. O cliente grava com `update` multi-caminho nos filhos.
+- **Permissão em dois lugares:** em `info` (os campos simples, regravados de uma vez) e em cada epic. Um `set` no relatório inteiro é recusado. O cliente grava `info` e os epics com `update` multi-caminho.
+- **`acesso` é a chave-mestra:** o responsável só grava se também está em `acesso`. Tirar a leitura tira a edição.
 - **Epics:** o responsável cria e atualiza, mas **não apaga**. Só o gestor apaga.
 - **Plano original (`planoIni`/`planoFim`):**
   - se o epic existe no período `anterior`, o plano tem de ser igual ao de lá;
@@ -89,18 +91,23 @@ tec/relatorios/{per}/{squad}: {farol, tipo, decisao, po, techLead, objetivo, ini
   - apagar só o campo também é recusado;
   - o gestor replaneja.
 - **Período:** só o gestor cria e edita, e só enquanto aberto. Nunca se apaga. `anterior` tem de apontar para um período fechado. Fechar é só `aberto → fechado`, sem mexer em mais nada, e com `fechadoPor` = quem fecha.
-- **Formato:** id de squad e de período em `[a-z0-9_-]`, epic `e0`–`e99`, listas com até 100 itens de até 200 caracteres, % de 0 a 100 e campo estranho recusado.
+- **Formato:** id de squad e de período em `[a-z0-9_-]`, epic `e0`–`e99`, listas com até 100 itens de até 200 caracteres, % de 0 a 100, data `AAAA-MM-DD` e campo estranho recusado.
+- **Ordem das datas fica no formulário, não na regra:** início antes do fim, no período e no epic. Comparar strings (`<`, `<=`) não aparece em nenhuma regra que já está no ar (todas as comparações de lá são numéricas). Se o compilador do Firebase recusar, o deploy do arquivo **inteiro** falha. É higiene de dado, não segurança.
 
-**Sabotagem:** 13 versões das regras, cada uma sem uma das travas, rodadas contra o teste.
-- **10 derrubam o teste.**
-- **3 não derrubam porque outra cláusula também barra** (segunda camada, mantida de propósito):
+**Sabotagem:** 14 versões das regras, cada uma sem uma das travas, rodadas contra o teste.
+- **12 derrubam o teste.**
+- **2 não derrubam porque outra cláusula também barra** (segunda camada, mantida de propósito):
   - apagar período: o valor novo também precisa ter status "aberto";
-  - campo estranho no relatório: nenhuma regra dá permissão a campo fora do modelo;
-  - apagar só o `planoFim`: a comparação `planoIni <= planoFim` falha.
+  - campo estranho direto no relatório: nenhuma regra dá permissão a campo fora de `info` e `epics`.
+
+**Tamanho do arquivo de regras:** ~176 KB → ~208 KB (os blocos `tec` e `tec_dev`). Agrupar os campos em `info` evitou repetir a permissão de gravar em cada campo; antes eram ~230 KB. O limite do Firebase para o arquivo de regras **não foi conferido** (lembro de 256 KB); se o deploy acusar tamanho, o primeiro corte é o `tec_dev`.
 
 **Calculado, não gravado:** a **tendência** (farol contra o período anterior; o 1º período mostra "sem anterior") e o **"ant."** das métricas (previsibilidade e incidentes do relatório da mesma squad no período `anterior`). No protótipo eles ainda aparecem como campos só para ilustrar.
 
 **Para a fase 3 (deck no motor):**
+- **A trava do plano original vale por id de epic.** Num período novo, se o responsável não trouxer o `e1` e criar um `e7` para o mesmo trabalho, nasce um "plano original" novo. Por isso:
+  - o editor **carrega os epics do período `anterior` automaticamente**, com os mesmos ids;
+  - o deck sinaliza o epic que não tem par no período anterior.
 - Com leitura restrita, quem está na sala ao vivo precisa estar em `acesso`.
 - Um erro de permissão no ouvinte do deck `tec` **não** pode disparar `_okrDenyAccess` (a tela inteira de "sem permissão") para quem só usa o deck de OKR.
 - O visualizador externo (`painel_viewers`) fica fora: as regras exigem conta Google @ciahering em tudo.

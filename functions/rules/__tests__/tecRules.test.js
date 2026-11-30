@@ -41,8 +41,8 @@ const base = no => ({ kanban: {
       p2: per({ anterior: 'p1' }),
     },
     relatorios: {
-      p1: { retailsync: { farol: 'ok', epics: { e1: epic({ planoFim: '2027-02-20' }) } } },
-      p2: { retailsync: { farol: 'watch', epics: { e1: epic({ planoFim: '2027-02-20' }), e2: epic({ nome: 'Testes Mono', planoIni: '2027-01-11', planoFim: '2027-02-05', ini: '2027-01-11', fim: '2027-02-05', farol: 'ok' }) } } },
+      p1: { retailsync: { info: { farol: 'ok', tipo: 'Grow' }, epics: { e1: epic({ planoFim: '2027-02-20' }) } } },
+      p2: { retailsync: { info: { farol: 'watch', tipo: 'Grow' }, epics: { e1: epic({ planoFim: '2027-02-20' }), e2: epic({ nome: 'Testes Mono', planoIni: '2027-01-11', planoFim: '2027-02-05', ini: '2027-01-11', fim: '2027-02-05', farol: 'ok' }) } } },
     },
   },
 } });
@@ -66,31 +66,35 @@ for (const no of ['tec', 'tec_dev']) {
 
   test(`[${no}] edição: responsável só na própria squad; gestor em todas; ADM e comum, não`, () => {
     reset();
-    assert.equal(up(A.pri, { 'relatorios/p2/retailsync/farol': 'risk', 'relatorios/p2/retailsync/atualizadoPor': 'pri', 'relatorios/p2/retailsync/atualizadoEm': Date.now() }), true, 'Pri no RetailSync');
-    assert.equal(grava('relatorios/p2/b2b/farol', A.pri, 'risk'), false, 'Pri NÃO edita o B2B');
-    assert.equal(grava('relatorios/p2/b2b/farol', A.dani, 'risk'), true, 'Dani edita o B2B');
-    assert.equal(grava('relatorios/p2/b2b/farol', A.rafa, 'ok'), true, 'gestor (lista) edita qualquer squad');
-    assert.equal(grava('relatorios/p2/b2b/farol', A.caio, 'ok'), true, 'gestor (semente pelo e-mail)');
-    assert.equal(grava('relatorios/p2/b2b/farol', A.adm, 'ok'), false, 'ADM fora da lista NÃO edita relatório');
-    assert.equal(grava('relatorios/p2/b2b/farol', A.dir, 'ok'), false, 'diretoria só lê');
-    assert.equal(grava('relatorios/p2/b2b/farol', A.ze, 'ok'), false);
-    assert.equal(grava('relatorios/p2/retailsync/farol', A.senha, 'ok'), false, 'uid da Pri sem login Google');
-    assert.equal(grava('relatorios/p2/fantasma/farol', A.rafa, 'ok'), false, 'squad que não existe na config');
-    assert.equal(grava('relatorios/p2/retailsync/atualizadoPor', A.pri, 'outra'), false, 'atualizadoPor é sempre quem grava');
+    assert.equal(up(A.pri, { 'relatorios/p2/retailsync/info/farol': 'risk', 'relatorios/p2/retailsync/info/atualizadoPor': 'pri', 'relatorios/p2/retailsync/info/atualizadoEm': Date.now() }), true, 'Pri no RetailSync');
+    assert.equal(grava('relatorios/p2/b2b/info/farol', A.pri, 'risk'), false, 'Pri NÃO edita o B2B');
+    assert.equal(grava('relatorios/p2/b2b/info', A.dani, { farol: 'risk', tipo: 'Grow', atualizadoPor: 'dani', atualizadoEm: Date.now() }), true, 'Dani cria/edita o B2B');
+    assert.equal(grava('relatorios/p2/b2b/info', A.dani, { tipo: 'Grow' }), false, 'info sem farol');
+    assert.equal(grava('relatorios/p2/b2b/info', A.rafa, { farol: 'ok', tipo: 'Run' }), true, 'gestor (lista) edita qualquer squad');
+    assert.equal(grava('relatorios/p2/b2b/info', A.caio, { farol: 'ok', tipo: 'Run' }), true, 'gestor (semente pelo e-mail)');
+    assert.equal(grava('relatorios/p2/b2b/info/farol', A.adm, 'ok'), false, 'ADM fora da lista NÃO edita relatório');
+    assert.equal(grava('relatorios/p2/b2b/info/farol', A.dir, 'ok'), false, 'diretoria só lê');
+    assert.equal(grava('relatorios/p2/b2b/info/farol', A.ze, 'ok'), false);
+    assert.equal(grava('relatorios/p2/retailsync/info/farol', A.senha, 'ok'), false, 'uid da Pri sem login Google');
+    assert.equal(grava('relatorios/p2/fantasma/info/farol', A.rafa, 'ok'), false, 'squad que não existe na config');
+    assert.equal(grava('relatorios/p2/retailsync/info/atualizadoPor', A.pri, 'outra'), false, 'atualizadoPor é sempre quem grava');
+    delete DB.kanban[no].config.acesso.pri;
+    assert.equal(grava('relatorios/p2/retailsync/info/farol', A.pri, 'ok'), false, 'tirar o acesso de leitura tira também a edição (acesso é a chave-mestra)');
   });
 
   test(`[${no}] o relatório inteiro não se troca de uma vez (só campo a campo) e não aceita campo estranho`, () => {
     reset();
     assert.equal(check(RULES, DB, 'write', `${B}/relatorios/p2/retailsync`, A.pri, { farol: 'ok' }), false, 'set no relatório inteiro (apagaria os epics)');
     assert.equal(check(RULES, DB, 'write', `${B}/relatorios/p2/retailsync`, A.pri, null), false, 'apagar o relatório');
-    assert.equal(up(A.pri, { 'relatorios/p2/retailsync/xss': '<b>' }), false, 'campo fora do modelo');
-    assert.equal(grava('relatorios/p2/retailsync/farol', A.pri, 'verde'), false, 'farol fora da lista');
-    assert.equal(grava('relatorios/p2/retailsync/decisao', A.pri, 'x'.repeat(201)), false, 'texto longo demais');
-    assert.equal(grava('relatorios/p2/retailsync/custo', A.pri, { usado: 64, avanco: 55 }), true, 'métrica estruturada');
-    assert.equal(grava('relatorios/p2/retailsync/custo', A.pri, { usado: 64, avanco: 55, anterior: 70 }), false, '"anterior" não se digita (é calculado do período anterior)');
-    assert.equal(grava('relatorios/p2/retailsync/entrega', A.pri, { previsib: 120, leadTime: 6 }), false, '% acima de 100');
-    assert.equal(grava('relatorios/p2/retailsync/riscos', A.pri, { 0: 'Backup depende de outro time' }), true);
-    assert.equal(grava('relatorios/p2/retailsync/riscos', A.pri, { 100: 'demais' }), false, 'lista com mais de 100 itens');
+    assert.equal(up(A.pri, { 'relatorios/p2/retailsync/xss': '<b>' }), false, 'campo fora do modelo (no relatório)');
+    assert.equal(up(A.pri, { 'relatorios/p2/retailsync/info/xss': '<b>' }), false, 'campo fora do modelo (em info)');
+    assert.equal(grava('relatorios/p2/retailsync/info/farol', A.pri, 'verde'), false, 'farol fora da lista');
+    assert.equal(grava('relatorios/p2/retailsync/info/decisao', A.pri, 'x'.repeat(201)), false, 'texto longo demais');
+    assert.equal(grava('relatorios/p2/retailsync/info/custo', A.pri, { usado: 64, avanco: 55 }), true, 'métrica estruturada');
+    assert.equal(grava('relatorios/p2/retailsync/info/custo', A.pri, { usado: 64, avanco: 55, anterior: 70 }), false, '"anterior" não se digita (é calculado do período anterior)');
+    assert.equal(grava('relatorios/p2/retailsync/info/entrega', A.pri, { previsib: 120, leadTime: 6 }), false, '% acima de 100');
+    assert.equal(grava('relatorios/p2/retailsync/info/riscos', A.pri, { 0: 'Backup depende de outro time' }), true);
+    assert.equal(grava('relatorios/p2/retailsync/info/riscos', A.pri, { 100: 'demais' }), false, 'lista com mais de 100 itens');
   });
 
   test(`[${no}] epics: responsável cria e atualiza, mas não apaga; plano original travado`, () => {
@@ -107,7 +111,6 @@ for (const no of ['tec', 'tec_dev']) {
     assert.equal(grava(`${E}/e1/planoFim`, A.pri, '2027-02-26'), false, 'epic que existe no período anterior: o plano tem de ser o de lá (20/02)');
     assert.equal(grava(`${E}/e1/planoFim`, A.pri, '2027-02-20'), true, 'igual ao anterior passa');
     assert.equal(grava(`${E}/e1/planoFim`, A.rafa, '2027-03-05'), true, 'gestor replaneja');
-    assert.equal(grava(`${E}/e9`, A.pri, epic({ planoIni: '2027-03-01', planoFim: '2027-02-01' })), false, 'plano que termina antes de começar');
     assert.equal(grava(`${E}/x1`, A.pri, epic()), false, 'id de epic fora do formato');
     assert.equal(grava(`${E}/e4`, A.pri, Object.assign(epic(), { dono: 'x' })), false, 'campo estranho no epic');
   });
@@ -118,8 +121,10 @@ for (const no of ['tec', 'tec_dev']) {
     assert.equal(grava('periodos/p3', A.rafa, per({ rotulo: 'fev/2027', inicio: '2027-02-01', fim: '2027-02-14', anterior: 'p1' })), true, 'gestor cria aberto');
     assert.equal(grava('periodos/p3', A.pri, per()), false, 'responsável não cria período');
     assert.equal(grava('periodos/p3', A.adm, per()), false, 'ADM não cria período');
+    assert.equal(grava('periodos/p3', A.rafa, per({ inicio: '27/01/2027' })), false, 'data fora do formato ISO');
     assert.equal(grava('periodos/p3', A.rafa, per({ status: 'fechado', fechadoPor: 'rafa', fechadoEm: 1 })), false, 'não se cria já fechado');
     assert.equal(grava('periodos/p2/inicio', A.rafa, '2027-01-06'), true, 'gestor ajusta datas do aberto');
+    assert.equal(check(RULES, DB, 'write', `${B}/periodos/p2`, A.caio, null), false, 'período aberto também não se apaga (deixaria relatório órfão)');
     const fecha = (a, extra) => grava('periodos/p2', a, Object.assign(per({ anterior: 'p1', status: 'fechado', fechadoPor: a.uid, fechadoEm: Date.now() }), extra || {}));
     assert.equal(fecha(A.pri), false, 'responsável não fecha');
     assert.equal(fecha(A.ze), false);
@@ -127,13 +132,12 @@ for (const no of ['tec', 'tec_dev']) {
     assert.equal(grava('periodos/p2', A.adm, per({ anterior: 'p1', status: 'fechado', fechadoPor: 'outro', fechadoEm: Date.now() })), false, 'fechadoPor é quem fecha');
     assert.equal(fecha(A.adm), true, 'qualquer ADM fecha');
     DB.kanban[no].periodos.p2 = per({ anterior: 'p1', status: 'fechado', fechadoPor: 'adm', fechadoEm: 3 });
-    assert.equal(grava('relatorios/p2/retailsync/farol', A.pri, 'ok'), false, 'fechado: responsável não edita');
-    assert.equal(grava('relatorios/p2/retailsync/farol', A.caio, 'ok'), false, 'fechado: nem gestor');
+    assert.equal(grava('relatorios/p2/retailsync/info/farol', A.pri, 'ok'), false, 'fechado: responsável não edita');
+    assert.equal(grava('relatorios/p2/retailsync/info/farol', A.caio, 'ok'), false, 'fechado: nem gestor');
     assert.equal(check(RULES, DB, 'write', `${B}/relatorios/p2/retailsync/epics/e2`, A.rafa, null), false, 'fechado: gestor não apaga epic');
     assert.equal(grava('periodos/p2', A.caio, per({ anterior: 'p1' })), false, 'fechado não reabre');
     assert.equal(grava('periodos/p2/status', A.adm, 'aberto'), false, 'nem pelo campo');
     assert.equal(check(RULES, DB, 'write', `${B}/periodos/p2`, A.caio, null), false, 'fechado não se apaga (e recriar como aberto)');
-    assert.equal(check(RULES, DB, 'write', `${B}/periodos/p3x`, A.caio, null), false, 'período aberto também não se apaga (deixaria relatório órfão)');
   });
 
   test(`[${no}] configuração: só gestor; responsável precisa ter acesso de leitura`, () => {
