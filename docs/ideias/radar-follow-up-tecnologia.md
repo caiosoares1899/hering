@@ -94,13 +94,21 @@ tec/relatorios/{per}/{squad}/epics/{eN}: {nome, avanco, planoIni, planoFim, ini,
 - **Formato:** id de squad e de período em `[a-z0-9_-]`, epic `e0`–`e99`, listas com até 100 itens de até 200 caracteres, % de 0 a 100, data `AAAA-MM-DD` e campo estranho recusado.
 - **Ordem das datas fica no formulário, não na regra:** início antes do fim, no período e no epic. Comparar strings (`<`, `<=`) não aparece em nenhuma regra que já está no ar (todas as comparações de lá são numéricas). Se o compilador do Firebase recusar, o deploy do arquivo **inteiro** falha. É higiene de dado, não segurança.
 
-**Sabotagem:** 14 versões das regras, cada uma sem uma das travas, rodadas contra o teste.
-- **12 derrubam o teste.**
+**Sabotagem:** 17 versões das regras, cada uma sem uma das travas, rodadas contra o teste.
+- **15 derrubam o teste.**
 - **2 não derrubam porque outra cláusula também barra** (segunda camada, mantida de propósito):
   - apagar período: o valor novo também precisa ter status "aberto";
   - campo estranho direto no relatório: nenhuma regra dá permissão a campo fora de `info` e `epics`.
 
-**Tamanho do arquivo de regras:** ~176 KB → ~208 KB (os blocos `tec` e `tec_dev`). Agrupar os campos em `info` evitou repetir a permissão de gravar em cada campo; antes eram ~230 KB. O limite do Firebase para o arquivo de regras **não foi conferido** (lembro de 256 KB); se o deploy acusar tamanho, o primeiro corte é o `tec_dev`.
+**Tamanho do arquivo de regras:** ~176 KB → ~208 KB (os blocos `tec` e `tec_dev`) → ~217 KB com a reunião. Agrupar os campos em `info` evitou repetir a permissão de gravar em cada campo; antes eram ~230 KB. O limite do Firebase para o arquivo de regras **não está documentado** nas páginas de limites e de sintaxe (conferido em 30/11; lembro de 256 KB); se o deploy acusar tamanho, o primeiro corte é o `tec_dev`.
+
+**Reunião de Tecnologia** (acrescentado na fase 3, 30/11): a apresentação de Tecnologia é **outra apresentação** (pedido do Caio), com sala ao vivo, anotações e agenda **próprias**, e não as do OKR (`kanban/okr/…`, que toda a Hering lê):
+```
+tec/apresentacao_live                  gestor ou acesso lê e grava (mesmo modelo do OKR: o motor confere o conteúdo na leitura)
+tec/reuniao_notas/{data}/{id}          {texto, autorUid, ts}: quem tem acesso cria a SUA; o autor edita e apaga; o gestor só apaga a dos outros
+tec/reuniao_agenda/{data}              {inicio "HH:MM", fim, ts}: só gestor
+```
+Sem ramo de ADM: no modo Tecnologia, os poderes de ADM do motor (assumir a sala, apagar anotação alheia, configurar a agenda) passam para o gestor.
 
 **Calculado, não gravado:** a **tendência** (farol contra o período anterior; o 1º período mostra "sem anterior") e o **"ant."** das métricas (previsibilidade e incidentes do relatório da mesma squad no período `anterior`). No protótipo eles ainda aparecem como campos só para ilustrar.
 
