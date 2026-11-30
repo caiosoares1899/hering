@@ -224,3 +224,15 @@ Teste: `docs/arezzo/testes/test_apresentacao_tecnologia.js`, com repasse de **to
 
 **Entrada:** o botão "🎥 Apresentar" da aba 🛰️ Tecnologia, que é do contrato do Codex. Até lá, só pelo link.
 
+### Ficha viva e Gestão numa tela — feito no dev (30/11/2026, okr-dev v2.161)
+- **Gravação por campo:** cada campo grava `info/<campo>` + `atualizadoPor`/`atualizadoEm`, e só ele. A ficha não se redesenha depois da própria gravação; só ao trocar de período ou abrir a aba.
+- **Relatório novo:** o resto da ficha fica travado (`inert`) até o farol existir, porque a regra exige `farol` e `tipo` em `info`.
+- **Métricas:** gravam o par; com um valor só, aparece "falta o outro valor".
+- **Epics que já existem:** gravam sozinhos ao sair do campo.
+- **Epic novo ou herdado:** só nasce no "Criar epic", com o aviso "confira o plano original". O gestor apaga com ✕ e confirmação; o responsável não apaga.
+- **Gestão:**
+  - o id da squad nasce do nome (slug, sem acento) e renomear não muda o id;
+  - squad não se apaga, arquiva (`ativo:false`);
+  - o ✕ no chip do responsável tira só a edição; tirar da lista de leitura tira acesso e edição, com confirmação.
+- **Busca de pessoa:** lê `usuarios_publicos` só quando se abre a busca.
+
