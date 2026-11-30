@@ -31,7 +31,7 @@ Contratos prontos, na ordem. O Caio manda uma linha ("pegue o próximo da sua fi
 
 | Quem achou | O que | Detalhe | Data |
 |---|---|---|---|
-| Codex → Claude | R3 · Radar: acompanhamento de entregas de Tecnologia. Fases 1 e 2 na `main`; **fase 3**: deck no motor em PR (Claude), editor na aba 🛰️ Tecnologia com o Codex (Fila) | [Plano e protótipo](ideias/radar-follow-up-tecnologia.md) | 30/11/2026 |
+| Codex → Claude | R3 · Radar: acompanhamento de entregas de Tecnologia. Fases 1, 2 e deck no ar (tag `radar-tecnologia-v1`, regras com deploy em 30/11); falta o **editor** na aba 🛰️ Tecnologia, com o Codex (Fila) | [Plano e protótipo](ideias/radar-follow-up-tecnologia.md) | 30/11/2026 |
 | Codex → Claude | R3 · #oceano: avisos de promoção enviados pelo perfil de sistema Agente Ágil, com publicação acionada por ADM. | [escopo](quadro/escalados.md#concha-agente-ágil-como-remetente) | 26/11/2026 |
 | Codex | 🏖️ UI/UX Férias: **UI01, UI02 e UI04 resolvidos em 16/11** (tela cheia); faltam UI03 (foco preso na 🧳), UI05 (títulos cortados na 🧳), UI06 (alvos de toque) e UI07 (fonte no tablet do Radar) — módulo é do Claude | [auditoria](FERIAS_UI_AUDITORIA_2026-11-13.md) | 13/11/2026 |
 | Antigravity | `database.rules.json`: `humor`/`humor_comp` da Travessia aceitam nota decimal (ex.: `1.5`); exigir inteiro | [escalados](quadro/escalados.md#travessia-humor-inteiro) | 11/11/2026 |
@@ -48,7 +48,6 @@ Só o Caio roda, depois do resync do clone. O agente que deixa um deploy para tr
 
 | Quem adicionou | O que mudou | Comando | Data |
 |---|---|---|---|
-| Claude | 🛰️ Radar · acompanhamento de Tecnologia: regras de `kanban/tec` e `tec_dev`, inclusive sala, anotações e agenda (nós novos, só acrescentam) — da `main`, depois do merge da última PR de regras | `firebase deploy --only database --project hering-onboarding` | 30/11/2026 |
 | Claude | 👤 Perfil e 🛰️ Tecnologia: backup com os nós `kanban/perfis` e `kanban/tec` (regras do Perfil já no ar desde 30/11; falta só a função) | `firebase deploy --only functions:backupCompletoSemanal,functions:backupGlobalDiario --project hering-onboarding` | 30/11/2026 |
 | Claude | 🧠 Conhecimento do Agente Ágil com o FAQ do Oceano de prod (👤 cartão), da promoção de 28/11 — **depois do merge** | `firebase deploy --only functions:agenteAgilMencao,functions:agenteAgilMencaoDados,functions:agenteAgilIntake,functions:agenteAgilAnalisePO,functions:okrAgenteChat --project hering-onboarding` | 28/11/2026 |
 | Antigravity | 🐙 Oceano · Polvo (`oceanoGenie` + nó fechado `kanban/genie`): ~~1) regras~~ (no ar desde 30/11, junto da fase C); **2)** 4 segredos no Secret Manager; **3)** função ([desenho](ideias/genie-oceano.md)) | `firebase functions:secrets:set DATABRICKS_HOST` (e `GENIE_SPACE_ID`, `DATABRICKS_CLIENT_ID`, `DATABRICKS_CLIENT_SECRET`) · `firebase deploy --only functions:oceanoGenie --project hering-onboarding` | 27/11/2026 |
