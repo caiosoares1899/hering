@@ -97,11 +97,11 @@ Antes de alterar código compartilhado, queries do Firebase, fluxos de autentica
   - **5 · `apagar(m)` deixava `fixadas/{canal}/{m.id}` órfã ao trocar de canal:** dentro dos 5 s do `Desfazer`, se a pessoa trocasse de canal antes do timer disparar, `canal === atual` falhava e não removia a referência de `fixadas/{canal}/{m.id}` no mesmo `update` (agora captura `eraFixada` fora do timer e valida existência antes de gravar).
   - **Limpeza:** removida a atribuição duplicada de `sinoMencoesNaoLidas = null;` em `limparSessao()`.
 
-### 2026-11-30 · Maré: calendário próprio para Início e Fim do card no Safari (SÓ DEV, kanban v8.30.1037-dev)
+### 2026-11-30 · Maré: calendário próprio para Início e Fim do card no Safari (PROD, kanban v8.30.1037)
 
 Os campos de período tinham o seletor nativo escondido pelo estilo global e não ofereciam o botão alternativo usado no campo Prazo. Agora Início e Fim também abrem o calendário do Maré.
 
-### 2026-11-30 · Maré: Início do período sumia ao passar para Fim no card (SÓ DEV, kanban v8.30.1036-dev)
+### 2026-11-30 · Maré: Início do período sumia ao passar para Fim no card (PROD, kanban v8.30.1037)
 
 O autosave usava o período incompleto como base da sincronização. Na volta da leitura do card, o valor salvo substituía a data ainda em edição. O modal mantém o rascunho e sincroniza Início e Fim juntos quando o par está intocado. Regressão em docs/arezzo/testes/test_card_periodo.js, reproduzida antes e corrigida em desktop e celular.
 
@@ -121,7 +121,7 @@ O autosave usava o período incompleto como base da sincronização. Na volta da
   - **5 · Ilha Dinâmica (`mare-ilha-dev.js` ?v=5) ignorava `MareNotif.dndAtivo()`:** `MareIlha.notifs()` seguia expandindo o banner `.mi-aviso` por 6 s mesmo com `🔕 Não Perturbe` ligado.
   - **Observação de produto/R3 (mantida sem alterar código):** `📢 Geral` e `🌊 #oceano` não possuem `membros/{canal}` por desenho R3, então `conchaAvisoMsg` não dispara push de mensagem nova nem de `#tag seguida` nesses dois canais (alinhado ao item já escalado em `docs/QUADRO.md`).
 
-### 2026-11-30 · ♿ Radar: o "pensando…" do Agente Ágil pulsava mesmo com movimento reduzido (SÓ DEV, okr v2.157)
+### 2026-11-30 · ♿ Radar: o "pensando…" do Agente Ágil pulsava mesmo com movimento reduzido (PROD, okr v2.162)
 
 - **O quê:** `.okr-agente-typing` usa `okrPulse` infinito e o `okr-dev.html` não tinha nenhum bloco `prefers-reduced-motion` (escalado de 09/11).
 - **Correção:** `@media (prefers-reduced-motion: reduce){ .okr-agente-typing{animation:none;} }`. Os realces curtos (`okrSecFlash`, `hlpFlash`) rodam uma vez só e ficam.

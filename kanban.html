@@ -2352,6 +2352,10 @@ input[type="date"]{-moz-appearance:textfield;}
 .m-datas-cel{display:flex;flex-direction:column;gap:4px;min-width:0;}
 .m-datas-cel .fl{margin:0;}
 .m-datas-cel .fi{width:100%;min-width:0;box-sizing:border-box;}
+.m-per-data{display:flex;align-items:stretch;gap:4px;min-width:0;}
+.m-per-data .fi{flex:1;width:0;}
+.m-per-data .dp-btn{flex:0 0 32px;margin-left:0;padding:0;}
+@media(max-width:768px){.m-per-data .dp-btn{flex-basis:44px;min-height:44px;}}
 .crv-radio-group,.crv-check-group{display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 10px;border:1px solid var(--glass-b);border-radius:10px;background:rgba(var(--surface2-rgb),.4);}
 .crv-radio-row{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--txt);cursor:pointer;white-space:nowrap;}
 .crv-radio-row input,.crv-check-group label input{accent-color:#ffb3d9;}
@@ -5672,8 +5676,8 @@ window._bfSemanaInfo = function(agoraMs){
           <div class="cl-hd-row"><div class="cl-hd">📅 Período e hora</div></div>
           <div class="m-per-dica">Quando a campanha ou coleção está no ar — preencha Início <b>e</b> Fim (aparece no 📅 Calendário e no 🧮 Gantt) — e a hora da entrega do Prazo.</div>
           <div class="m-per-grid">
-            <div class="m-datas-cel"><label class="fl" for="m-inicio">Início</label><input class="fi" id="m-inicio" type="date" onchange="_onCardPeriodoChange()"></div>
-            <div class="m-datas-cel"><label class="fl" for="m-fim">Fim</label><input class="fi" id="m-fim" type="date" onchange="_onCardPeriodoChange()"></div>
+            <div class="m-datas-cel"><label class="fl" for="m-inicio">Início</label><div class="m-per-data"><input class="fi" id="m-inicio" type="date" onchange="_onCardPeriodoChange()"><button type="button" class="dp-btn" onclick="if(!_cardTravadoAqui())_dpOpen('m-inicio',this)" aria-label="Escolher o Início no calendário">📅</button></div></div>
+            <div class="m-datas-cel"><label class="fl" for="m-fim">Fim</label><div class="m-per-data"><input class="fi" id="m-fim" type="date" onchange="_onCardPeriodoChange()"><button type="button" class="dp-btn" onclick="if(!_cardTravadoAqui())_dpOpen('m-fim',this)" aria-label="Escolher o Fim no calendário">📅</button></div></div>
             <div class="m-datas-cel"><label class="fl" for="m-dueHora">Hora da entrega</label><input class="fi" id="m-dueHora" type="time" onchange="scheduleAutoSave()"></div>
           </div>
           <div id="m-periodo-aviso" role="status" style="display:none;font-size:11px;color:var(--warn);margin-top:4px;"></div>
@@ -7780,7 +7784,7 @@ window._bfSemanaInfo = function(agoraMs){
   </button>
 </nav>
 
-<div class="version">v8.30.1022</div>
+<div class="version">v8.30.1037</div>
 
 <!-- FIREBASE SDK -->
 <!-- Vendorizado em vendor/firebase-10.14.1/ (não vem mais do gstatic.com) —
@@ -8134,7 +8138,7 @@ let _prevAuthUser=null; onAuthStateChanged(auth,user=>{ if(_prevAuthUser && !use
 </script>
 <script src="mare-notif.js?v=54"></script>
 <script src="mare-metas.js?v=19"></script>
-<script src="mare-dicas.js?v=20"></script>
+<script src="mare-dicas.js?v=21"></script>
 <script src="mare-sonar.js?v=8"></script>
 <script src="mare-timer.js?v=1"></script>
 <script src="mare-gcal.js?v=11"></script>
@@ -18225,10 +18229,10 @@ function _cardDatasToSave(card){
   const d=_cardDatasNow();
   const prob=_cardPeriodoProblema(d);
   _mostrarAvisoPeriodo(prob);
-  // A base do merge remoto acompanha o que está NA TELA (não o que foi
-  // gravado): assim uma atualização de outra aba não apaga a data que a
-  // pessoa acabou de digitar enquanto falta a outra.
-  _modalDatasBase={...d};
+  // O período só vira base da sincronização quando pode ser salvo.
+  // Enquanto falta uma data, a diferença da base protege o rascunho.
+  _modalDatasBase.dueHora=d.dueHora;
+  if(!prob) _modalDatasBase={...d};
   if(prob){
     // Mantém o período já salvo (sempre completo e válido) — nunca grava metade.
     const ok=_calCardTemPeriodo(card);
@@ -18924,10 +18928,16 @@ function _modalSyncCol(){
   if(!editingId) return;
   const ov=document.getElementById('card-ov'); if(!ov || !ov.classList.contains('open')) return;
   const c=cards.find(x=>x.id===editingId); if(!c) return;
-  // Campos intocados acompanham o banco; rascunhos locais continuam no DOM.
+  // Início e Fim são um par: sincronizar somente um deles mistura o
+  // período remoto com o rascunho de quem está editando.
+  const periodoIntocado=['inicio','fim'].every(f=>{
+    const el=document.getElementById('m-'+f);
+    return el && !el.validity.badInput && el.value===_modalDatasBase[f];
+  });
   _CARD_DATAS.forEach(f=>{
+    if(f!=='dueHora' && !periodoIntocado) return;
     const el=document.getElementById('m-'+f), next=c[f]||'';
-    if(el && el.value===_modalDatasBase[f]){
+    if(el && !el.validity.badInput && el.value===_modalDatasBase[f] && el.value!==next){
       const old=el.value;
       el.value=next; _modalDatasBase[f]=el.value;
       if(_cardManualSnap && _cardManualSnap[f]===old) _cardManualSnap[f]=el.value;
@@ -33872,7 +33882,7 @@ let _activeNotifsCache = [];
 
 // ── 💡 Dicas (mini popups) do Maré — módulo mare-dicas(-dev).js: o CATÁLOGO vive lá (o Painel lista tudo). Aqui só o que depende do estado desta tela.
 //    gatilhos: 'boot' (ao entrar, 1 por visita), 'card-open' em openCard(), 'cfg-open' em openCfg(). "Saiba mais" = {tab, q} → openHelp(tab, q).
-const MARE_DICAS_QUANDO = {mencao:()=>!!editingId, checklist:()=>!!editingId, travado:()=>!!editingId};
+const MARE_DICAS_QUANDO = {boasvindas:()=>!!_guiaMarePerfil && !_guiaMarePerfil.resumido && !_guiaMarePerfil.completo, mencao:()=>!!editingId, checklist:()=>!!editingId, travado:()=>!!editingId};
 function _mareDicasIniciar(user){
   if(!window.MareDicas || !user) return;
   MareDicas.init({app:'mare', user, isViewer:false, quando:MARE_DICAS_QUANDO, abrirAjuda:s=>openHelp(s.tab, s.q)});

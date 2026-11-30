@@ -24,9 +24,9 @@ completo, incluindo commits antigos sem PR/descrição detalhada).
 
 ## kanban.html (produção)
 
-### SÓ DEV — Radar dev: Tecnologia vira um quadro separado do Digital, com lista no padrão da Digital, modal da squad e menu ⋯ — 2026-11-30
+### PROD — Radar: Tecnologia vira um quadro separado do Digital, com lista no padrão da Digital, modal da squad e menu ⋯ — 2026-11-30
 
-- **SÓ DEV (okr-dev v2.162).** Substitui a "ficha viva" da #2072 (v2.161).
+- **PROD (okr v2.162, PR desta promoção).** Substitui a "ficha viva" da #2072 (v2.161).
 - **🗂️ Quadros Digital × Tecnologia.** O seletor "Trocar quadro ▾" fica no título do Radar, como o seletor de squad do Maré. Só aparece para quem tem acesso à Tecnologia; para os outros, o Radar segue igual.
   - No quadro da Tecnologia somem as abas, os filtros, o "+ Novo Objetivo" e a Apresentação do Digital. A Tecnologia tem título, lista, Gestão e 🎥 Apresentar próprios.
   - O Radar lembra o último quadro de cada pessoa. O link `?okr=tecnologia&per=` continua valendo.
@@ -46,7 +46,7 @@ completo, incluindo commits antigos sem PR/descrição detalhada).
   - O responsável exclui o que criou e ainda não salvou; epic já salvo, só o gestor exclui. É a regra atual, sem deploy.
 - **Testes:** `test_radar_tecnologia_editor.js` (cada gravação passa no simulador de regras, papel a papel, com sabotagem) e `test_radar_tecnologia_ui.js` (1280/390 px nos 3 temas).
 
-### 🛰️ Radar: aba Tecnologia em "ficha viva" e Gestão numa tela só (SÓ DEV, okr v2.161) — 2026-11-30
+### 🛰️ Radar: aba Tecnologia em "ficha viva" e Gestão numa tela só (PROD em okr v2.162; no dev em v2.161) — 2026-11-30
 
 - **Antes:** formulário longo em caixas dentro de caixas, um Salvar no pé, três painéis separados para o gestor (criar período, editar período, squads e pessoas) e muitos cliques ("layout feio, muito quadrado", Caio).
 - **Ficha viva (T8):** a squad aberta se edita no lugar; cada campo **grava sozinho ao sair** ("salvando… / ✓ salvo / não salvo — tentar de novo", o valor nunca se perde); sem botão Salvar; campos sem borda até o foco. O relatório novo começa pelo farol (o tipo vem do período anterior); métrica só grava com o par; epics em **tabela** (no celular, empilhados), o epic novo e os herdados só nascem no **Criar epic** (o plano original trava na 1ª gravação); o gestor apaga epic com confirmação. A ficha não se redesenha depois da própria gravação (foco e texto digitado sobrevivem ao Tab) e cada gravação leva só o próprio campo (gestor e responsável não se sobrescrevem).
@@ -55,14 +55,14 @@ completo, incluindo commits antigos sem PR/descrição detalhada).
 - Testes: `test_radar_tecnologia_editor.js` (toda gravação por papel no simulador de regras; foco no Tab; métrica pela metade; Criar epic; falha + tentar de novo; sabotagens de "sem redesenho" e "Criar epic") e `test_radar_tecnologia_ui.js`.
 - **Depois (v2.162):** a ficha viva foi substituída pela lista + modal com 💾 Salvar (entrada acima); Gestão numa tela, link e Impedido ficam.
 
-### SÓ DEV — 🛰️ Tecnologia: farol Impedido, apresentação em papel de ponta a ponta e "a squad" (regras kanban/tec + okr-apresentacao.slide.html; deck no ar no merge, regras depois do deploy) — 2026-11-30
+### PROD — 🛰️ Tecnologia: farol Impedido, apresentação em papel de ponta a ponta e "a squad" (regras kanban/tec + okr-apresentacao.slide.html; deck no ar no merge, regras depois do deploy) — 2026-11-30
 
 - **Farol "Impedido"** (`block`, pedido do Caio): roxo, o pior estado na tendência (Crítico → Impedido = ▼ piorou), contador próprio no consolidado, legenda e barra no roadmap. Regras de `kanban/tec`/`tec_dev` passam a aceitar `block` no farol da squad e do epic (só acrescenta; deploy de regras).
 - **Apresentação em papel de ponta a ponta:** a área do slide inteira é papel, sem o slide "em cima" do fundo escuro; palco sem sombra nem cantos. Squad sem relatório aparece como "sem relatório" em cinza (antes, uma bolinha escura que parecia farol); sem "Valores ilustrativos" no rodapé (os dados são reais).
 - **"A squad" no feminino** na apresentação de Tecnologia ("Visão consolidada das squads"). Maré e Painel não mudaram.
 - Testes: `tecRules.test.js` (Impedido; sabotagem contra as regras da main falha) e `test_apresentacao_tecnologia.js` (Impedido, papel, OKR idêntico à main).
 
-### 🛰️ Radar: aba Tecnologia mais clara — período no topo, squads por área, farol com cor, Salvar sempre à vista (/melhoriauiux, SÓ DEV, okr v2.160) — 2026-11-30
+### 🛰️ Radar: aba Tecnologia mais clara — período no topo, squads por área, farol com cor, Salvar sempre à vista (/melhoriauiux, PROD, okr v2.160) — 2026-11-30
 
 - **Antes:** doze caixas iguais empilhadas, com as ferramentas do gestor ANTES das squads; farol só em texto; área repetida em cada squad; campos longos cortados ("Priscila / Fernando Batis…"); cada métrica numa linha inteira; cada epic com 7 campos abertos ("Epic e1"); Salvar pequeno no pé de um formulário de 4,5 mil px no celular; salvar fechava tudo.
 - **Depois:** período + datas + Apresentar/Fechar no topo; squads agrupadas pelas 6 áreas; chip de farol (cor + bolinha + texto) e "✏️ Sua squad"; ⚙️ Gestão do acompanhamento recolhida no fim (aberta no 1º uso); Objetivo/Iniciativa/Decisão com largura; Entrega · Estabilidade · Custo lado a lado; epics recolhíveis com resumo (nome · % · fim · farol); plano travado explicado; barra fixa com ➕ Adicionar epic e Salvar; o que estava aberto continua aberto depois de salvar.
@@ -70,28 +70,28 @@ completo, incluindo commits antigos sem PR/descrição detalhada).
 - Barra Salvar fixa de verdade (o `body` com `overflow-x:hidden` anulava todo `position:sticky` da página → `clip`), à esquerda do 🤖 do Agente Ágil; epic recolhido com data inválida abre ao salvar (antes o Salvar ficava mudo).
 - Responsável no celular: ~4,5 mil → ~3,1 mil px. Teste: `docs/arezzo/testes/test_radar_tecnologia_ui.js` (1280/390, 3 temas).
 
-### 🛰️ Radar: aba Tecnologia para editar o acompanhamento (SÓ DEV) — 2026-11-30
+### 🛰️ Radar: aba Tecnologia para editar o acompanhamento (PROD) — 2026-11-30
 
 Gestores configuram squads, pessoas e períodos. Responsáveis preenchem o acompanhamento próprio, diretoria consulta e ADM fecha períodos. A aba abre a apresentação de Tecnologia no período selecionado.
 
-### SÓ DEV — 🛰️ Radar: apresentação de Tecnologia em "carta náutica" — outra apresentação no mesmo motor (okr-apresentacao.slide.html?deck=tecnologia, no ar no merge; entrada pela aba do editor, a seguir) — 2026-11-30
+### PROD — 🛰️ Radar: apresentação de Tecnologia em "carta náutica" — outra apresentação no mesmo motor (okr-apresentacao.slide.html?deck=tecnologia, no ar no merge; entrada pela aba do editor, a seguir) — 2026-11-30
 
 - Consolidado, roadmap planejado × real e um slide por squad, a partir de `kanban/tec` (`amb=dev` → `tec_dev`), com tendência e "ant." calculados do período anterior.
 - Mesmo motor do deck de OKR (tela cheia, setas, controle flutuante, sala ao vivo, anotações, relógio, Bastidor), com sala, anotações e agenda **próprias** em `kanban/tec` e leitura restrita (gestores + lista de acesso). O ADM do motor vira o gestor; sem tela para o público nem visualizador externo.
 - Sem `?deck=tecnologia`, o deck de OKR fica idêntico (teste compara o que ele lê e grava com a `main`).
 - Teste: `docs/arezzo/testes/test_apresentacao_tecnologia.js` (toda gravação repassada ao simulador de regras).
 
-### 🧭 Maré: guia de Boas-vindas com telas e instruções atualizadas (SÓ DEV) — 2026-11-30
+### 🧭 Maré: guia de Boas-vindas com telas e instruções atualizadas (PROD) — 2026-11-30
 
 Atualiza as telas de exemplo do guia a partir do Maré em produção e revisa os passos de cards, comentários, sino, Meu Dia, Sonar e preferências.
 
-### 💡 Maré: dica do guia de Boas-vindas (SÓ DEV · mare-dicas ?v=21) — 2026-11-30
+### 💡 Maré: dica do guia de Boas-vindas (PROD · mare-dicas ?v=21) — 2026-11-30
 
 A dica aparece ao entrar no Maré para quem ainda não concluiu o guia. Saiba mais abre o tópico Programa de boas-vindas na Central de Ajuda.
 
-### 🗺️ Oceano: Por baixo do casco interativo — caixas clicáveis, 🧭 Siga o caminho passo a passo e mapa do Oceano (SÓ DEV, oceano v2.13) — 2026-11-28
+### 🗺️ Oceano: Por baixo do casco interativo — caixas clicáveis, 🧭 Siga o caminho passo a passo e mapa do Oceano (PROD, oceano v2.14) — 2026-11-28
 
-- **(SÓ DEV)** Pedido do Caio, que tem apresentado o Oceano. Na aba **Por baixo do casco**:
+- **(PROD)** Pedido do Caio, que tem apresentado o Oceano. Na aba **Por baixo do casco**:
   - **As 5 caixas** do diagrama (Páginas → Auth → Banco → Funções → Push) viram botões. Cada uma abre um cartão curto com o que roda ali e onde aparece; um aberto por vez, Esc fecha.
   - **🧭 Siga o caminho:** 4 histórias passo a passo (💬 alguém te menciona, 🃏 você move um card, 🤖 você chama o Agente Ágil, 🌙 a madrugada dos backups). Anterior/Próximo e as setas ← →; a caixa do passo acende com o número.
   - **Para apresentar:** `oceano.html?caminho=mencao#tecnica` abre direto numa história (`mencao`, `card`, `agente`, `backup`).
