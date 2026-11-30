@@ -17,7 +17,7 @@ Caio e Rafael acompanharão a diretoria de Tecnologia em ciclos recorrentes. As 
 | Roadmap | Raias por área, epics do trimestre, intervalo atual e traço fino para o plano original. A linha de hoje só aparece no trimestre que inclui a data atual. |
 | Detalhe | Pessoas responsáveis, período, objetivo, iniciativa, valor esperado e realizado, tabela de epics, métricas de entrega, estabilidade e custo, entregas, próximos passos e riscos. |
 
-A apresentação usa azul profundo, linhas finas e cabeçalhos monoespaçados. O texto do farol acompanha a cor. O quadro de edição usa linhas expansíveis para reduzir a altura quando há muitas squads. No celular, o roadmap tem rolagem dentro da própria área.
+A apresentação usa azul profundo, linhas finas e cabeçalhos monoespaçados. O texto do farol acompanha a cor. O quadro de edição usa linhas expansíveis para reduzir a altura quando há muitas squads. No celular, cada linha do consolidado e da tabela de epics mostra os rótulos junto dos valores. O roadmap tem rolagem dentro da própria área. O seletor no topo abre qualquer slide pelo título ou pelo nome da squad.
 
 ## Integração proposta ao Claude
 
@@ -39,3 +39,5 @@ Abra [o protótipo](radar-follow-up-tecnologia.html), edite uma linha e clique e
 | Detalhe da squad | [1280 px](../capturas/radar-follow-up-tecnologia/squad-1280.png) | [390 px](../capturas/radar-follow-up-tecnologia/squad-390.png) |
 
 Com o repositório servido em localhost, rode `BASE_URL=http://127.0.0.1:8941 node docs/arezzo/testes/test_radar_follow_up_tecnologia.js`. Para regenerar as imagens, use também `CAPTURAS=docs/capturas/radar-follow-up-tecnologia`.
+
+A revisão visual usa como referências as tabelas e os indicadores de [BoardUI](https://www.boardui.com/), as linhas e controles de [Arc UI](https://uiarc.dev/) e [Kobra](https://kobra.systems/), e a hierarquia de dashboard de [Watermelon UI](https://ui.watermelon.sh/). A implementação é em HTML, CSS e JavaScript do próprio protótipo.

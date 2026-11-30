@@ -6,11 +6,70 @@
 <style>
 :root{color-scheme:dark;--bg:#061522;--ink:#e7f5fa;--dim:#a7c6d5;--line:#285064;--cyan:#74eadb;--amber:#ffdb83;--red:#ff9d9f;font:16px/1.45 system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;color:var(--ink);background:radial-gradient(ellipse at top right,#123b4b,transparent 55%),var(--bg);min-height:100vh}main{max-width:1320px;margin:auto;padding:clamp(16px,4vw,60px)}header,nav,.metrics,.facts{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:18px}h1{font-size:clamp(30px,5vw,62px);line-height:1.08;margin:24px 0 12px;letter-spacing:-.04em}h2{font-size:21px;margin:22px 0 10px}p{color:var(--dim);margin:0 0 20px}.mono,th,.status{font:600 .82rem/1.4 ui-monospace,monospace}header strong,.mono{color:var(--cyan)}button,input,select,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;background:#0d2738;padding:8px 12px;min-height:44px}button,summary{cursor:pointer}button.primary{background:var(--cyan);color:#062329;border-color:var(--cyan);font-weight:700}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}details{border-bottom:1px solid var(--line)}summary{padding:15px 4px;color:var(--ink)}summary::marker{color:var(--cyan)}.row-meta{margin-left:14px;color:var(--dim)}.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;padding:10px 0 18px}label{display:grid;gap:4px;color:var(--dim);font-size:.9rem;min-width:0}textarea{min-height:85px;resize:vertical}fieldset{grid-column:1/-1;border:1px solid var(--line);min-width:0;margin:0;padding:8px 12px}legend{color:var(--cyan)}.scroll{overflow:auto;border-top:1px solid var(--line)}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:13px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--dim)}.status[data-tone="ok"]{color:var(--cyan)}.status[data-tone="watch"]{color:var(--amber)}.status[data-tone="risk"]{color:var(--red)}.metrics,.facts{margin:22px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));border-block:1px solid var(--line);padding:12px 0}.metrics div,.facts div{padding:5px 10px;color:var(--dim)}.metrics strong,.facts strong{display:block;color:var(--ink);font-size:1.4rem}.detail{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px}.detail li{margin:.35em 0;color:var(--dim)}nav{margin-top:24px}.timeline{min-width:690px}.axis,.lane{display:grid;grid-template-columns:190px minmax(0,1fr);align-items:center;border-bottom:1px solid var(--line);padding:10px 0}.track{position:relative;height:38px;background:#112b3a}.months{display:flex;color:var(--dim);text-align:center}.tick{position:absolute;inset-block:0;border-left:1px solid var(--line)}.bar{position:absolute;top:5px;height:22px;border-radius:4px;background:var(--cyan);opacity:.82}.bar[data-tone="watch"]{background:var(--amber)}.bar[data-tone="risk"]{background:var(--red)}.bar.baseline{height:4px;top:31px;background:var(--dim)}.today{position:absolute;top:0;bottom:0;border-left:2px dashed white}.lane small{display:block;color:var(--dim)}[hidden]{display:none!important}@media(max-width:700px){.detail{grid-template-columns:1fr;gap:8px}th,td{padding:8px}.row-meta{display:block;margin:3px 0 0 18px}}
+/* A mesma malha organiza o editor, os indicadores e a apresentação. */
+:root{--surface:#0c2434;--raised:#112e40;--quiet:#102838;--line:#315466}
+body{background:radial-gradient(ellipse at 84% -22%,#145168,transparent 55%),var(--bg)}
+main{max-width:1280px;padding:clamp(18px,4.5vw,58px)}
+header{padding-bottom:20px}
+h1{font-size:clamp(2.1rem,4.3vw,3.65rem);margin:24px 0 10px;overflow-wrap:anywhere}
+h2{overflow-wrap:anywhere}
+#editor>p,#slide>p{max-width:65ch}
+#rows{border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+#rows>details:last-child{border-bottom:0}
+summary{padding:16px;min-height:60px;overflow-wrap:anywhere}
+summary:hover,summary:focus-visible{background:var(--quiet)}
+details[open]>summary{border-bottom:1px solid var(--line)}
+details> .form-grid{padding:16px;align-items:start}
+.form-grid input,.form-grid select,.form-grid textarea{width:100%}
+.form-grid label{color:var(--ink);gap:7px}
+fieldset{border-radius:12px;background:var(--quiet)}
+fieldset legend{padding-inline:6px}
+.status{display:inline-flex;gap:.45em;align-items:center;line-height:1.4}
+.status::before{content:"";width:.48em;height:.48em;flex:none;border-radius:50%;background:currentColor}
+.metrics,.facts{align-items:start;gap:0;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.metrics div,.facts div{padding:9px 14px;overflow-wrap:anywhere}
+.metrics div+div{border-left:1px solid var(--line)}
+.metrics strong{font-size:clamp(1.65rem,3vw,2.6rem);line-height:1.2;font-variant-numeric:tabular-nums}
+.metrics [data-tone="ok"] strong{color:var(--cyan)}
+.metrics [data-tone="watch"] strong{color:var(--amber)}
+.metrics [data-tone="risk"] strong{color:var(--red)}
+.scroll{border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+table{table-layout:auto;overflow-wrap:anywhere}
+th{background:var(--quiet);color:var(--ink)}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:nth-child(even){background:var(--quiet)}
+.detail{gap:20px}
+.detail>section{min-width:0}
+.detail>section:last-child{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:0 18px 12px;overflow-wrap:anywhere}
+.timeline{padding:0 14px}
+.months{font-family:ui-monospace,monospace}
+.track{background:var(--raised);border-radius:6px}
+.lane{gap:12px;grid-template-columns:178px minmax(0,1fr);overflow-wrap:anywhere}
+.timeline>div:last-child>.lane:last-child{border-bottom:0}
+.roadmap-hint{display:none;font-size:.88rem}
+nav{align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-top:14px}
+#slide-picker{min-width:0;max-width:220px;flex:1}
+#count{font-variant-numeric:tabular-nums;color:var(--dim)}
+@media(max-width:700px){
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .metrics div:nth-child(3){border-left:0}
+  .metrics div:nth-child(n+3){border-top:1px solid var(--line)}
+  .table-scroll thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .table-scroll table,.table-scroll tbody{display:block}
+  .table-scroll tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:12px}
+  .table-scroll td{display:block;border:0;padding:0;min-width:0}
+  .table-scroll td::before{content:attr(data-label);display:block;color:var(--dim);font-size:.75rem;margin-bottom:2px}
+  .table-scroll td:first-child{grid-column:1/-1;font-weight:700}
+  .table-scroll td:last-child{grid-column:1/-1}
+  .roadmap-hint{display:block}
+  #slide-picker{order:-1;min-width:100%;max-width:none}
+}
 </style>
 <main>
 <header><strong class="mono">RADAR / TECNOLOGIA</strong><button id="mode" class="primary">Apresentar</button></header>
 <section id="editor"><h1>Acompanhamento de entregas</h1><p>Edite a linha de uma squad e abra a apresentação. Dados fictícios para revisão.</p><div id="rows"></div></section>
-<section id="deck" hidden aria-label="Apresentação de Tecnologia"><div id="slide" tabindex="-1"></div><nav aria-label="Navegação da apresentação"><button id="prev">← Anterior</button><output id="count"></output><button id="next">Próximo →</button></nav></section>
+<section id="deck" hidden aria-label="Apresentação de Tecnologia"><nav aria-label="Navegação da apresentação"><select id="slide-picker" aria-label="Ir para slide"></select><button id="prev">← Anterior</button><output id="count"></output><button id="next">Próximo →</button></nav><div id="slide"></div></section>
 </main>
 <script>
 'use strict';
@@ -75,15 +134,20 @@ for (const squad of squads) {
   }
 }
 function table(parent, headers, rows) {
-  const scroll = el('div',null,parent,'scroll');
+  const scroll = el('div',null,parent,'scroll table-scroll');
   const table = el('table',null,scroll);
+  table.setAttribute('role','table');
   const heading = el('tr',null,el('thead',null,table));
   for (const header of headers) el('th',header,heading).scope = 'col';
   const body = el('tbody',null,table);
+  body.setAttribute('role','rowgroup');
   for (const row of rows) {
     const tr = el('tr',null,body);
-    for (const value of row) {
+    tr.setAttribute('role','row');
+    for (const [index,value] of row.entries()) {
       const cell = el('td',null,tr);
+      cell.setAttribute('role','cell');
+      cell.dataset.label = headers[index];
       if (typeof value === 'object') badge(cell,value.tone);
       else cell.textContent = value || '—';
     }
@@ -94,13 +158,15 @@ function facts(parent, entries, className='facts') {
   for (const [label,value] of entries) {
     const item = el('div',label,line);
     el('strong',String(value || value === 0 ? value : '—'),item);
+    const tone=Object.keys(status).find(key=>status[key]===label);
+    if(tone && className==='metrics') item.dataset.tone=tone;
   }
 }
 function consolidated(root) {
   el('h1','Visão consolidada',root);
   el('p',cycle.label,root);
   facts(root,[['Squads',squads.length],...Object.entries(status).map(([tone,label])=>[label,squads.filter(s=>s.tone===tone).length])],'metrics');
-  table(root,['Área','Squad','Epic principal','Tipo','Farol','Tendência','Decisão'],squads.map(s=>[s.area,s.name,s.epics[0]?.name,s.type,{tone:s.tone},trends[s.trend],s.decision]));
+  table(root,['Squad','Área','Epic principal','Tipo','Farol','Tendência','Decisão'],squads.map(s=>[s.name,s.area,s.epics[0]?.name,s.type,{tone:s.tone},trends[s.trend],s.decision]));
 }
 const date = new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'2-digit',timeZone:'UTC'});
 const fmt = value => value ? date.format(new Date(value+'T00:00:00Z')) : '—';
@@ -117,7 +183,12 @@ function bar(track, from, to, tone, baseline) {
 function roadmap(root) {
   el('h1','Roadmap · '+cycle.quarter,root);
   el('p','Barra colorida: previsão atual. Traço claro: plano original.',root);
-  const road=el('div',null,el('div',null,root,'scroll'),'timeline');
+  el('p','Deslize para ver os três meses do trimestre.',root,'roadmap-hint');
+  const scroll=el('div',null,root,'scroll');
+  scroll.tabIndex=0;
+  scroll.setAttribute('role','region');
+  scroll.setAttribute('aria-label','Linha do tempo do trimestre');
+  const road=el('div',null,scroll,'timeline');
   const axis=el('div',null,road,'axis');
   el('strong','Área / epic',axis);
   const months=el('div',null,axis,'months');
@@ -172,6 +243,7 @@ function render() {
   if(index===0) consolidated(root);
   else if(index===1) roadmap(root);
   else detail(root,squads[index-2]);
+  get('slide-picker').value=String(index);
   get('count').textContent=(index+1)+' / '+(squads.length+2);
   get('prev').disabled=index===0;
   get('next').disabled=index===squads.length+1;
@@ -190,12 +262,19 @@ get('mode').addEventListener('click',()=>{
   get('editor').hidden=show;
   get('deck').hidden=!show;
   get('mode').textContent=show?'Voltar à edição':'Apresentar';
-  if(show) { index=0; render(); }
+  if(show) {
+    const picker=get('slide-picker');
+    picker.replaceChildren();
+    ['Consolidado','Roadmap',...squads.map(squad=>squad.name)].forEach((name,i)=>{el('option',name,picker).value=i;});
+    index=0;
+    render();
+  }
 });
+get('slide-picker').addEventListener('change',event=>move(Number(event.target.value)-index));
 get('prev').addEventListener('click',()=>move(-1));
 get('next').addEventListener('click',()=>move(1));
 document.addEventListener('keydown',event=>{
-  if(get('deck').hidden || event.altKey || event.ctrlKey || event.metaKey) return;
+  if(get('deck').hidden || event.target.closest('select,.scroll') || event.altKey || event.ctrlKey || event.metaKey) return;
   if(event.key==='ArrowLeft' || event.key==='ArrowRight') {
     event.preventDefault();
     move(event.key==='ArrowLeft'?-1:1);

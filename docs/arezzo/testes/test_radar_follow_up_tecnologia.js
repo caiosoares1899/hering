@@ -38,6 +38,9 @@ const url = (process.env.BASE_URL || 'http://127.0.0.1:8941') + '/docs/ideias/ra
       const summary = page.getByRole('row').filter({ hasText: 'RetailSync' });
       assert.match(await summary.textContent(), /Crítico.*Validar janela de migração/);
       await noOverflow();
+      const decision = summary.getByRole('cell', { name: /Validar janela de migração/ });
+      const box = await decision.boundingBox();
+      assert.ok(box && box.x + box.width <= width, 'Decisão deve caber na tabela');
       await capture('consolidado');
 
       await page.keyboard.press('ArrowRight');
@@ -47,8 +50,7 @@ const url = (process.env.BASE_URL || 'http://127.0.0.1:8941') + '/docs/ideias/ra
       await noOverflow();
       await capture('roadmap');
 
-      await page.getByRole('button', { name: /Próximo/ }).click();
-      await page.keyboard.press('ArrowRight');
+      await page.getByLabel('Ir para slide').selectOption({ label: 'RetailSync' });
       assert.equal(await page.locator('#slide h1').textContent(), 'RetailSync');
       assert.match(await page.getByRole('row').filter({ hasText: 'Migração atualizada' }).textContent(), /20%.*19\/03/);
       assert.match(await page.locator('#slide').textContent(), /Validar janela de migração/);
