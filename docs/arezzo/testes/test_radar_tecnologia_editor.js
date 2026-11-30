@@ -1,4 +1,5 @@
-// 🛰️ Editor do acompanhamento de Tecnologia (aba do Radar dev) em "ficha viva" + Gestão numa tela (T8/T9, 30/11/2026).
+// 🛰️ Editor do acompanhamento de Tecnologia (quadro Tecnologia do Radar dev): lista no padrão da Digital + modal da squad com 💾 Salvar
+// (30/11/2026, substitui a "ficha viva") e Gestão numa tela (T9). Entra pelo seletor "🗂️ Trocar quadro".
 // Radar dev com Firebase simulado. CADA gravação capturada é repassada ao simulador de regras (database.rules.json), papel a papel —
 // o fakefb não aplica regras, então isto é a prova de que a tela só grava o que o banco aceita.
 // Rodar: python3 -m http.server 8970 --directory . (na raiz) e `node docs/arezzo/testes/test_radar_tecnologia_editor.js` (BASE_URL troca o servidor).
@@ -42,8 +43,9 @@ async function abrir(browser,uid,viewport={width:1280,height:900}){
   await p.evaluate(uid=>window.__authCb({uid,email:uid+'@ciahering.com.br',displayName:uid,providerData:[{providerId:'google.com'}]}),uid);
   await p.waitForFunction(()=>window.__log.some(([,path])=>path.endsWith('tec_dev/config')));
   if(uid==='comum'){ await p.waitForTimeout(800); return {ctx,p,errs}; }
-  await p.getByRole('tab',{name:/Tecnologia/}).click();
-  await painel(p).getByRole('heading',{name:'Acompanhamento de entregas'}).waitFor();
+  await p.locator('#okr-espaco-btn:not([hidden])').waitFor();
+  await p.click('#okr-espaco-btn'); await p.getByRole('menuitem',{name:/Tecnologia/}).click();
+  await painel(p).locator('.okr-tec-topo').waitFor();
   return {ctx,p,errs};
 }
 const escritasDe=p=>p.evaluate(base=>(window.__escritasTodas||[]).filter(w=>w.p===base||w.p.startsWith(base+'/')),base);
@@ -95,70 +97,97 @@ const sai=async (p,loc)=>{ await loc.press('Tab'); await p.waitForTimeout(250); 
     assert.equal(Object.values(gw[4].v)[0].rotulo,'Período revisado');
     await g.ctx.close();
 
-    // ── Responsável: ficha viva ──
+    // ── Responsável: abrir → editar → 💾 Salvar (uma gravação só, campo a campo) ──
     const r=await abrir(browser,'resp');
-    const pr=painel(r.p);
-    await pr.locator('details[data-k="sq:varejo"] summary').click();
-    const f=pr.locator('details[data-k="sq:varejo"]');
-    assert.match(await f.textContent(),/Período anterior: previsibilidade 77% · 2 incidente/);
-    assert.equal(await f.locator('.okr-tec-resto').evaluate(n=>n.inert),true,'sem farol: o resto da ficha fica travado');
-    assert.equal(await r.p.evaluate(()=>[...document.querySelectorAll('#okr-tec-wrap button')].filter(b=>/^Salvar/.test(b.textContent)).length),0,'ficha viva: sem botão Salvar');
-    await f.getByLabel('Farol',{exact:true}).selectOption('risk'); await r.p.waitForTimeout(300);
-    assert.equal(await f.locator('.okr-tec-resto').evaluate(n=>n.inert),false,'com farol: a ficha destrava');
-    // redesenho (reabrir a aba) depois da 1ª gravação: o epic herdado continua oferecido, com o plano do anterior e travado para o responsável
-    await r.p.evaluate(()=>OkrTec.abrir()); await r.p.waitForTimeout(700);
-    const herd=await r.p.evaluate(()=>{ const row=document.querySelector('details[data-k="sq:varejo"] [data-ep="e1"]'); return row && { criar:!!row.querySelector('button.btn-p'), plano:row.querySelector('input[aria-label="Início planejado"]').value, trava:row.querySelector('input[aria-label="Início planejado"]').readOnly }; });
-    assert.deepEqual(herd,{criar:true,plano:epic.planoIni,trava:true},'epic herdado segue oferecido depois do redesenho, com o plano do anterior travado');
-    // foco e texto digitado sobrevivem ao Tab (a ficha não é redesenhada depois da própria gravação)
-    const obj=f.getByLabel('Objetivo',{exact:true}); await obj.fill('<b>Texto literal</b>'); await obj.press('Tab');
-    await r.p.keyboard.type('Inic'); await r.p.waitForTimeout(400);
-    const foco=await r.p.evaluate(()=>({ campo:document.activeElement?.getAttribute('aria-label'), valor:document.activeElement?.value }));
-    assert.deepEqual(foco,{campo:'Iniciativa',valor:'Inic'},'foco e o que já foi digitado no campo seguinte continuam');
-    await r.p.keyboard.press('Shift+Tab'); await r.p.waitForTimeout(250);   // sai da Iniciativa: grava
-    // métrica pela metade não grava
-    const prev=f.getByLabel('Previsibilidade (%)',{exact:true}); await prev.fill('80'); await sai(r.p,prev);
-    assert.match(await f.locator('.okr-tec-metrica').first().textContent(),/falta o outro valor/);
-    const lead=f.getByLabel('Lead time (dias)',{exact:true}); await lead.fill('6'); await sai(r.p,lead);
-    const lst=f.getByLabel('Entregas do período',{exact:true}); await lst.fill('Entrega um\nEntrega dois'); await sai(r.p,lst);
-    // epic herdado: só nasce no "Criar epic", com o plano do período anterior
-    assert.equal(await f.getByLabel('Início planejado').first().inputValue(),epic.planoIni);
-    await f.getByRole('button',{name:'Criar epic'}).first().click(); await r.p.waitForTimeout(400);
-    assert.equal(await f.getByLabel('Início planejado').first().evaluate(n=>n.readOnly),true,'depois de criado, o plano trava para o responsável');
-    // falha de gravação: o valor fica e aparece "tentar de novo"
-    await r.p.evaluate(()=>{ window.__denySet=(p,v)=>!!(v && typeof v==='object' && Object.keys(v).some(k=>/info\/valorEsperado/.test(k))); });
-    const ve=f.getByLabel('Valor esperado',{exact:true}); await ve.fill('20% menos falhas'); await sai(r.p,ve);
-    assert.equal(await ve.inputValue(),'20% menos falhas'); assert.match(await ve.locator('xpath=..').textContent(),/não salvo.*tentar de novo/);
-    await r.p.evaluate(()=>{ window.__denySet=null; });
-    await ve.locator('xpath=..').evaluate(l=>l.querySelector('.okr-tec-link').click()); await r.p.waitForTimeout(300);
-    assert.match(await ve.locator('xpath=..').textContent(),/✓ salvo/);
-    const rw=(await escritasDe(r.p));
-    const vals=await validar(r.p,'resp',rw.length);
-    const so=k=>vals.find(w=>Object.keys(w.v).some(x=>x.endsWith('/info/'+k)));
-    assert.deepEqual(Object.keys(so('objetivo').v).map(k=>k.split('/').pop()).sort(),['atualizadoEm','atualizadoPor','objetivo'],'cada gravação leva só o próprio campo (sem sobrescrever o resto)');
-    assert.equal(so('objetivo').v['relatorios/fev/varejo/info/objetivo'],'<b>Texto literal</b>');
-    assert.ok(!vals.some(w=>Object.keys(w.v).some(x=>x.endsWith('/info/entrega')) && w.v['relatorios/fev/varejo/info/entrega']?.leadTime===undefined),'métrica só grava o par');
-    const ep=vals.find(w=>w.v['relatorios/fev/varejo/epics/e1']); assert.equal(ep.v['relatorios/fev/varejo/epics/e1'].planoFim,epic.planoFim);
-    assert.match(await pr.locator('details[data-k="sq:varejo"] summary').textContent(),/Crítico/,'o chip do resumo acompanha o farol');
+    const pr=painel(r.p), M=r.p.locator('.okr-tec-modal'), salvar=M.getByRole('button',{name:'💾 Salvar'});
+    await pr.locator('.okr-tec-row[data-sq="varejo"]').click();
+    assert.equal(await salvar.isDisabled(),true,'sem farol: Salvar desligado');
+    assert.match(await M.locator('.pc-footer').textContent(),/Escolha o farol para salvar/);
+    const e1=M.locator('[data-ep="e1"]');
+    assert.match(await e1.textContent(),/do período anterior/,'epic do período anterior vem oferecido');
+    assert.equal(await e1.getByLabel('Início planejado').inputValue(),epic.planoIni);
+    assert.equal(await e1.getByLabel('Início planejado').evaluate(n=>n.readOnly),true,'plano herdado travado para o responsável');
+    await M.getByRole('radio',{name:/Crítico/}).click();
+    assert.equal(await salvar.isDisabled(),false);
+    await M.getByLabel('Objetivo (vira KR em 2027)').fill('<b>Texto literal</b>');
+    await M.getByLabel('Previsibilidade (%)').fill('80');
+    await r.p.evaluate(()=>{ window.__escritasTodas=[]; });
+    await salvar.click(); await r.p.waitForTimeout(250);
+    assert.match(await M.locator('.okr-tec-status').textContent(),/Entrega: preencha os dois valores/,'métrica pela metade não grava');
+    assert.equal((await escritasDe(r.p)).length,0);
+    await M.getByLabel('Lead time (dias)').fill('6');
+    const novoItem=M.getByLabel('Entregas do período: novo item');
+    await novoItem.fill('Entrega um'); await novoItem.press('Enter'); await M.getByLabel('Entregas do período: novo item').fill('Entrega dois'); await M.getByLabel('Entregas do período: novo item').press('Enter');
+    // ⋯ do epic herdado: Excluir desligado, com o motivo
+    await e1.getByRole('button',{name:/Mais ações: epic/}).click();
+    assert.equal(await r.p.getByRole('menuitem',{name:/Excluir epic/}).isDisabled(),true,'epic herdado não se exclui');
+    await r.p.keyboard.press('Escape');
+    assert.equal(await r.p.locator('.okr-tec-menu').count(),0); assert.equal(await r.p.locator('#okr-tec-ov').evaluate(n=>n.classList.contains('open')),true,'Esc fecha só o menu');
+    // epic novo: criar, excluir pelo ⋯, Desfazer, preencher
+    await M.getByRole('button',{name:'+ Adicionar epic'}).click();
+    const e0=M.locator('[data-ep="e0"]');   // e1 é do período anterior: o id novo nunca reaproveita
+    await e0.getByRole('button',{name:/Mais ações: epic/}).click();
+    await r.p.getByRole('menuitem',{name:/Excluir epic/}).click();
+    assert.equal(await M.locator('[data-ep="e0"]').count(),0,'epic criado sem querer: excluído');
+    await r.p.getByRole('button',{name:'Desfazer'}).click();
+    assert.equal(await M.locator('[data-ep="e0"]').count(),1,'Desfazer devolve o epic');
+    await e0.getByLabel('Nome do epic').fill('Epic novo');
+    for(const [l,v] of [['Início planejado','2027-02-02'],['Fim planejado','2027-02-28'],['Início atual','2027-02-02'],['Fim atual','2027-03-05']]) await e0.getByLabel(l).fill(v);
+    assert.match(await e0.textContent(),/atrasou em relação ao plano/);
+    await salvar.click(); await r.p.locator('#okr-tec-ov.open').waitFor({state:'detached'}).catch(()=>{});
+    await r.p.waitForFunction(()=>!document.getElementById('okr-tec-ov').classList.contains('open'));
+    const [w1]=await validar(r.p,'resp',1);
+    const k=Object.keys(w1.v).map(x=>x.replace('relatorios/fev/varejo/','')).sort();
+    assert.deepEqual(k,['epics/e0','epics/e1','info/atualizadoEm','info/atualizadoPor','info/entrega','info/entregas','info/farol','info/objetivo','info/tipo'],'grava só o que mudou: '+k);
+    assert.equal(w1.v['relatorios/fev/varejo/info/objetivo'],'<b>Texto literal</b>');
+    assert.deepEqual(w1.v['relatorios/fev/varejo/info/entregas'],['Entrega um','Entrega dois']);
+    assert.equal(w1.v['relatorios/fev/varejo/epics/e1'].planoFim,epic.planoFim,'herdado vai com o plano do anterior');
+    assert.match(await pr.locator('.okr-tec-row[data-sq="varejo"]').textContent(),/Crítico/,'a linha acompanha o que foi salvo');
+    // falha: o banco recusa → a ficha fica aberta com o valor e diz o porquê; de novo, sem recusa, grava
+    await pr.locator('.okr-tec-row[data-sq="varejo"]').click();
+    await r.p.evaluate(()=>{ window.__denySet=(p,v)=>!!(v && typeof v==='object' && Object.keys(v).some(k=>/info\/valorEsperado/.test(k))); window.__escritasTodas=[]; });
+    await M.getByLabel('Valor esperado').fill('20% menos falhas');
+    await salvar.click(); await r.p.waitForTimeout(300);
+    assert.match(await M.locator('.okr-tec-status').textContent(),/banco recusou/);
+    assert.equal(await M.getByLabel('Valor esperado').inputValue(),'20% menos falhas');
+    await r.p.evaluate(()=>{ window.__denySet=null; window.__escritasTodas=[]; });
+    await salvar.click(); await r.p.waitForFunction(()=>!document.getElementById('okr-tec-ov').classList.contains('open'));
+    const [w2]=await validar(r.p,'resp',1);
+    assert.deepEqual(Object.keys(w2.v).map(x=>x.split('/').pop()).sort(),['atualizadoEm','atualizadoPor','valorEsperado'],'segunda gravação: só o campo mudado');
+    // epic já salvo: o responsável não exclui (só gestor), e o menu diz por quê
+    await pr.locator('.okr-tec-row[data-sq="varejo"]').click();
+    await M.locator('[data-ep="e0"]').getByRole('button',{name:/Mais ações: epic/}).click();
+    const exc=r.p.getByRole('menuitem',{name:/Excluir epic/});
+    assert.equal(await exc.isDisabled(),true); assert.match(await exc.textContent(),/só um gestor exclui/);
+    await r.p.keyboard.press('Escape'); await M.getByRole('button',{name:'Cancelar'}).click();
     const deck=new URL(await pr.getByRole('link',{name:/Apresentar/}).getAttribute('href'));
     assert.equal(deck.search,'?deck=tecnologia&amb=dev&per=fev');
-    const antes=vals.at(-1).antes;
-    const rejeitado=(uid,mapa)=>{ const ok=update(rules,antes,auth(uid),mapa); escritas.push({papel:uid,operacao:'tentativa bloqueada',regra:ok?'permitida':'negada',caminhos:Object.keys(mapa).map(k=>k.replace(base+'/','')).join(', ')}); assert.equal(ok,false,uid); };
+    const antes=w2.antes;
+    const rejeitado=(uid,mapa)=>{ const ok=update(rules,antes,auth(uid),mapa); escritas.push({papel:uid,operacao:'tentativa bloqueada',regra:ok?'permitida':'negada',caminhos:Object.keys(mapa).map(k=>k.replace(base+'/','')).join(', ')}); assert.equal(ok,false,uid+' não deveria gravar '+Object.keys(mapa)); };
     rejeitado('resp',{[base+'/relatorios/fev/dados/info/objetivo']:'x',[base+'/relatorios/fev/dados/info/atualizadoPor']:'resp',[base+'/relatorios/fev/dados/info/atualizadoEm']:Date.now()});
     rejeitado('resp',{[base+'/relatorios/fev/varejo/epics/e1']:{...epic,planoFim:'2027-03-01'}});
+    rejeitado('resp',{[base+'/relatorios/fev/varejo/epics/e0']:null});
     for(const uid of ['diretoria','adm']) rejeitado(uid,{[base+'/relatorios/fev/varejo/info/objetivo']:'x',[base+'/relatorios/fev/varejo/info/atualizadoPor']:uid,[base+'/relatorios/fev/varejo/info/atualizadoEm']:Date.now()});
-    assert.equal(await pr.locator('details[data-k="sq:dados"] input, details[data-k="sq:dados"] select').count(),0,'squad que não é dele: sem campos');
+    // squad que não é dele: a ficha abre só para ler
+    await pr.locator('.okr-tec-row[data-sq="dados"]').click();
+    assert.equal(await M.getByRole('button',{name:'💾 Salvar'}).count(),0,'squad de outra pessoa: sem Salvar');
+    assert.equal(await M.getByLabel('Objetivo (vira KR em 2027)').evaluate(n=>n.readOnly),true);
+    assert.equal(await M.getByRole('radio',{name:/Crítico/}).isDisabled(),true);
+    await M.locator('.pc-footer').getByRole('button',{name:'Fechar',exact:true}).click();
     assert.deepEqual(r.errs,[]);
     await r.ctx.close();
 
     // ── Diretoria: só lê ──
     const d=await abrir(browser,'diretoria');
-    assert.equal(await painel(d.p).locator('.okr-tec-ficha').count(),0);
+    await painel(d.p).locator('.okr-tec-row[data-sq="varejo"]').click();
+    assert.equal(await d.p.locator('.okr-tec-modal').getByRole('button',{name:'💾 Salvar'}).count(),0);
+    assert.match(await d.p.locator('.okr-tec-modal .pc-footer').textContent(),/Você lê esta squad/);
     await validar(d.p,'diretoria',0);
     await d.ctx.close();
 
-    // ── ADM sem acesso: só fecha ──
+    // ── ADM sem acesso: só fecha (sem lista) ──
     const a=await abrir(browser,'adm');
-    assert.equal(await painel(a.p).locator('details').count(),0);
+    assert.equal(await painel(a.p).locator('.okr-tec-row').count(),0);
     await a.p.getByRole('button',{name:'Fechar período'}).click();
     await a.p.locator('#_uimp-ok').click();
     await painel(a.p).locator('.okr-tec-per').filter({hasText:/🔒 Fechado$/}).waitFor();
@@ -166,22 +195,24 @@ const sai=async (p,loc)=>{ await loc.press('Tab'); await p.waitForTimeout(250); 
     assert.equal(close.v.status,'fechado'); assert.equal(close.v.fechadoPor,'adm');
     await a.ctx.close();
 
-    // ── ADM que também é responsável: usa a ficha da própria squad ──
+    // ── ADM que também é responsável: Impedido na própria squad ──
     const ar=await abrir(browser,'admresp');
-    await painel(ar.p).locator('details[data-k="sq:dados"] summary').click();
-    await painel(ar.p).locator('details[data-k="sq:dados"]').getByLabel('Farol',{exact:true}).selectOption('block'); await ar.p.waitForTimeout(400);   // Impedido (T7): as regras no ar aceitam
+    await painel(ar.p).locator('.okr-tec-row[data-sq="dados"]').click();
+    const MA=ar.p.locator('.okr-tec-modal');
+    await MA.getByRole('radio',{name:/Impedido/}).click(); await MA.getByRole('button',{name:'💾 Salvar'}).click();
+    await ar.p.waitForFunction(()=>!document.getElementById('okr-tec-ov').classList.contains('open'));
     const [wa]=await validar(ar.p,'admresp',1);
-    assert.equal(wa.v['relatorios/fev/dados/info/farol'],'block');
-    assert.match(await painel(ar.p).locator('details[data-k="sq:dados"] summary').textContent(),/Impedido/);
+    assert.equal(wa.v['relatorios/fev/dados/info/farol'],'block'); assert.equal(wa.v['relatorios/fev/dados/info/tipo'],'Run');
+    assert.match(await painel(ar.p).locator('.okr-tec-row[data-sq="dados"]').textContent(),/Impedido/);
     await ar.ctx.close();
 
-    // ── Conta sem acesso: sem aba ──
+    // ── Conta sem acesso: sem o seletor de quadros ──
     const c=await abrir(browser,'comum');
-    assert.equal(await c.p.getByRole('tab',{name:/Tecnologia/}).count(),0);
+    assert.equal(await c.p.locator('#okr-espaco-btn').isHidden(),true);
     await validar(c.p,'comum',0);
     await c.ctx.close();
 
     console.table(escritas);
-    console.log('✅ Ficha viva e Gestão numa tela: toda gravação passa nas regras, por papel.');
+    console.log('✅ Lista + modal (Salvar) e Gestão numa tela: toda gravação passa nas regras, por papel.');
   }finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

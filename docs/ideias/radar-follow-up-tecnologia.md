@@ -68,8 +68,10 @@ No protótipo, cada área tem uma squad de exemplo. Em "Cross" e "Sistemas inter
 | T5 | **Cadência:** em aberto. O gestor cria cada período com início e fim livres; nada no modelo pressupõe quinzena ou mês. |
 | T6 | **Fechamento:** qualquer ADM fecha o período. É a única permissão do ADM, que não lê relatório. **Fechado é final:** ninguém edita, reabre ou apaga, nem gestor nem ADM. |
 | T7 | **Farol "Impedido"** (`block`, 30/11): roxo, distinto do vermelho; é o **pior** estado na tendência (Crítico → Impedido = ▼ piorou); contador próprio no consolidado, legenda e barra no roadmap. O protótipo (`docs/ideias/…html`) só conhece o rótulo, sem cor: é referência, o deck do motor é o que vale. |
-| T8 | **Ficha viva** (30/11): a squad aberta parece o slide; cada valor se edita no lugar e **grava sozinho** ao sair do campo ("✓ salvo"), sem botão Salvar; epic **novo** só nasce no "Criar epic" (o plano original trava na 1ª gravação); epics em tabela. |
+| T8 | ~~Ficha viva~~ (30/11): esteve só no dev (v2.161, #2072) e foi **substituída pela T10**. O Caio achou "tudo da mesma cor, nada explicativo". |
 | T9 | **Gestão numa tela só** (30/11): tabela de squads (nome, área, responsáveis em chips com busca), faixa de períodos (+ Período / Fechar) e lista de leitura; edição direta, grava sozinho. Squad não se apaga: arquiva (`ativo:false`). |
+| T10 | **Lista no padrão da aba Digital + modal da squad** (30/11, protótipo `radar-tecnologia-lista.html` aprovado): uma linha por squad, agrupada por área; o modal tem as cores das seções do Radar e uma frase explicando cada seção, e grava com **💾 Salvar** (só o que mudou). O menu ⋯ (ou o botão direito) em epics e itens edita, duplica, move e exclui com "Desfazer". Epic já salvo, só o gestor exclui (opção B, sem mudar a regra). |
+| T11 | **Quadros separados** (30/11): Digital e Tecnologia são quadros diferentes, como os squads no Maré. "🗂️ Trocar quadro ▾" no título, só para quem tem acesso à Tecnologia; no quadro da Tecnologia não aparece nada do Digital. Pega o núcleo útil da proposta "Radar por times" (#2073: um quadro com acesso próprio), sem o quadro de etapas, que é trabalho do Maré. |
 
 **Nós** (`kanban/tec` no prod, `kanban/tec_dev` nas páginas -dev; mesmas regras, conferidas por teste; só o `tec` vai para o backup diário):
 ```
@@ -224,7 +226,14 @@ Teste: `docs/arezzo/testes/test_apresentacao_tecnologia.js`, com repasse de **to
 
 **Entrada:** o botão "🎥 Apresentar" da aba 🛰️ Tecnologia, que é do contrato do Codex. Até lá, só pelo link.
 
-### Ficha viva e Gestão numa tela — feito no dev (30/11/2026, okr-dev v2.161)
+### Quadros, lista e modal — feito no dev (30/11/2026, okr-dev v2.162; substitui a ficha viva)
+- **Quadro:** `_okrSetView('tecnologia')` liga `body.okr-espaco-tec`, e o CSS esconde o que é só do Digital (vence os `style.display` inline do `renderOkrObjetivos`). O botão da antiga aba continua existindo, escondido, como marcador de acesso. A escolha fica em `localStorage` (`okr_quadro`) e na URL (`?okr=tecnologia`, com `replaceState`).
+- **Salvar:** um `update` só, com `info/<campo>` de cada campo mudado, mais `atualizadoPor`/`atualizadoEm`. Epics mudados ou novos vão inteiros; o gestor exclui com `null`. Relatório novo leva `farol` e `tipo` (exigidos pela regra). Uma métrica pela metade não salva, e a mensagem diz qual.
+- **Epics:** os do período anterior entram sozinhos, com o mesmo id e o mesmo plano. Um epic novo nunca reaproveita um id do anterior, porque o plano trava pelo id. Epic não tem Subir/Descer: a ordem é a do id.
+- **Excluir:** o responsável exclui só o que criou e ainda não salvou; o gestor exclui o que já está salvo, menos o herdado. O herdado reaparece enquanto existir no anterior: para encerrá-lo, marca-se 100% ou muda-se o farol.
+- Testes: `test_radar_tecnologia_editor.js` (cada gravação no simulador de regras, por papel; sabotagens de autor trocado e de plano herdado alterado) e `test_radar_tecnologia_ui.js` (quadros, filtros, lembrança, link, 1280/390 px nos 3 temas).
+
+#### Ficha viva (histórico: só no dev, v2.161)
 - **Gravação por campo:** cada campo grava `info/<campo>` + `atualizadoPor`/`atualizadoEm`, e só ele. A ficha não se redesenha depois da própria gravação; só ao trocar de período ou abrir a aba.
 - **Relatório novo:** o resto da ficha fica travado (`inert`) até o farol existir, porque a regra exige `farol` e `tipo` em `info`.
 - **Métricas:** gravam o par; com um valor só, aparece "falta o outro valor".

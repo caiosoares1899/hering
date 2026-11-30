@@ -24,6 +24,28 @@ completo, incluindo commits antigos sem PR/descrição detalhada).
 
 ## kanban.html (produção)
 
+### SÓ DEV — Radar dev: Tecnologia vira um quadro separado do Digital, com lista no padrão da Digital, modal da squad e menu ⋯ — 2026-11-30
+
+- **SÓ DEV (okr-dev v2.162).** Substitui a "ficha viva" da #2072 (v2.161).
+- **🗂️ Quadros Digital × Tecnologia.** O seletor "Trocar quadro ▾" fica no título do Radar, como o seletor de squad do Maré. Só aparece para quem tem acesso à Tecnologia; para os outros, o Radar segue igual.
+  - No quadro da Tecnologia somem as abas, os filtros, o "+ Novo Objetivo" e a Apresentação do Digital. A Tecnologia tem título, lista, Gestão e 🎥 Apresentar próprios.
+  - O Radar lembra o último quadro de cada pessoa. O link `?okr=tecnologia&per=` continua valendo.
+- **Lista de squads no padrão da aba Digital**, do protótipo aprovado:
+  - busca, área e farol, incluindo "⚠️ atenção, crítica ou impedida";
+  - ⭐ Pra você: sua squad, as em alerta e as sem relatório;
+  - contadores por farol;
+  - squads agrupadas por área, uma linha por squad, com borda na cor do farol, tipo, pessoas, barra dos epics e a decisão pendente.
+- **Modal da squad no padrão do Objetivo**, com as cores das seções do Radar:
+  - faróis em botões grandes com explicação, e o tipo (Run · Grow · Transform);
+  - 🎯 Objetivo e valor;
+  - 📊 Métricas comparadas ao período anterior;
+  - 🧩 Epics: % e datas editáveis; o plano fica travado para o responsável;
+  - ✅ Entregas, ➡️ Próximas e ⚠️ Riscos + decisão;
+  - 💾 Salvar grava só o que mudou, campo a campo.
+- **Menu ⋯ e botão direito** em cada epic e item: renomear/editar, duplicar, subir/descer (itens) e excluir com "Desfazer".
+  - O responsável exclui o que criou e ainda não salvou; epic já salvo, só o gestor exclui. É a regra atual, sem deploy.
+- **Testes:** `test_radar_tecnologia_editor.js` (cada gravação passa no simulador de regras, papel a papel, com sabotagem) e `test_radar_tecnologia_ui.js` (1280/390 px nos 3 temas).
+
 ### 🛰️ Radar: aba Tecnologia em "ficha viva" e Gestão numa tela só (SÓ DEV, okr v2.161) — 2026-11-30
 
 - **Antes:** formulário longo em caixas dentro de caixas, um Salvar no pé, três painéis separados para o gestor (criar período, editar período, squads e pessoas) e muitos cliques ("layout feio, muito quadrado", Caio).
@@ -31,6 +53,7 @@ completo, incluindo commits antigos sem PR/descrição detalhada).
 - **Gestão numa tela (T9):** faixa de períodos em chips (＋ Período com datas sugeridas, período aberto editável no lugar), tabela de squads (nome e área no lugar, responsáveis em chips com busca no diretório, Arquivar/Reativar — squad não se apaga) e lista de quem lê (tirar o acesso tira a edição, com confirmação).
 - **Impedido** no farol da squad e do epic (grava depois do deploy das regras da #2071).
 - Testes: `test_radar_tecnologia_editor.js` (toda gravação por papel no simulador de regras; foco no Tab; métrica pela metade; Criar epic; falha + tentar de novo; sabotagens de "sem redesenho" e "Criar epic") e `test_radar_tecnologia_ui.js`.
+- **Depois (v2.162):** a ficha viva foi substituída pela lista + modal com 💾 Salvar (entrada acima); Gestão numa tela, link e Impedido ficam.
 
 ### SÓ DEV — 🛰️ Tecnologia: farol Impedido, apresentação em papel de ponta a ponta e "a squad" (regras kanban/tec + okr-apresentacao.slide.html; deck no ar no merge, regras depois do deploy) — 2026-11-30
 

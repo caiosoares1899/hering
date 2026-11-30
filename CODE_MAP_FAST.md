@@ -118,16 +118,16 @@
 - *[+42 no mapa completo](CODE_MAP.md)*
 
 ### `okr-dev.html` (9 âncoras verificadas)
-- [`_okrObjUltimaAtividade`](okr-dev.html#L5721) · [`_renderMd`](okr-dev.html#L2643) · [`_okrToggleNotas`](okr-dev.html#L4286) · [`_okrAgendaCartoes`](okr-dev.html#L3172) · [`_okrObjParadoDias`](okr-dev.html#L5733) · [`loadOkrReuniaoNotas`](okr-dev.html#L3295)
-- [`_okrAgendaConfirmar`](okr-dev.html#L3195) · [`renderOkrNotas`](okr-dev.html#L3328) · [`_okrAgendaAplicar`](okr-dev.html#L3210)
+- [`_okrObjUltimaAtividade`](okr-dev.html#L6157) · [`_renderMd`](okr-dev.html#L2821) · [`_okrToggleNotas`](okr-dev.html#L4722) · [`_okrAgendaCartoes`](okr-dev.html#L3355) · [`_okrObjParadoDias`](okr-dev.html#L6169) · [`loadOkrReuniaoNotas`](okr-dev.html#L3478)
+- [`_okrAgendaConfirmar`](okr-dev.html#L3378) · [`renderOkrNotas`](okr-dev.html#L3511) · [`_okrAgendaAplicar`](okr-dev.html#L3393)
 
 ### `travessia-dev.html` (9 âncoras verificadas)
 - [`abrirApp`](travessia-dev.html#L1131) · [`farol`](travessia-dev.html#L451) · [`termometro`](travessia-dev.html#L462) · [`viewBau`](travessia-dev.html#L650) · [`viewDiario`](travessia-dev.html#L576) · [`viewAval`](travessia-dev.html#L705)
 - [`viewFrota`](travessia-dev.html#L775) · [`guardarBau`](travessia-dev.html#L903) · [`demoDados`](travessia-dev.html#L1038)
 
 ### `okr-apresentacao.slide.html` (12 âncoras verificadas)
-- [`buildSlides`](okr-apresentacao.slide.html#L1867) · [`startListeners`](okr-apresentacao.slide.html#L2886) · [`rebuild`](okr-apresentacao.slide.html#L1988) · [`fitSlideContent`](okr-apresentacao.slide.html#L2148) · [`_okrFitDetailSections`](okr-apresentacao.slide.html#L2481) · [`objMarcos`](okr-apresentacao.slide.html#L1444)
-- [`_okrViewerKey`](okr-apresentacao.slide.html#L3870) · [`_okrShowApp`](okr-apresentacao.slide.html#L3841) · [`_hojeStr`](okr-apresentacao.slide.html#L2556) · [`renderNotas`](okr-apresentacao.slide.html#L2614) · [`_okrAgendaHoje`](okr-apresentacao.slide.html#L2753) · [`_okrRenderCountdown`](okr-apresentacao.slide.html#L2799)
+- [`buildSlides`](okr-apresentacao.slide.html#L1873) · [`startListeners`](okr-apresentacao.slide.html#L2892) · [`rebuild`](okr-apresentacao.slide.html#L1994) · [`fitSlideContent`](okr-apresentacao.slide.html#L2154) · [`_okrFitDetailSections`](okr-apresentacao.slide.html#L2487) · [`objMarcos`](okr-apresentacao.slide.html#L1450)
+- [`_okrViewerKey`](okr-apresentacao.slide.html#L3876) · [`_okrShowApp`](okr-apresentacao.slide.html#L3847) · [`_hojeStr`](okr-apresentacao.slide.html#L2562) · [`renderNotas`](okr-apresentacao.slide.html#L2620) · [`_okrAgendaHoje`](okr-apresentacao.slide.html#L2759) · [`_okrRenderCountdown`](okr-apresentacao.slide.html#L2805)
 
 ### `mare-notif-dev.js` (3 âncoras verificadas)
 - [`AREAS`](mare-notif-dev.js#L56) · [`PUSH_PADRAO`](mare-notif-dev.js#L66) · [`TIPOS`](mare-notif-dev.js#L68)
