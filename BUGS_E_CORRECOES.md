@@ -87,6 +87,14 @@ Antes de alterar código compartilhado, queries do Firebase, fluxos de autentica
 
 ## 🐛 Histórico de Bugs e Correções
 
+### 2026-11-30 · 🔒 Fase C: kanban/usuarios deixa de ser legível por toda conta Hering — nó-pai só para ADM (regras; deploy só depois do checklist)
+
+- **Antes:** o `.read` do nó-pai dava a qualquer conta Google @ciahering, em cascata, as notificações (inclusive o "{nome} marcou que não está bem hoje" da Travessia), os `fcm_tokens` e o `notif_prefs` de todo mundo (escalado de 24/11, achado na #1931).
+- **Agora (decisão D1):** só ADM, pela régua das outras regras (`role === 'adm'` no próprio cadastro ou o e-mail do Caio), lê o nó inteiro. Cada pessoa continua lendo o próprio cadastro, e o `usuarios_publicos` segue aberto.
+- **Testes:** `functions/rules/__tests__/usuariosFaseCRules.test.js` (novo; sabotagem: 2 de 6 falham com a regra antiga) e a matriz do `functions/rules/__tests__/databaseRules.test.js` com o veredito do arquivo ativo.
+- **Reinventário de 30/11:** fora do ADM, só a apresentação do Radar ainda lia o nó inteiro (B8, #2044).
+- **Deploy:** `firebase deploy --only database` só depois do checklist "Antes da fase C" de `docs/ideias/usuarios-leitura-fechar.md`, incluindo o `docs/arezzo/testes/console_adm_regua.js`.
+
 ### 2026-11-30 · 🔒 Carga do diretório (A3) não completava espelho incompleto — 9 pessoas sem nome no usuarios_publicos (console_espelho_diretorio.js)
 
 - **Achado (30/11, conferência do A3 no prod):** 9 espelhos existiam sem `nome` (3 também sem `role`). Nasceram quando o Painel gravou só a torre ou o Gestor OKR, e o script só preenchia o básico de quem **não** tinha espelho. Depois da fase C, quem não é ADM veria essas pessoas só pelo uid.

@@ -38,15 +38,21 @@ const DB = { kanban: {
 } };
 const notif = (type) => Object.assign({ id: 'n1', title: 'Oi', sub: 'x', ts: '2026-10-05T10:00:00Z', read: false }, type === undefined ? {} : { type });
 
-// [descrição, op, caminho, valor novo, { ator: permitido? }]
+// [descrição, op, caminho, valor novo, { ator: permitido? }, { ator: permitido? só no arquivo ativo (só Hering) }]
+// O 6º item existe porque o arquivo arquivado com Arezzo é cópia exata de bcbd200: mudanças de regra posteriores (ex.: fase C de
+// kanban/usuarios, 30/11/2026) só valem no ativo.
 const CASOS = [
   ['ler kanban/usuarios inteiro (e-mails, tokens, notificações de todos)', 'read', 'kanban/usuarios', undefined,
-    { forasteiro: 0, arezzo_provedor_errado: 0, freela_cadastrado: 0, freela_novo: 0, membro: 1, po: 1, adm: 1, caio: 1, arezzo: 1, visualizador: 0 }],
+    { forasteiro: 0, arezzo_provedor_errado: 0, freela_cadastrado: 0, freela_novo: 0, membro: 1, po: 1, adm: 1, caio: 1, arezzo: 1, visualizador: 0 },
+    { membro: 0, po: 0 }],   // fase C (docs/ideias/usuarios-leitura-fechar.md): no arquivo ativo, só ADM/Caio leem o nó inteiro
   ['ler o próprio registro em usuarios', 'read', 'kanban/usuarios/ext1', undefined, { freela_cadastrado: 1 }],
   ['ler o próprio registro no 1º login (ainda não existe)', 'read', 'kanban/usuarios/ext2', undefined, { freela_novo: 1 }],
-  ['ler o registro de OUTRA pessoa', 'read', 'kanban/usuarios/victim', undefined, { forasteiro: 0, freela_cadastrado: 0, membro: 1, visualizador: 0 }],
-  ['ler as notificações de OUTRA pessoa', 'read', 'kanban/usuarios/victim/notificacoes', undefined, { forasteiro: 0, freela_cadastrado: 0, membro: 1 }],
-  ['ler os tokens de push de OUTRA pessoa', 'read', 'kanban/usuarios/victim/fcm_tokens', undefined, { forasteiro: 0, freela_cadastrado: 0 }],
+  ['ler o registro de OUTRA pessoa', 'read', 'kanban/usuarios/victim', undefined, { forasteiro: 0, freela_cadastrado: 0, membro: 1, visualizador: 0, adm: 1 },
+    { membro: 0 }],
+  ['ler as notificações de OUTRA pessoa', 'read', 'kanban/usuarios/victim/notificacoes', undefined, { forasteiro: 0, freela_cadastrado: 0, membro: 1, adm: 1 },
+    { membro: 0 }],
+  ['ler os tokens de push de OUTRA pessoa', 'read', 'kanban/usuarios/victim/fcm_tokens', undefined, { forasteiro: 0, freela_cadastrado: 0, membro: 1, po: 1, adm: 1 },
+    { membro: 0, po: 0, adm: 1 }],
   ['criar notificação (@menção) na caixa de outra pessoa', 'write', 'kanban/usuarios/victim/notificacoes/n1', notif('mention'),
     { forasteiro: 0, freela_novo: 0, visualizador: 0, arezzo_provedor_errado: 0, membro: 1, freela_cadastrado: 1, arezzo: 1, po: 1, adm: 1, caio: 1 }],
   ['criar notificação "painel_broadcast" (aviso geral — só PO/ADM)', 'write', 'kanban/usuarios/victim/notificacoes/n1', notif('painel_broadcast'),
@@ -63,7 +69,8 @@ const CASOS = [
     { forasteiro: 0, visualizador: 0, freela_novo: 0, membro: 1, arezzo: 1, freela_cadastrado: 1 }],
   ['escrever access_log de squad em que o freela NÃO está', 'write', 'kanban/squads/prf/access_log/l1', { ts: 1 }, { freela_cadastrado: 0, membro: 1 }],
   ['freela cria o próprio registro (cadastro)', 'write', 'kanban/usuarios/ext2', { role: 'membro', nome: 'Novo' }, { freela_novo: 1 }],
-  ['visualizador externo (painel_viewers) NÃO lê o registro de ninguém em usuarios (e-mail/notificações/tokens)', 'read', 'kanban/usuarios/victim/fcm_tokens', undefined, { visualizador: 0, membro: 1 }],
+  ['visualizador externo (painel_viewers) NÃO lê o registro de ninguém em usuarios (e-mail/notificações/tokens)', 'read', 'kanban/usuarios/victim/fcm_tokens', undefined, { visualizador: 0, membro: 1 },
+    { membro: 0, adm: 1 }],
   ['visualizador externo segue lendo o OKR (só acompanhar)', 'read', 'kanban/okr/objetivos', undefined, { visualizador: 1, membro: 1, forasteiro: 0, freela_cadastrado: 0 }],
   ['visualizador externo NÃO escreve no OKR', 'write', 'kanban/okr/objetivos/o1', { titulo: 'x' }, { visualizador: 0, forasteiro: 0, freela_cadastrado: 0, membro: 1 }],
   ['feed do sino único (notif_feed): empresa e visualizador leem; só a empresa escreve', 'read', 'kanban/notif_feed', undefined, { visualizador: 1, membro: 1, forasteiro: 0, freela_cadastrado: 0 }],
@@ -120,7 +127,8 @@ const CASOS = [
 //  • docs/arezzo/database.rules.com-arezzo.json (ARQUIVADA, pra religar a integração): a matriz como foi escrita (arezzo: 1 onde a empresa passa).
 const RULES_COM_AREZZO = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'docs', 'arezzo', 'database.rules.com-arezzo.json'), 'utf8'));
 for (const [modo, regras] of [['só Hering', RULES], ['arquivada com Arezzo', RULES_COM_AREZZO]]) {
-  for (const [desc, op, p, nv, esperado] of CASOS) {
+  for (const [desc, op, p, nv, esperadoBase, soHering] of CASOS) {
+    const esperado = modo === 'só Hering' ? Object.assign({}, esperadoBase, soHering || {}) : esperadoBase;
     test(`[${modo}] ${desc}`, () => {
       for (const [nome, ok] of Object.entries(esperado)) {
         const permitido = (modo === 'só Hering' && nome === 'arezzo') ? false : !!ok;
@@ -162,11 +170,11 @@ test('modo só Hering: o arquivo de regras ativo não menciona Arezzo/Microsoft 
   assert.equal(/arezzo|microsoft/.test(txt), false);
 });
 
-test('modo só Hering: conta Arezzo (Microsoft) não lê usuarios, não escreve notificação nem feedback; Hering+Google segue passando', () => {
+test('modo só Hering: conta Arezzo (Microsoft) não lê usuarios, não escreve notificação nem feedback; ADM Hering+Google segue lendo', () => {
   const az = ATOR.arezzo;
   assert.equal(check(RULES, DB, 'read', 'kanban/usuarios', az), false);
   assert.equal(check(RULES, DB, 'write', 'kanban/feedback/f1', az, { texto: 'x' }), false);
-  assert.equal(check(RULES, DB, 'read', 'kanban/usuarios', ATOR.membro), true);
+  assert.equal(check(RULES, DB, 'read', 'kanban/usuarios', ATOR.adm), true);
 });
 
 test('1º login do freela: depois de gravar o próprio registro com squad, já consegue escrever feedback/access_log', () => {
