@@ -100,14 +100,14 @@
 ## 2. Principais Âncoras Curadas por Arquivo (`-dev`)
 
 ### `kanban-dev.html` (209 âncoras verificadas)
-- [`ADM_EMAILS`](kanban-dev.html#L8182) · [`agentes`](kanban-dev.html#L9094) · [`CARD_SECTIONS`](kanban-dev.html#L9019) · [`fbSaveAll`](kanban-dev.html#L11113) · [`_reportUnexpectedCardDisappearance`](kanban-dev.html#L11421) · [`searchDependsCards`](kanban-dev.html#L40761)
-- [`_currentTheme`](kanban-dev.html#L39762) · [`_bfSemanaInfo`](kanban-dev.html#L4721) · [`maybeAutoArchiveOldCards`](kanban-dev.html#L18010) · [`_refreshComunicados`](kanban-dev.html#L44305) · [`renderHdMoreDD`](kanban-dev.html#L8533) · [`renderNormal`](kanban-dev.html#L16638)
-- [`updateMetrics`](kanban-dev.html#L17797) · [`openSearch`](kanban-dev.html#L40589) · [`_tbHandleDrop`](kanban-dev.html#L33655) · [`_sugestaoRecusarPermanente`](kanban-dev.html#L17291) · [`openMinhasPrefs`](kanban-dev.html#L17446) · [`renderCL`](kanban-dev.html#L21176)
-- [`renderCampDashboard`](kanban-dev.html#L27038) · [`_superPodeGerarFilhos`](kanban-dev.html#L37310) · [`CARD_LOCK_REQUEST_GRACE_MS`](kanban-dev.html#L18617) · [`loadNotifs`](kanban-dev.html#L33900) · [`_tmEscrever`](kanban-dev.html#L40912) · [`addCalendarToList`](kanban-dev.html#L36042)
-- [`toggleNotas`](kanban-dev.html#L24246) · [`AUTO_TRIGGERS`](kanban-dev.html#L37476) · [`blockerMode`](kanban-dev.html#L38243) · [`_cardDataCriacaoStr`](kanban-dev.html#L25448) · [`_settleBlockedTag`](kanban-dev.html#L38295) · [`excluirPadraoCard`](kanban-dev.html#L30331)
-- [`AGENTE_AGIL_MENTION_SQUADS`](kanban-dev.html#L9156) · [`_extKey`](kanban-dev.html#L43422) · [`renderIntakeBody`](kanban-dev.html#L27664) · [`exportBackupJSON`](kanban-dev.html#L43524) · [`delLink`](kanban-dev.html#L29331) · [`getEffectiveRole`](kanban-dev.html#L8317)
-- [`allIdentities`](kanban-dev.html#L9106) · [`openCard`](kanban-dev.html#L19599) · [`fbCreateCard`](kanban-dev.html#L11356) · [`toggleTheme`](kanban-dev.html#L39824) · [`_bfUpdateCountdown`](kanban-dev.html#L40107) · [`_renderArquivadosBody`](kanban-dev.html#L28372)
-- [`COMUNICADOS_POLL_MS`](kanban-dev.html#L44287) · [`renderRaiaOwner`](kanban-dev.html#L16696) · [`renderBoardDataGrid`](kanban-dev.html#L17824) · [`renderSearchResults`](kanban-dev.html#L40603) · [`SUGESTAO_TIMELINE_JANELA_SESSOES`](kanban-dev.html#L15932) · [`renderMinhasPrefsBody`](kanban-dev.html#L17451)
+- [`ADM_EMAILS`](kanban-dev.html#L8186) · [`agentes`](kanban-dev.html#L9098) · [`CARD_SECTIONS`](kanban-dev.html#L9023) · [`fbSaveAll`](kanban-dev.html#L11117) · [`_reportUnexpectedCardDisappearance`](kanban-dev.html#L11425) · [`searchDependsCards`](kanban-dev.html#L40771)
+- [`_currentTheme`](kanban-dev.html#L39772) · [`_bfSemanaInfo`](kanban-dev.html#L4725) · [`maybeAutoArchiveOldCards`](kanban-dev.html#L18014) · [`_refreshComunicados`](kanban-dev.html#L44315) · [`renderHdMoreDD`](kanban-dev.html#L8537) · [`renderNormal`](kanban-dev.html#L16642)
+- [`updateMetrics`](kanban-dev.html#L17801) · [`openSearch`](kanban-dev.html#L40599) · [`_tbHandleDrop`](kanban-dev.html#L33665) · [`_sugestaoRecusarPermanente`](kanban-dev.html#L17295) · [`openMinhasPrefs`](kanban-dev.html#L17450) · [`renderCL`](kanban-dev.html#L21186)
+- [`renderCampDashboard`](kanban-dev.html#L27048) · [`_superPodeGerarFilhos`](kanban-dev.html#L37320) · [`CARD_LOCK_REQUEST_GRACE_MS`](kanban-dev.html#L18621) · [`loadNotifs`](kanban-dev.html#L33910) · [`_tmEscrever`](kanban-dev.html#L40922) · [`addCalendarToList`](kanban-dev.html#L36052)
+- [`toggleNotas`](kanban-dev.html#L24256) · [`AUTO_TRIGGERS`](kanban-dev.html#L37486) · [`blockerMode`](kanban-dev.html#L38253) · [`_cardDataCriacaoStr`](kanban-dev.html#L25458) · [`_settleBlockedTag`](kanban-dev.html#L38305) · [`excluirPadraoCard`](kanban-dev.html#L30341)
+- [`AGENTE_AGIL_MENTION_SQUADS`](kanban-dev.html#L9160) · [`_extKey`](kanban-dev.html#L43432) · [`renderIntakeBody`](kanban-dev.html#L27674) · [`exportBackupJSON`](kanban-dev.html#L43534) · [`delLink`](kanban-dev.html#L29341) · [`getEffectiveRole`](kanban-dev.html#L8321)
+- [`allIdentities`](kanban-dev.html#L9110) · [`openCard`](kanban-dev.html#L19609) · [`fbCreateCard`](kanban-dev.html#L11360) · [`toggleTheme`](kanban-dev.html#L39834) · [`_bfUpdateCountdown`](kanban-dev.html#L40117) · [`_renderArquivadosBody`](kanban-dev.html#L28382)
+- [`COMUNICADOS_POLL_MS`](kanban-dev.html#L44297) · [`renderRaiaOwner`](kanban-dev.html#L16700) · [`renderBoardDataGrid`](kanban-dev.html#L17828) · [`renderSearchResults`](kanban-dev.html#L40613) · [`SUGESTAO_TIMELINE_JANELA_SESSOES`](kanban-dev.html#L15936) · [`renderMinhasPrefsBody`](kanban-dev.html#L17455)
 - *[+161 no mapa completo](CODE_MAP.md)*
 
 ### `painel-dev.html` (66 âncoras verificadas)
@@ -118,16 +118,16 @@
 - *[+42 no mapa completo](CODE_MAP.md)*
 
 ### `okr-dev.html` (9 âncoras verificadas)
-- [`_okrObjUltimaAtividade`](okr-dev.html#L5372) · [`_renderMd`](okr-dev.html#L2615) · [`_okrToggleNotas`](okr-dev.html#L3937) · [`_okrAgendaCartoes`](okr-dev.html#L3144) · [`_okrObjParadoDias`](okr-dev.html#L5384) · [`loadOkrReuniaoNotas`](okr-dev.html#L3267)
-- [`_okrAgendaConfirmar`](okr-dev.html#L3167) · [`renderOkrNotas`](okr-dev.html#L3300) · [`_okrAgendaAplicar`](okr-dev.html#L3182)
+- [`_okrObjUltimaAtividade`](okr-dev.html#L5721) · [`_renderMd`](okr-dev.html#L2643) · [`_okrToggleNotas`](okr-dev.html#L4286) · [`_okrAgendaCartoes`](okr-dev.html#L3172) · [`_okrObjParadoDias`](okr-dev.html#L5733) · [`loadOkrReuniaoNotas`](okr-dev.html#L3295)
+- [`_okrAgendaConfirmar`](okr-dev.html#L3195) · [`renderOkrNotas`](okr-dev.html#L3328) · [`_okrAgendaAplicar`](okr-dev.html#L3210)
 
 ### `travessia-dev.html` (9 âncoras verificadas)
 - [`abrirApp`](travessia-dev.html#L1131) · [`farol`](travessia-dev.html#L451) · [`termometro`](travessia-dev.html#L462) · [`viewBau`](travessia-dev.html#L650) · [`viewDiario`](travessia-dev.html#L576) · [`viewAval`](travessia-dev.html#L705)
 - [`viewFrota`](travessia-dev.html#L775) · [`guardarBau`](travessia-dev.html#L903) · [`demoDados`](travessia-dev.html#L1038)
 
 ### `okr-apresentacao.slide.html` (12 âncoras verificadas)
-- [`buildSlides`](okr-apresentacao.slide.html#L1527) · [`startListeners`](okr-apresentacao.slide.html#L2544) · [`rebuild`](okr-apresentacao.slide.html#L1647) · [`fitSlideContent`](okr-apresentacao.slide.html#L1807) · [`_okrFitDetailSections`](okr-apresentacao.slide.html#L2140) · [`objMarcos`](okr-apresentacao.slide.html#L1105)
-- [`_okrViewerKey`](okr-apresentacao.slide.html#L3521) · [`_okrShowApp`](okr-apresentacao.slide.html#L3492) · [`_hojeStr`](okr-apresentacao.slide.html#L2215) · [`renderNotas`](okr-apresentacao.slide.html#L2273) · [`_okrAgendaHoje`](okr-apresentacao.slide.html#L2412) · [`_okrRenderCountdown`](okr-apresentacao.slide.html#L2458)
+- [`buildSlides`](okr-apresentacao.slide.html#L1867) · [`startListeners`](okr-apresentacao.slide.html#L2886) · [`rebuild`](okr-apresentacao.slide.html#L1988) · [`fitSlideContent`](okr-apresentacao.slide.html#L2148) · [`_okrFitDetailSections`](okr-apresentacao.slide.html#L2481) · [`objMarcos`](okr-apresentacao.slide.html#L1444)
+- [`_okrViewerKey`](okr-apresentacao.slide.html#L3870) · [`_okrShowApp`](okr-apresentacao.slide.html#L3841) · [`_hojeStr`](okr-apresentacao.slide.html#L2556) · [`renderNotas`](okr-apresentacao.slide.html#L2614) · [`_okrAgendaHoje`](okr-apresentacao.slide.html#L2753) · [`_okrRenderCountdown`](okr-apresentacao.slide.html#L2799)
 
 ### `mare-notif-dev.js` (3 âncoras verificadas)
 - [`AREAS`](mare-notif-dev.js#L56) · [`PUSH_PADRAO`](mare-notif-dev.js#L66) · [`TIPOS`](mare-notif-dev.js#L68)
