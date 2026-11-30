@@ -376,3 +376,9 @@ Caio confirmou o merge e o deploy da #1986 (regras do `enc` e `functions:conchaA
 - **Fila:** a dica 🧭 Boas-vindas entrou na #2042 (Codex).
 - **PR #1906** (Configurar horário no Bastidor) fechada sem merge, a pedido do Caio: parada desde 20/11.
 
+## Confirmação de deploy — 30/11/2026 (Tecnologia no Radar)
+- **Regras:** `firebase deploy --only database` rodado pelo Caio (Mac), da `main` depois das #2060, #2061 e #2063. Subiram `kanban/tec` e `kanban/tec_dev`: config, períodos, relatórios, sala ao vivo, anotações e agenda.
+- **Cadastro inicial:** o script de console do Caio gravou o Rafael como gestor e a lista de acesso nos dois nós.
+- **Deck:** `okr-apresentacao.slide.html?deck=tecnologia`, tag `radar-tecnologia-v1`. Fica vazio até o primeiro período, que vem do editor do Codex.
+- **Ainda pendente:** o deploy das funções de backup (`backupCompletoSemanal`, `backupGlobalDiario`) para o `kanban/tec` entrar no backup diário. A linha está no Quadro, junto com a do Perfil.
+
