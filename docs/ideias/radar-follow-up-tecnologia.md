@@ -236,3 +236,33 @@ Teste: `docs/arezzo/testes/test_apresentacao_tecnologia.js`, com repasse de **to
   - o ✕ no chip do responsável tira só a edição; tirar da lista de leitura tira acesso e edição, com confirmação.
 - **Busca de pessoa:** lê `usuarios_publicos` só quando se abre a busca.
 
+## Redesenho da aba no padrão da Digital (30/11/2026, protótipo)
+O Caio achou a ficha viva ainda ruim ("tudo da mesma cor, nada explicativo e didático"). A direção dele: **"uma experiência muito parecida com a aba Digital, mas em formato de lista, sem inventar tanto"**, e **"usa as cores para diferenciar, que nem no Radar"**.
+
+Protótipo: [radar-tecnologia-lista.html](radar-tecnologia-lista.html), sem banco e com dados de exemplo. Capturas em `docs/capturas/radar-tecnologia-lista/`.
+
+**Lista:**
+- busca, filtro por área e por farol;
+- faixa ⭐ Pra você;
+- contadores por farol;
+- squads agrupadas por área (como as gerências);
+- uma linha por squad: farol na borda e na bolinha, tipo, PO e Tech lead, barra dos epics por farol, decisão pendente.
+
+**Modal**, igual ao do Objetivo:
+- atalhos coloridos com contagem;
+- caixa de contexto com o farol em botões grandes coloridos (com o significado de cada um) e o tipo de trabalho;
+- seções com as cores do Radar:
+
+| Seção | Cor (equivalente no Radar) |
+|---|---|
+| 🎯 Objetivo e valor | azul (Indicadores) |
+| 📊 Métricas | rosa (Atingimento) |
+| 🧩 Epics | turquesa (Marcos) |
+| ✅ Entregas | verde (Progressos) |
+| ➡️ Próximas | índigo (Próximos passos) |
+| ⚠️ Riscos e decisão | âmbar (Riscos) |
+
+- uma frase explicando cada seção, e cada métrica com a explicação e a comparação com a quinzena anterior;
+- listas com "+ Add", ✕ e clique para editar;
+- **Salvar explícito no rodapé**, como no Radar. Isso substitui a gravação automática da ficha viva, que fica fora: no Radar, o padrão é Salvar.
+
