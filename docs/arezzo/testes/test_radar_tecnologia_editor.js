@@ -45,7 +45,8 @@ async function abrir(browser,uid,viewport={width:1280,height:900},muda){
   if(uid==='comum'){ await p.waitForTimeout(800); return {ctx,p,errs}; }
   await p.locator('#okr-espaco-btn:not([hidden])').waitFor();
   await p.click('#okr-espaco-btn'); await p.getByRole('menuitem',{name:/Tecnologia/}).click();
-  await painel(p).locator('.okr-tec-topo').waitFor();
+  await painel(p).waitFor();
+  await painel(p).locator('.okr-tec-topo').waitFor({state:'attached'});
   return {ctx,p,errs};
 }
 const escritasDe=p=>p.evaluate(base=>(window.__escritasTodas||[]).filter(w=>w.p===base||w.p.startsWith(base+'/')),base);
@@ -64,6 +65,42 @@ const sai=async (p,loc)=>{ await loc.press('Tab'); await p.waitForTimeout(250); 
 (async()=>{
   const browser=await chromium.launch({executablePath:chrome});
   try{
+    const capturas=process.env.CAPTURAS_CADASTRO;
+    if(capturas) fs.mkdirSync(capturas,{recursive:true});
+    for(const width of [1280,390]){
+      for(const vazio of [true,false]){
+        const {ctx,p}=await abrir(browser,'gestor',{width,height:900},db=>{
+          if(vazio){db.kanban.tec_dev.periodos={};db.kanban.tec_dev.config.squads={};}
+        });
+        const gestao=painel(p).locator('details[data-k="gestao"]');
+        if(!vazio) await gestao.locator('summary').click();
+        assert.equal(await gestao.getByRole('heading',{name:'Períodos',exact:true}).isVisible(),true);
+        assert.equal(await gestao.getByRole('heading',{name:'Acesso de leitura',exact:true}).isVisible(),true);
+        if(vazio){
+          assert.equal(await painel(p).getByLabel('Período',{exact:true}).isVisible(),false);
+          const acao=gestao.getByRole('button',{name:'＋ Período'});
+          await acao.press('Enter');
+          assert.equal(await acao.getAttribute('aria-expanded'),'true');
+          assert.equal(await gestao.getByLabel('Rótulo do período',{exact:true}).evaluate(el=>el===document.activeElement),true);
+          await gestao.getByRole('button',{name:'Cancelar',exact:true}).click();
+          assert.equal(await acao.getAttribute('aria-expanded'),'false');
+          assert.equal(await acao.evaluate(el=>el===document.activeElement),true);
+        }
+        for(const [nome,tema] of [['abrolhos',''],['lencois','light'],['vice','vice']]){
+          await p.evaluate(t=>document.documentElement.dataset.theme=t,tema);
+          const cabe=await gestao.evaluate(el=>el.scrollWidth<=el.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth);
+          assert.ok(cabe,width+' '+nome+' '+vazio);
+          if(capturas){
+            await p.evaluate(()=>window.scrollTo(0,0));
+            await p.screenshot({path:path.join(capturas,(vazio?'vazio':'cadastro')+'-'+width+'-'+nome+'.png'),fullPage:true});
+          }
+        }
+        await validar(p,'gestor',0);
+        await ctx.close();
+      }
+    }
+    console.log('✅ Gestão vazia e preenchida, 1280/390 px, três temas e foco por teclado.');
+
     // ── Gestor: Gestão numa tela só ──
     const g=await abrir(browser,'gestor');
     const pg=painel(g.p);

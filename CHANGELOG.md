@@ -24,6 +24,10 @@ completo, incluindo commits antigos sem PR/descrição detalhada).
 
 ## kanban.html (produção)
 
+### 🛰️ Radar: cadastro de Tecnologia organizado por período, squads e acesso (SÓ DEV) — 2026-11-30
+
+A Gestão do acompanhamento passa a ter seções com ações e estados vazios claros, campos rotulados e formulários que funcionam por teclado e toque.
+
 ### PROD — Radar: Tecnologia vira um quadro separado do Digital, com lista no padrão da Digital, modal da squad e menu ⋯ — 2026-11-30
 
 - **PROD (okr v2.162, PR desta promoção).** Substitui a "ficha viva" da #2072 (v2.161).
