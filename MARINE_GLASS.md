@@ -389,6 +389,28 @@ Todas as páginas abaixo usam os **mesmos tokens** (seção 3) e a mesma receita
 Cada aplicação prova que o sistema funciona fora do board original — é isso
 que o torna um sistema de marca, não uma feature de um produto só.
 
+### Exceção deliberada: o deck de Tecnologia do Radar é "carta náutica" (30/11/2026)
+
+A apresentação do **acompanhamento de entregas de Tecnologia** (protótipo em
+`docs/ideias/radar-follow-up-tecnologia.html`; vai para o motor da
+`okr-apresentacao.slide.html` como um segundo deck) **não** usa vidro sobre oceano,
+por decisão do Caio: ela precisa se diferenciar do deck de OKR do Radar à primeira
+vista. A família continua marinha, mas é a **carta náutica**:
+- papel com um toque de azul (`#f4f7fa`, nunca branco puro) e tinta azul-marinho;
+- fios finos e moldura dupla;
+- números grandes em serifa, como as sondagens de uma carta;
+- monoespaçada só em datas, porcentagens e marcas da régua.
+
+**Regra que mantém a exceção honesta: todo elemento náutico carrega dado.**
+- A grade do roadmap é a escala real de semanas.
+- "Hoje" é uma linha de rumo.
+- O farol é uma luz **mais** o rótulo em texto.
+- Nada de coordenada inventada, rosa dos ventos, brilho ou monoespaçada decorativa.
+
+Todo o CSS fica sob `.tec-deck`, com tokens `--tc-*`, para não vazar no deck de OKR.
+**Não "corrija" de volta para vidro** numa rodada de `/melhoriauiux`. O editor da
+torre de Tecnologia (no `okr-dev`) continua Marine Glass normal.
+
 ## 10. Prompt-modelo (para gerar qualquer peça em Marine Glass)
 
 Use este prompt como base — ajuste o trecho `[O QUE VOCÊ PRECISA]` pro
