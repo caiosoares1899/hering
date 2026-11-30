@@ -24,6 +24,12 @@ completo, incluindo commits antigos sem PR/descrição detalhada).
 
 ## kanban.html (produção)
 
+### 🛰️ Radar: aba Tecnologia mais clara — período no topo, squads por área, farol com cor, Salvar sempre à vista (/melhoriauiux, SÓ DEV, okr v2.160) — 2026-11-30
+
+- **Antes:** doze caixas iguais empilhadas, com as ferramentas do gestor ANTES das squads; farol só em texto; área repetida em cada squad; campos longos cortados ("Priscila / Fernando Batis…"); cada métrica numa linha inteira; cada epic com 7 campos abertos ("Epic e1"); Salvar pequeno no pé de um formulário de 4,5 mil px no celular; salvar fechava tudo.
+- **Depois:** período + datas + Apresentar/Fechar no topo; squads agrupadas pelas 6 áreas; chip de farol (cor + bolinha + texto) e "✏️ Sua squad"; ⚙️ Gestão do acompanhamento recolhida no fim (aberta no 1º uso); Objetivo/Iniciativa/Decisão com largura; Entrega · Estabilidade · Custo lado a lado; epics recolhíveis com resumo (nome · % · fim · farol); plano travado explicado; barra fixa com ➕ Adicionar epic e Salvar; o que estava aberto continua aberto depois de salvar.
+- Responsável no celular: ~4,5 mil → ~3,1 mil px. Teste: `docs/arezzo/testes/test_radar_tecnologia_ui.js` (1280/390, 3 temas).
+
 ### 🛰️ Radar: aba Tecnologia para editar o acompanhamento (SÓ DEV) — 2026-11-30
 
 Gestores configuram squads, pessoas e períodos. Responsáveis preenchem o acompanhamento próprio, diretoria consulta e ADM fecha períodos. A aba abre a apresentação de Tecnologia no período selecionado.

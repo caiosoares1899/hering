@@ -55,31 +55,34 @@ async function validar(p,uid,esperadas){
   }
   return writes;
 }
+// /melhoriauiux 30/11: as ferramentas do gestor ficam em "⚙️ Gestão do acompanhamento" (recolhida), e o aberto/fechado sobrevive ao redesenho
+const abrirSecao=(p,nome)=>p.evaluate(n=>{ const ds=[...document.querySelectorAll('#okr-tec-wrap details')]; const t=d=>d.firstElementChild?.textContent.trim();
+  const g=ds.find(d=>t(d)==='⚙️ Gestão do acompanhamento'); if(g) g.open=true; const d=ds.find(d=>t(d)===n); if(d) d.open=true; },nome);
 async function fechado(p){
-  await painel(p).locator('p').filter({hasText:/ · Fechado$/}).waitFor();
+  await painel(p).locator('.okr-tec-per').filter({hasText:/🔒 Fechado$/}).waitFor();
 }
 (async()=>{
   const browser=await chromium.launch({executablePath:chrome});
   try{
     const g=await abrir(browser,'gestor');
     const pg=painel(g.p);
-    await pg.getByText('Configurar squads e pessoas',{exact:true}).click();
+    await abrirSecao(g.p,'Configurar squads e pessoas');
     await pg.getByLabel('Identificador da squad',{exact:true}).fill('nova-squad');
     await pg.getByLabel('Nome da squad',{exact:true}).fill('Nova squad');
     await botao(g.p,'Salvar squad').click();
-    await pg.getByText('Configurar squads e pessoas',{exact:true}).click();
+    await abrirSecao(g.p,'Configurar squads e pessoas');
     await pg.getByLabel('Buscar no diretório',{exact:true}).fill('Pessoa');
     await pg.getByLabel('Pessoa',{exact:true}).selectOption('nova');
     await pg.getByLabel('Pode ler o acompanhamento').check();
     await pg.getByLabel('Responsável por Varejo').check();
     await botao(g.p,'Salvar acesso da pessoa').click();
-    await pg.getByText('Configurar squads e pessoas',{exact:true}).click();
+    await abrirSecao(g.p,'Configurar squads e pessoas');
     await pg.getByLabel('Buscar no diretório',{exact:true}).fill('Pessoa');
     await pg.getByLabel('Pessoa',{exact:true}).selectOption('nova');
     await pg.getByLabel('Pode ler o acompanhamento').uncheck();
     await botao(g.p,'Salvar acesso da pessoa').click();
-    const novo=pg.locator('details').filter({has:g.p.locator('summary').filter({hasText:/^Criar período$/})});
-    await novo.locator('summary').click();
+    const novo=pg.locator('details[data-k="gestao:novo"]');
+    await abrirSecao(g.p,'Criar período');
     await novo.getByLabel('Rótulo',{exact:true}).fill('Período novo');
     await novo.getByLabel('Início do período',{exact:true}).fill('2027-03-01');
     await novo.getByLabel('Fim do período',{exact:true}).fill('2027-02-28');
@@ -87,8 +90,8 @@ async function fechado(p){
     await novo.getByLabel('Fim do período',{exact:true}).fill('2027-03-20');
     await botao(g.p,'Criar período').click();
     await pg.getByLabel('Período',{exact:true}).getByText('Período novo · Aberto',{exact:true}).waitFor({state:'attached'});
-    const editar=pg.locator('details').filter({has:g.p.locator('summary').filter({hasText:/^Editar período$/})});
-    await editar.locator('summary').click();
+    const editar=pg.locator('details[data-k="gestao:editar"]');
+    await abrirSecao(g.p,'Editar período');
     await editar.getByLabel('Rótulo',{exact:true}).fill('Período revisado');
     await botao(g.p,'Salvar período').click();
     await pg.getByText('Período revisado · Aberto',{exact:true}).waitFor({state:'attached'});
@@ -104,14 +107,14 @@ async function fechado(p){
     const r=await abrir(browser,'resp');
     const pr=painel(r.p);
     await pr.locator('summary').filter({hasText:/^Varejo/}).click();
-    assert.match(await pr.textContent(),/Previsibilidade: 77 · Incidentes: 2/);
+    assert.match(await pr.textContent(),/Período anterior: previsibilidade 77% · 2 incidente/);
     assert.equal(await pr.getByLabel('Início planejado').inputValue(),epic.planoIni);
     assert.equal(await pr.getByLabel('Início planejado').evaluate(n=>n.readOnly),true);
     await pr.getByLabel('Objetivo',{exact:true}).fill('<b>Texto literal</b>');
     await pr.getByLabel('Farol',{exact:true}).selectOption('risk');
     await pr.getByLabel('Entregas do período',{exact:true}).fill('Entrega um\nEntrega dois');
     await botao(r.p,'Salvar acompanhamento').click();
-    await pr.getByText('Tendência: Piorou',{exact:true}).waitFor({state:'attached'});
+    await pr.getByText(/Tendência: ▼ Piorou/).waitFor({state:'attached'});
     const [w]=await validar(r.p,'resp',1);
     const info=w.v['relatorios/fev/varejo/info'];
     assert.equal(info.objetivo,'<b>Texto literal</b>');
@@ -127,7 +130,7 @@ async function fechado(p){
     rejeitado('resp',{[base+'/relatorios/fev/varejo/epics/e1']:{...epic,planoFim:'2027-03-01'}});
     for(const uid of ['diretoria','adm']) rejeitado(uid,{[base+'/relatorios/fev/varejo/info']:{...info,atualizadoPor:uid}});
     await pr.locator('summary').filter({hasText:/^Dados/}).click();
-    assert.equal(await botao(r.p,'Salvar acompanhamento').filter({visible:true}).count(),0);
+    assert.equal(await pr.locator('details[data-k="sq:dados"]').getByRole('button',{name:'Salvar acompanhamento'}).count(),0,'squad que não é dele: sem Salvar');   // a Varejo segue aberta depois de salvar (/melhoriauiux 30/11)
     await r.ctx.close();
 
     const d=await abrir(browser,'diretoria');
@@ -154,7 +157,7 @@ async function fechado(p){
     assert.equal(await par.getByLabel('Farol',{exact:true}).inputValue(),'','relatório novo começa sem farol');
     await par.getByLabel('Farol',{exact:true}).selectOption('watch');
     await botao(ar.p,'Salvar acompanhamento').click();
-    await par.getByText(/Dados · Dados · Em atenção/).waitFor({state:'attached'});
+    await par.locator('summary').filter({hasText:/^Dados.*Em atenção/}).waitFor({state:'attached'});
     const [wa]=await validar(ar.p,'admresp',1);
     assert.equal(wa.v['relatorios/fev/dados/info'].farol,'watch');
     await ar.ctx.close();
