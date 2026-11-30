@@ -7782,7 +7782,7 @@ window._bfSemanaInfo = function(agoraMs){
   </button>
 </nav>
 
-<div class="version">v8.30.1035-dev</div>
+<div class="version">v8.30.1036-dev</div>
 
 <!-- FIREBASE SDK -->
 <!-- Vendorizado em vendor/firebase-10.14.1/ (não vem mais do gstatic.com) —
@@ -18242,10 +18242,10 @@ function _cardDatasToSave(card){
   const d=_cardDatasNow();
   const prob=_cardPeriodoProblema(d);
   _mostrarAvisoPeriodo(prob);
-  // A base do merge remoto acompanha o que está NA TELA (não o que foi
-  // gravado): assim uma atualização de outra aba não apaga a data que a
-  // pessoa acabou de digitar enquanto falta a outra.
-  _modalDatasBase={...d};
+  // O período só vira base da sincronização quando pode ser salvo.
+  // Enquanto falta uma data, a diferença da base protege o rascunho.
+  _modalDatasBase.dueHora=d.dueHora;
+  if(!prob) _modalDatasBase={...d};
   if(prob){
     // Mantém o período já salvo (sempre completo e válido) — nunca grava metade.
     const ok=_calCardTemPeriodo(card);
@@ -18941,10 +18941,16 @@ function _modalSyncCol(){
   if(!editingId) return;
   const ov=document.getElementById('card-ov'); if(!ov || !ov.classList.contains('open')) return;
   const c=cards.find(x=>x.id===editingId); if(!c) return;
-  // Campos intocados acompanham o banco; rascunhos locais continuam no DOM.
+  // Início e Fim são um par: sincronizar somente um deles mistura o
+  // período remoto com o rascunho de quem está editando.
+  const periodoIntocado=['inicio','fim'].every(f=>{
+    const el=document.getElementById('m-'+f);
+    return el && !el.validity.badInput && el.value===_modalDatasBase[f];
+  });
   _CARD_DATAS.forEach(f=>{
+    if(f!=='dueHora' && !periodoIntocado) return;
     const el=document.getElementById('m-'+f), next=c[f]||'';
-    if(el && el.value===_modalDatasBase[f]){
+    if(el && !el.validity.badInput && el.value===_modalDatasBase[f] && el.value!==next){
       const old=el.value;
       el.value=next; _modalDatasBase[f]=el.value;
       if(_cardManualSnap && _cardManualSnap[f]===old) _cardManualSnap[f]=el.value;

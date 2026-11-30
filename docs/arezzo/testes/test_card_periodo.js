@@ -67,6 +67,16 @@ const save=(p)=>p.evaluate(()=>saveCard()).then(()=>p.waitForFunction(()=>!docum
     check(label+'/'+(theme||'dark')+' modal sem rolagem lateral',overflow<=1,overflow);
    }
    const first={inicio:'2026-11-10',fim:'2026-11-20',dueHora:'14:00'};
+   // Reproduz o retorno da sincronização enquanto a pessoa passa de Início para Fim.
+   await p.locator('#m-inicio').fill(first.inicio);
+   await p.locator('#m-inicio').dispatchEvent('change');
+   await p.locator('#m-fim').focus();
+   await p.waitForTimeout(1100);
+   await p.evaluate(()=>_modalSyncCol());
+   const rascunho=await p.evaluate(()=>_cardDatasNow());
+   const semFim=await getCard(p,'c1');
+   check(label+' sincronização preserva Início enquanto falta o Fim',rascunho.inicio===first.inicio&&!rascunho.fim,rascunho);
+   check(label+' autosave do rascunho deixa o período fora do banco',!semFim.inicio&&!semFim.fim,semFim);
    // Eventos reais: os onchange devem agendar o autosave, sem chamar o salvamento no teste.
    for(const [f,v] of Object.entries(first)){await p.locator('#m-'+f).fill(v);await p.locator('#m-'+f).dispatchEvent('change');}
    await waitCard(p,'c1',first);

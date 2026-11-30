@@ -87,6 +87,10 @@ Antes de alterar código compartilhado, queries do Firebase, fluxos de autentica
 
 ## 🐛 Histórico de Bugs e Correções
 
+### 2026-11-30 · Maré: Início do período sumia ao passar para Fim no card (SÓ DEV, kanban v8.30.1036-dev)
+
+O autosave usava o período incompleto como base da sincronização. Na volta da leitura do card, o valor salvo substituía a data ainda em edição. O modal mantém o rascunho e sincroniza Início e Fim juntos quando o par está intocado. Regressão em docs/arezzo/testes/test_card_periodo.js, reproduzida antes e corrigida em desktop e celular.
+
 ### 2026-11-30 · 🐚 Concha: menção não lida virava lida sozinha quando saía da janela de 80 do Sino (SÓ DEV, cardume v0.66)
 
 - **Causa (#2050):** `sincronizarMencoesDoSino` tratava "sumiu da lista de não lidas do Sino" como "foi lida". O Sino só tem as 80 notificações mais recentes (`limitToLast(80)`); com avisos novos, uma menção não lida saía da janela e era marcada `lida` em @ Menções sem ninguém abrir.
