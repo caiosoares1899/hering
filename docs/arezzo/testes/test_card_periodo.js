@@ -143,6 +143,20 @@ const save=(p)=>p.evaluate(()=>saveCard()).then(()=>p.waitForFunction(()=>!docum
     const item=await p.evaluate(tipo=>window.__store.kanban.squads.site.dados.ql_items[tipo][0],tipo);
     check(label+'/'+tipo+' não guarda datas',item&&['inicio','fim','dueHora'].every(f=>!Object.hasOwn(item,f)),item);
    }
+   await open(p,'c1');
+   const botoes=['Início','Fim'].map(data=>p.getByRole('button',{name:'Escolher o '+data+' no calendário'}));
+   const temCalendario=await botoes[0].count()===1&&await botoes[1].count()===1;
+   check(label+' Início e Fim têm botões do calendário do Maré',temCalendario);
+   if(temCalendario){
+    const calendario=p.locator('#_dp-pop');
+    await botoes[0].click();
+    await calendario.locator('.dp-day:not(.dp-other)').filter({hasText:/^13$/}).click();
+    await p.waitForFunction(()=>_cardDatasNow().inicio==='2026-11-13');
+    await botoes[1].click();
+    await calendario.locator('.dp-day:not(.dp-other)').filter({hasText:/^23$/}).click();
+    await waitCard(p,'c1',{inicio:'2026-11-13',fim:'2026-11-23'});
+    check(label+' selecionar as duas datas pelo calendário grava o período e fecha o aviso',!await p.locator('#m-periodo-aviso').isVisible());
+   }
    check(label+' nenhum undefined enviado ao banco',await p.evaluate(()=>window.__undefinedWrites.length===0),await p.evaluate(()=>window.__undefinedWrites));
    check(label+' sem erro de JavaScript',errors.length===0,errors);
    await ctx.close();

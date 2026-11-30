@@ -87,6 +87,10 @@ Antes de alterar código compartilhado, queries do Firebase, fluxos de autentica
 
 ## 🐛 Histórico de Bugs e Correções
 
+### 2026-11-30 · Maré: calendário próprio para Início e Fim do card no Safari (SÓ DEV, kanban v8.30.1037-dev)
+
+Os campos de período tinham o seletor nativo escondido pelo estilo global e não ofereciam o botão alternativo usado no campo Prazo. Agora Início e Fim também abrem o calendário do Maré.
+
 ### 2026-11-30 · Maré: Início do período sumia ao passar para Fim no card (SÓ DEV, kanban v8.30.1036-dev)
 
 O autosave usava o período incompleto como base da sincronização. Na volta da leitura do card, o valor salvo substituía a data ainda em edição. O modal mantém o rascunho e sincroniza Início e Fim juntos quando o par está intocado. Regressão em docs/arezzo/testes/test_card_periodo.js, reproduzida antes e corrigida em desktop e celular.

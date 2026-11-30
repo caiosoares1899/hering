@@ -2352,6 +2352,10 @@ input[type="date"]{-moz-appearance:textfield;}
 .m-datas-cel{display:flex;flex-direction:column;gap:4px;min-width:0;}
 .m-datas-cel .fl{margin:0;}
 .m-datas-cel .fi{width:100%;min-width:0;box-sizing:border-box;}
+.m-per-data{display:flex;align-items:stretch;gap:4px;min-width:0;}
+.m-per-data .fi{flex:1;width:0;}
+.m-per-data .dp-btn{flex:0 0 32px;margin-left:0;padding:0;}
+@media(max-width:768px){.m-per-data .dp-btn{flex-basis:44px;min-height:44px;}}
 .crv-radio-group,.crv-check-group{display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 10px;border:1px solid var(--glass-b);border-radius:10px;background:rgba(var(--surface2-rgb),.4);}
 .crv-radio-row{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--txt);cursor:pointer;white-space:nowrap;}
 .crv-radio-row input,.crv-check-group label input{accent-color:#ffb3d9;}
@@ -5674,8 +5678,8 @@ window._bfSemanaInfo = function(agoraMs){
           <div class="cl-hd-row"><div class="cl-hd">📅 Período e hora</div></div>
           <div class="m-per-dica">Quando a campanha ou coleção está no ar — preencha Início <b>e</b> Fim (aparece no 📅 Calendário e no 🧮 Gantt) — e a hora da entrega do Prazo.</div>
           <div class="m-per-grid">
-            <div class="m-datas-cel"><label class="fl" for="m-inicio">Início</label><input class="fi" id="m-inicio" type="date" onchange="_onCardPeriodoChange()"></div>
-            <div class="m-datas-cel"><label class="fl" for="m-fim">Fim</label><input class="fi" id="m-fim" type="date" onchange="_onCardPeriodoChange()"></div>
+            <div class="m-datas-cel"><label class="fl" for="m-inicio">Início</label><div class="m-per-data"><input class="fi" id="m-inicio" type="date" onchange="_onCardPeriodoChange()"><button type="button" class="dp-btn" onclick="if(!_cardTravadoAqui())_dpOpen('m-inicio',this)" aria-label="Escolher o Início no calendário">📅</button></div></div>
+            <div class="m-datas-cel"><label class="fl" for="m-fim">Fim</label><div class="m-per-data"><input class="fi" id="m-fim" type="date" onchange="_onCardPeriodoChange()"><button type="button" class="dp-btn" onclick="if(!_cardTravadoAqui())_dpOpen('m-fim',this)" aria-label="Escolher o Fim no calendário">📅</button></div></div>
             <div class="m-datas-cel"><label class="fl" for="m-dueHora">Hora da entrega</label><input class="fi" id="m-dueHora" type="time" onchange="scheduleAutoSave()"></div>
           </div>
           <div id="m-periodo-aviso" role="status" style="display:none;font-size:11px;color:var(--warn);margin-top:4px;"></div>
@@ -7782,7 +7786,7 @@ window._bfSemanaInfo = function(agoraMs){
   </button>
 </nav>
 
-<div class="version">v8.30.1036-dev</div>
+<div class="version">v8.30.1037-dev</div>
 
 <!-- FIREBASE SDK -->
 <!-- Vendorizado em vendor/firebase-10.14.1/ (não vem mais do gstatic.com) —
