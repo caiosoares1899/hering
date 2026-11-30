@@ -77,3 +77,44 @@ Entrega: branch antigravity/guia-mare + PR para a main (sem merge) + resumo com:
 
 ## Telas reais (11/11/2026, `/melhoriauiux`)
 As mini-telas do guia são **capturas do próprio `kanban-dev.html`** (dados fictícios), geradas por `scripts/guia-mare-telas.js` e gravadas entre os marcadores `TELAS-GERADAS` do `guia-mare.html`. **Quando o visual do Maré mudar** (redesenho do board, do card, do sino…): suba um servidor na raiz e rode `node scripts/guia-mare-telas.js` (usa `~/hering-tools`), confira as capturas e faça o commit. Por padrão captura o `kanban-dev.html`; depois que o onboarding for promovido, capture a produção com `PAGINA=kanban.html` (o guia serve quem usa o prod — nada só-dev deve aparecer nele). Para mudar o que cada passo destaca, edite `ESTADOS` no script; para os textos, o `CONTENT` do guia.
+
+---
+
+## Dica "🧭 Boas-vindas em ❓ Ajuda" — contrato para o Codex (30/11/2026, R1)
+
+A pendência da regra 7 lá de cima: o guia já está na `main` e no prod (`guia-mare.html`, botão **❓ Ajuda → 🧭 Boas-vindas** e tópico "Programa de boas-vindas (guia do Maré)" no `HELP_CONTENT`, aba `board`), então a dica já não leva a 404.
+
+```
+Objetivo: mini popup do Maré que apresenta o 🧭 Boas-vindas (❓ Ajuda) a quem já usa o board e ainda não fez o guia. Só no dev.
+
+Risco: R1 (1 linha de catálogo + 1 condição no kanban-dev; sem banco, sem regra, sem função)  ·  Modelo e esforço: Sol medium  ·  Orçamento: ~45 min; estourou, para e relata
+
+Contexto:
+- Leia antes: o cabeçalho de mare-dicas-dev.js (como o CATALOGO, `quando` e `saiba` funcionam), a seção "Módulos compartilhados" do CLAUDE.md (?v= em todas as páginas que carregam o módulo) e esta página (docs/ideias/onboarding-mare.md).
+- Catálogo: CATALOGO.mare em mare-dicas-dev.js (grep -n "mare:{nome:'Maré'"). Entra 1 linha, gatilho 'boot', no fim da lista de dicas de boot (antes de 'mencao'):
+    {id:'boasvindas', gatilho:'boot', texto:'Quer um passo a passo do Maré? Em ❓ Ajuda → 🧭 Boas-vindas tem o guia: ⚡ Resumido (5 min) ou 📚 Completo.', saiba:{tab:'board', q:'Programa de boas-vindas'}, ajuda:'Programa de boas-vindas (guia do Maré)'}
+  O texto pode ser ajustado, mas deve continuar com 1–2 frases, em linguagem de usuário, sem prometer o que o guia não faz e citando o caminho "❓ Ajuda → 🧭 Boas-vindas".
+- Condição: em kanban-dev.html, MARE_DICAS_QUANDO (grep -n "const MARE_DICAS_QUANDO") ganha
+    boasvindas:()=>!!_guiaMarePerfil && !_guiaMarePerfil.resumido && !_guiaMarePerfil.completo
+  _guiaMarePerfil é null até _guiaMareCarregar() (1,5 s depois do login) ler kanban/usuarios/{uid}/onboarding_mare; o 'boot' das dicas dispara em 7 s. Perfil ainda não lido = não mostra; quem já concluiu um dos modos = não mostra. Só leitura de uma variável que já existe: nenhum acesso novo ao Firebase.
+- Quem acabou de se cadastrar já vê o convite do guia no 1º acesso; a dica é para quem já usava o Maré antes de 11/11.
+- O ?v= do módulo hoje é 20 nas 4 páginas -dev que carregam mare-dicas-dev.js: kanban-dev.html, oceano-dev.html, okr-dev.html, painel-dev.html. Todas passam a ?v=21. Os pares de prod (?v=20 em mare-dicas.js) NÃO mudam.
+- O Painel lista o catálogo inteiro (⚙ → 💡 Dicas): a contagem sobe de 38 para 39. O docs/arezzo/testes/test_dicas.js espera 33..35 (já falha na main; é o escalado "test_dicas.js desatualizado"). Corrija só essa faixa e o texto do teste para a contagem nova; o problema do caminho do Playwright e da porta fixa fica fora.
+
+Arquivos: mare-dicas-dev.js, kanban-dev.html (MARE_DICAS_QUANDO, ?v= e <div class="version">), oceano-dev.html, okr-dev.html, painel-dev.html (só o ?v=; mexeu em página versionada → `node scripts/mare-cli.js bump` das chaves _dev correspondentes em version.json + <div class="version"> de cada uma), version.json, docs/arezzo/testes/test_dicas.js, CHANGELOG.md (via `node scripts/mare-cli.js log --type feature`, "SÓ DEV").
+Reservados por outros (não tocar): conferir o Em andamento do docs/QUADRO.md na hora de começar.
+
+Critérios de aceite:
+- `grep -c "mare-dicas-dev.js?v=21"` = 1 em cada uma das 4 páginas -dev; nenhum `mare-dicas.js?v=` de prod alterado.
+- No kanban-dev, com _guiaMarePerfil = {} (perfil lido, sem guia), a dica aparece no boot. Com {resumido:'<iso>'} ou {completo:'<iso>'}, ou com null, não aparece. Prove por teste de console ou Playwright, com a saída colada.
+- "Saiba mais" abre a Ajuda na aba board, no tópico "Programa de boas-vindas (guia do Maré)".
+- O Painel (⚙ → 💡 Dicas) lista a dica nova no Maré, "Ao entrar".
+- `node scripts/checar.js` passa, `cd functions && npm test` passa (tocou CHANGELOG e páginas) e test_dicas.js passa com a faixa nova (ou diga que não rodou e por quê).
+- O <div class="version"> de cada página bate com a sua chave em version.json.
+
+Não fazer: deploy, merge, promoção a prod (mare-dicas.js, kanban.html etc. ficam como estão), mexer no guia-mare.html, no HELP_CONTENT ou no texto de outras dicas, ler/gravar Firebase novo.
+
+Prova: saída do teste do `quando` (3 casos) · saída do checar.js, do functions npm test e do test_dicas.js · captura do popup em docs/capturas/dica-boasvindas/ (1280 e 390 px) · o que NÃO verificou.
+
+Entrega: branch codex/dica-boasvindas a partir de origin/main + PR para a main (sem merge) + resumo com o que fez, a Prova, "Fronteira: sem mudança (texto fixo do catálogo, sem campo novo no DOM, sem acesso novo ao banco)" se for o caso, e "Dica: sim, é a própria dica".
+```
