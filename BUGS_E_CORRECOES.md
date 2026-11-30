@@ -87,6 +87,12 @@ Antes de alterar código compartilhado, queries do Firebase, fluxos de autentica
 
 ## 🐛 Histórico de Bugs e Correções
 
+### 2026-11-30 · 🔒 Carga do diretório (A3) não completava espelho incompleto — 9 pessoas sem nome no usuarios_publicos (console_espelho_diretorio.js)
+
+- **Achado (30/11, conferência do A3 no prod):** 9 espelhos existiam sem `nome` (3 também sem `role`). Nasceram quando o Painel gravou só a torre ou o Gestor OKR, e o script só preenchia o básico de quem **não** tinha espelho. Depois da fase C, quem não é ADM veria essas pessoas só pelo uid.
+- **No prod:** corrigido em 30/11 por script de console (completar só o que falta + `role` igual ao cadastro); a conferência deu `✅ A3 ok`.
+- **No repositório:** `docs/arezzo/testes/console_espelho_diretorio.js` passa a completar espelho existente sem sobrescrever (testado em Node com banco falso: incompleto completado, completo intocado, novo criado).
+
 ### 2026-11-30 · 🔒 Apresentação do Radar lia kanban/usuarios inteiro (notificações e tokens de todos) — B8 do fechamento, pré-requisito da fase C (okr-apresentacao.slide.html, sem par dev)
 
 - **Achado (30/11, reinventário antes da fase C):** a `okr-apresentacao.slide.html` abria um `onValue` no nó `kanban/usuarios` inteiro para todo interno (só o visualizador externo lia o diretório). Não estava no inventário de 24/11. Com a fase C, quem não é ADM receberia PERMISSION_DENIED e cairia na tela "sem permissão"; hoje, baixava as caixas de notificação e os tokens de todo mundo a cada mudança.
