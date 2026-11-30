@@ -318,6 +318,26 @@ button{font:inherit;cursor:pointer}
 body:has(#ov:not([hidden])) .toast{bottom:84px}
 .toast .desfazer{background:none;border:0;color:var(--accent);font:inherit;font-weight:700;text-decoration:underline;margin-left:8px;cursor:pointer;padding:4px}
 @media (hover:none) and (pointer:coarse){.mais{min-width:44px;min-height:44px}.ctx-menu button{min-height:44px}}
+
+.demo-title{display:flex;align-items:center;gap:3px}
+.demo-caret{display:inline-grid;place-items:center;min-width:24px;min-height:32px;border:0;border-radius:6px;padding:0;background:none;color:var(--txt2);font:inherit;font-size:9px;cursor:pointer}
+.demo-caret:hover,.demo-caret[aria-expanded=true]{color:var(--accent)}
+.demo-gestao{margin-top:14px;border:1px solid var(--glass-b);border-radius:var(--r2)}
+.demo-gestao>summary{cursor:pointer;padding:12px 16px;background:var(--glass);border-radius:var(--r2);font-weight:700}
+.demo-gestao[open]>summary{border-bottom:1px solid var(--glass-b);border-radius:var(--r2) var(--r2) 0 0}
+.demo-cad{margin-inline:16px;padding-block:14px;display:grid;gap:10px}
+.demo-cad+.demo-cad{border-top:1px solid var(--glass-b)}
+.demo-cad h2{margin:0;font-size:15px}
+.demo-cad p{margin:0;color:var(--txt2);font-size:13px}
+.demo-cad-hd,.demo-cad-form{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.demo-cad-hd{justify-content:space-between}
+.demo-cad-form{align-items:end;max-width:850px}
+.demo-cad-form label{display:grid;gap:4px;font-size:12px;color:var(--txt2);flex:1 1 140px;min-width:0}
+.demo-cad-form .inp,.demo-cad .btn,.demo-gestao>summary{min-height:44px}
+.demo-cad .inp{width:100%;min-width:0;font-size:16px}
+.demo-cad>label{max-width:340px;display:grid;gap:4px;color:var(--txt2);font-size:12px}
+.demo-cad-form[hidden],#demo-tecnologia[hidden],#demo-digital[hidden]{display:none}
+@media(max-width:600px){.demo-caret{min-width:44px;min-height:44px}.demo-cad-form label{flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -325,11 +345,12 @@ body:has(#ov:not([hidden])) .toast{bottom:84px}
   <div class="teste" role="note"><span aria-hidden="true">🧪</span><div><b>Página de teste.</b> Tudo aqui é fictício e nada é gravado: recarregar a página volta ao início.
     <ol class="passos"><li>Clique em uma squad da lista para abrir a ficha dela.</li><li>Mude o farol, preencha as métricas, adicione um epic ou uma entrega. Criou sem querer? Use o <b>⋯</b> (ou o botão direito) para editar, mover ou excluir.</li><li>Clique em 💾 Salvar e veja a lista mudar.</li><li>Clique em 🎥 Apresentar: os slides saem do que você acabou de salvar.</li></ol></div></div>
   <div class="topo">
-    <div><div class="sub">🛰️ Acompanhamento de entregas · Tecnologia</div><h1 id="titulo-per"></h1></div>
+    <div><div class="sub" id="demo-sub">🛰️ Acompanhamento de entregas</div><div class="demo-title"><h1 id="demo-titulo">Tecnologia</h1><button class="demo-caret" id="demo-quadro" type="button" aria-label="Trocar de quadro" aria-haspopup="menu" aria-expanded="false"><span aria-hidden="true">▾</span></button></div><div class="sub" id="titulo-per"></div></div>
     <span class="esp"></span>
     <button class="btn" type="button" id="b-apres">🎥 Apresentar</button>
     <button class="btn" type="button" id="b-link">🔗 Copiar link</button>
   </div>
+  <section id="demo-tecnologia">
   <div class="filtros">
     <input class="inp" id="busca" type="search" placeholder="🔎 Buscar squad…" aria-label="Buscar squad">
     <select class="inp" id="f-area" aria-label="Filtrar por área"><option value="">Todas as áreas</option></select>
@@ -338,6 +359,42 @@ body:has(#ov:not([hidden])) .toast{bottom:84px}
   <div class="pravoce"><b>⭐ PRA VOCÊ</b><button class="pill" type="button" id="pv-sua">✏️ <span class="n">1</span> sua squad</button><button class="pill" type="button" id="pv-alerta">⚠️ <span class="n">0</span> em atenção, crítica ou impedida</button><button class="pill" type="button" id="pv-sem">⚪ <span class="n">0</span> sem relatório</button></div>
   <div class="cont" id="cont"></div>
   <div id="lista"></div>
+  <details class="demo-gestao">
+    <summary>⚙️ Gestão do acompanhamento</summary>
+    <section class="demo-cad" aria-labelledby="demo-per-h">
+      <div class="demo-cad-hd"><h2 id="demo-per-h">Períodos</h2><button type="button" class="btn btn-p" id="demo-novo-per" aria-expanded="false" aria-controls="demo-per-form">＋ Período</button></div>
+      <label>Período selecionado <select class="inp" id="demo-periodos"></select></label>
+      <form id="demo-per-form" class="demo-cad-form" hidden>
+        <label>Rótulo do período<input class="inp" id="demo-per-rotulo" required maxlength="40"></label>
+        <label>Início<input class="inp" id="demo-per-inicio" type="date" required></label>
+        <label>Fim<input class="inp" id="demo-per-fim" type="date" required></label>
+        <button class="btn btn-p" type="submit">Criar período</button><button class="btn" id="demo-per-cancelar" type="button">Cancelar</button>
+      </form>
+    </section>
+    <section class="demo-cad" aria-labelledby="demo-sq-h">
+      <h2 id="demo-sq-h">Squads e responsáveis</h2>
+      <form class="demo-cad-form" id="demo-sq-form">
+        <label>Nova squad<input class="inp" id="demo-sq-nome" required maxlength="60"></label>
+        <label>Área da nova squad<select class="inp" id="demo-sq-area"></select></label>
+        <label>Responsável (opcional)<input class="inp" id="demo-sq-pessoa" maxlength="80"></label>
+        <button type="submit" class="btn btn-p">＋ Squad</button>
+      </form>
+      <p id="demo-sq-resumo" role="status"></p>
+    </section>
+    <section class="demo-cad" aria-labelledby="demo-acesso-h">
+      <h2 id="demo-acesso-h">Acesso de leitura</h2>
+      <p>Responsáveis também leem. Tirar a leitura remove a edição no Radar.</p>
+      <form class="demo-cad-form" id="demo-leitura-form">
+        <label>Pessoa fictícia<input class="inp" id="demo-leitura-nome" required maxlength="80"></label>
+        <button class="btn" type="submit">＋ Leitura</button>
+      </form>
+      <p id="demo-leitura-lista" role="status"></p>
+    </section>
+  </details>
+  </section>
+  <section id="demo-digital" hidden>
+    <p class="sub">Prévia fictícia da troca de quadro. Os formulários e a apresentação desta demo ficam em Tecnologia.</p>
+  </section>
 </main>
 
 <div class="ov" id="ov" hidden>
@@ -372,12 +429,12 @@ const AREAS = ['Canais de venda','Plataforma'];
 const _hj=new Date(), _q=Math.floor(_hj.getMonth()/3), _Q0=Date.UTC(_hj.getFullYear(),_q*3,1);
 const D = n => new Date(_Q0+n*86400000).toISOString().slice(0,10);
 const MESES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'], MESES_L=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-const PER=(()=>{ const y=_hj.getFullYear(), m=_hj.getMonth(), q1=_hj.getDate()<=15, ult=new Date(y,m+1,0).getDate(), mm=String(m+1).padStart(2,'0');
+let PER=(()=>{ const y=_hj.getFullYear(), m=_hj.getMonth(), q1=_hj.getDate()<=15, ult=new Date(y,m+1,0).getDate(), mm=String(m+1).padStart(2,'0');
   const d=k=>new Date(Date.UTC(y,_q*3+k,1)).toISOString().slice(0,10);
   return {rotulo:MESES[m]+'/'+y+' · '+(q1?'1ª':'2ª')+' quinzena', intervalo:(q1?'01 a 15':'16 a '+ult)+'/'+mm+'/'+y, trimestre:(_q+1)+'T'+String(y).slice(2), inicio:d(0), fim:d(3), meses:[0,1,2].map(k=>[MESES_L[(_q*3+k)%12],d(k)])}; })();
 const ep = (nome,av,pi,pf,i,f,farol) => ({nome,avanco:av,planoIni:D(pi),planoFim:D(pf),ini:D(i),fim:D(f),farol});
 // Exemplos 100% fictícios: nomes de squads, pessoas e números inventados.
-const squads = [
+let squads = [
   {id:'vitrine',nome:'Vitrine',area:AREAS[0],farol:'ok',tipo:'Grow',po:'Ana Exemplo',lead:'Beto Teste',objetivo:'Deixar a busca da loja mais rápida',iniciativa:'Experiência de compra',valorEsperado:'+5% de conversão na busca',valorRealizado:'+2%',decisao:'',
    entrega:{previsib:86,leadTime:5},estab:{incidentes:1,falha:4},custo:{usado:40,avanco:48},ant:{previsib:80,incidentes:2,farol:'watch'},entregas:['Nova caixa de busca no ar','Filtro por tamanho'],proximas:['Sugestões enquanto digita'],riscos:[],
    epics:[ep('Busca nova',70,5,50,5,50,'ok'),ep('Filtros por atributo',35,40,82,40,82,'ok')],atualizado:'hoje',sua:true},
@@ -759,8 +816,81 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Escape'&&!document.fullscreenElement) sairApres();
 });
 $('b-link').onclick=async()=>{ try{ await navigator.clipboard.writeText(location.href); toast('🔗 Link desta página de teste copiado.'); }catch{ toast('Copie o endereço da barra do navegador.'); } };
-$('titulo-per').textContent=PER.rotulo;
-renderLista();
+const periodosDemo=[{periodo:PER,squads}];
+const pessoasDemo=new Set();
+let quadroDemo='tecnologia';
+const squadSemRelatorio=({id,nome,area,po,sua})=>({id,nome,area,po,sua,tipo:'Run',entrega:{},estab:{},custo:{},epics:[],entregas:[],proximas:[],riscos:[]});
+const formatar=iso=>iso.split('-').reverse().join('/');
+function atualizarDemo(){
+  $('titulo-per').textContent=PER.rotulo;
+  const sel=$('demo-periodos'); sel.replaceChildren();
+  periodosDemo.forEach(({periodo},i)=>{h('option',null,periodo.rotulo,sel).value=i;});
+  sel.value=String(periodosDemo.findIndex(p=>p.periodo===PER));
+  $('demo-sq-resumo').textContent=squads.map(q=>q.nome+(q.po?' · '+q.po:'')).join(' / ') || 'Nenhuma squad cadastrada.';
+  $('demo-leitura-lista').textContent=[...pessoasDemo].join(' · ') || 'Nenhum acesso concedido nesta simulação.';
+  renderLista();
+}
+function trocarDemo(quadro){
+  quadroDemo=quadro;
+  const tec=quadro==='tecnologia';
+  $('demo-titulo').textContent=tec?'Tecnologia':'Digital';
+  $('demo-sub').textContent=tec?'🛰️ Acompanhamento de entregas':'🎯 Objetivos estratégicos';
+  $('titulo-per').hidden=!tec;
+  for(const id of ['demo-tecnologia','b-apres','b-link']) $(id).hidden=!tec;
+  $('demo-digital').hidden=tec;
+  $('demo-quadro').focus();
+}
+$('demo-quadro').onclick=()=>{
+  const b=$('demo-quadro');
+  if(menuAberto?.origem===b){fecharMenu(true);return;}
+  abrirMenu(b,[
+    {rot:'🎯 Digital',off:quadroDemo==='digital',ao:()=>trocarDemo('digital')},
+    {rot:'🛰️ Tecnologia',off:quadroDemo==='tecnologia',ao:()=>trocarDemo('tecnologia')}
+  ]);
+};
+function abrirPeriodoDemo(abre){
+  $('demo-per-form').hidden=!abre;
+  $('demo-novo-per').setAttribute('aria-expanded',String(abre));
+  $(abre?'demo-per-rotulo':'demo-novo-per').focus();
+}
+$('demo-novo-per').onclick=()=>abrirPeriodoDemo($('demo-per-form').hidden);
+$('demo-per-cancelar').onclick=()=>abrirPeriodoDemo(false);
+const inicioDemo=$('demo-per-inicio'), fimDemo=$('demo-per-fim');
+function validarDatasDemo(){fimDemo.setCustomValidity(inicioDemo.value>fimDemo.value && fimDemo.value?'O fim deve ser igual ou posterior ao início.':'');}
+inicioDemo.oninput=fimDemo.oninput=validarDatasDemo;
+$('demo-per-form').onsubmit=e=>{
+  e.preventDefault();
+  const rotulo=$('demo-per-rotulo').value.trim();
+  if(!rotulo) return;
+  const [ano,mes]=inicioDemo.value.split('-').map(Number), trimestre=Math.floor((mes-1)/3);
+  const mesIso=i=>new Date(Date.UTC(ano,trimestre*3+i,1)).toISOString().slice(0,10);
+  PER={rotulo,intervalo:formatar(inicioDemo.value)+' a '+formatar(fimDemo.value),trimestre:(trimestre+1)+'T'+String(ano).slice(2),
+    inicio:mesIso(0),fim:mesIso(3),meses:[0,1,2].map(i=>[MESES_L[trimestre*3+i],mesIso(i)])};
+  squads=squads.map(squadSemRelatorio);
+  periodosDemo.push({periodo:PER,squads});
+  e.currentTarget.reset();abrirPeriodoDemo(false);atualizarDemo();
+};
+$('demo-periodos').onchange=()=>{
+  ({periodo:PER,squads}=periodosDemo[Number($('demo-periodos').value)]);
+  atualizarDemo();
+};
+for(const area of AREAS) h('option',null,area,$('demo-sq-area')).value=area;
+$('demo-sq-form').onsubmit=e=>{
+  e.preventDefault();
+  const nome=$('demo-sq-nome').value.trim(),po=$('demo-sq-pessoa').value.trim();
+  if(!nome) return;
+  const dados=squadSemRelatorio({id:crypto.randomUUID(),nome,area:$('demo-sq-area').value,po});
+  for(const p of periodosDemo) p.squads.push(structuredClone(dados));
+  if(po) pessoasDemo.add(po);
+  e.currentTarget.reset();atualizarDemo();toast('Squad cadastrada na simulação.');
+};
+$('demo-leitura-form').onsubmit=e=>{
+  e.preventDefault();
+  const nome=$('demo-leitura-nome').value.trim();
+  if(nome) pessoasDemo.add(nome);
+  e.currentTarget.reset();atualizarDemo();
+};
+atualizarDemo();
 </script>
 </body>
 </html>
