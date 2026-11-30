@@ -24,6 +24,10 @@ completo, incluindo commits antigos sem PR/descrição detalhada).
 
 ## kanban.html (produção)
 
+### 🧭 Maré: guia de Boas-vindas com telas e instruções atualizadas (SÓ DEV) — 2026-11-30
+
+Atualiza as telas de exemplo do guia a partir do Maré em produção e revisa os passos de cards, comentários, sino, Meu Dia, Sonar e preferências.
+
 ### 💡 Maré: dica do guia de Boas-vindas (SÓ DEV · mare-dicas ?v=21) — 2026-11-30
 
 A dica aparece ao entrar no Maré para quem ainda não concluiu o guia. Saiba mais abre o tópico Programa de boas-vindas na Central de Ajuda.
