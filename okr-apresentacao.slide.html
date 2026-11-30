@@ -2504,12 +2504,14 @@ setInterval(()=>{
 
 // ── Auth / data lifecycle ──
 let ADM_EMAILS = ['caio.soares@ciahering.com.br'];
+// Papel da própria pessoa, lido do PRÓPRIO cadastro (o diretório público é gravável pela dona: não serve de régua de ADM).
+let _okrMeuRole = null;
 function _isAdmOkr(){
   if(window._okrIsViewer) return false;
   const u = window._currentUser; if(!u) return false;
   const em = String(u.email||'').toLowerCase();
   if(em && ADM_EMAILS.some(e=>String(e||'').toLowerCase()===em)) return true;
-  return !!(u.uid && usersCache[u.uid] && usersCache[u.uid].role === 'adm');
+  return _okrMeuRole === 'adm';
 }
 let listenersStarted = false;
 function _okrResetOverlays(){
@@ -2556,8 +2558,13 @@ function startListeners(){
   window._onValue(window._ref(window._db,'kanban/okr/marcos'), snap=>{ okrMarcos = snap.val()||{}; _loaded.marco=true; scheduleRebuild(); }, onErr);
   window._onValue(window._ref(window._db,'kanban/okr/tags'), snap=>{ okrTags = snap.val()||{}; _loaded.tag=true; scheduleRebuild(); }, onErr);
   window._onValue(window._ref(window._db,'kanban/okr/gerencias'), snap=>{ okrGerenciasCfg = snap.val()||{}; _loaded.ger=true; scheduleRebuild(); }, ()=>{ _loaded.ger=true; scheduleRebuild(); });   // sem leitura: segue com o padrão
-  // Visualizador externo lê o diretório magro (usuarios_publicos): as regras fecham kanban/usuarios (e-mails/tokens de push) pra ele — 2026-10-07.
-  window._onValue(window._ref(window._db, (window._okrIsViewer || _okrTelaPublico) ? 'kanban/usuarios_publicos' : 'kanban/usuarios'), snap=>{ usersCache = snap.val()||{}; _loaded.users=true; scheduleRebuild(); liveRender(); renderNotas(); }, onErr);
+  // 🔒 Todo mundo lê o diretório magro (usuarios_publicos): nome, foto e iniciais bastam aqui. O nó kanban/usuarios inteiro (notificações,
+  // tokens de push de todos) só o ADM lê depois da fase C (docs/ideias/usuarios-leitura-fechar.md, B8 de 30/11/2026); o visualizador externo já era assim desde 07/10.
+  if(!window._okrIsViewer && !_okrTelaPublico && window._currentUser){
+    window._get(window._ref(window._db,'kanban/usuarios/'+window._currentUser.uid+'/role'))
+      .then(s=>{ _okrMeuRole = s.val(); liveRender(); renderNotas(); }).catch(()=>{});
+  }
+  window._onValue(window._ref(window._db,'kanban/usuarios_publicos'), snap=>{ usersCache = snap.val()||{}; _loaded.users=true; scheduleRebuild(); liveRender(); renderNotas(); }, onErr);
   if(_okrTelaPublico) return; // a tela projetada não carrega notas nem agenda de bastidor
   if(!window._okrIsViewer){
     window._get(window._ref(window._db,'kanban/config/adm_emails')).then(s=>{

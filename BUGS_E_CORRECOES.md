@@ -87,6 +87,12 @@ Antes de alterar código compartilhado, queries do Firebase, fluxos de autentica
 
 ## 🐛 Histórico de Bugs e Correções
 
+### 2026-11-30 · 🔒 Apresentação do Radar lia kanban/usuarios inteiro (notificações e tokens de todos) — B8 do fechamento, pré-requisito da fase C (okr-apresentacao.slide.html, sem par dev)
+
+- **Achado (30/11, reinventário antes da fase C):** a `okr-apresentacao.slide.html` abria um `onValue` no nó `kanban/usuarios` inteiro para todo interno (só o visualizador externo lia o diretório). Não estava no inventário de 24/11. Com a fase C, quem não é ADM receberia PERMISSION_DENIED e cairia na tela "sem permissão"; hoje, baixava as caixas de notificação e os tokens de todo mundo a cada mudança.
+- **Correção:** todo mundo lê `kanban/usuarios_publicos` (nome, foto e iniciais); a régua de ADM (`_isAdmOkr`) usa o papel do **próprio** cadastro (`kanban/usuarios/{uid}/role`), nunca o do diretório, que é gravável pela dona.
+- **Teste:** `docs/arezzo/testes/test_apresentacao_diretorio.js` (membro e ADM: sem leitura do nó nem de outro uid; diretório dizendo "adm" não conta). Falha na versão antiga (sabotagem) e passa na nova; `test_apresentacao`, `_live` e `_nav` seguem verdes.
+
 ### 2026-11-28 · Oceano: o menu lateral subiu na #2035 mas continuava desligado no prod (trava RAIL_ON = IS_DEV) — PROD 28/11 (oceano v2.11)
 
 - **Causa:** a fase 1 do menu lateral nasceu com `const RAIL_ON = IS_DEV`. A promoção #2035 levou todo o código ao `oceano.html`, mas a trava manteve o menu desligado no prod. A conferência do diff olhou Polvo e Concha e não viu a trava.
