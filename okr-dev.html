@@ -2147,7 +2147,7 @@ window.MARE_SO_HERING = true;
   </div>
 </div>
 
-<div class="version">v2.158 · okr-dev</div>
+<div class="version">v2.159 · okr-dev</div>
 
 <!-- FIREBASE SDK -->
 <script type="module">
@@ -4012,7 +4012,7 @@ const OkrTec = (()=>{
       s.periodos=periodos;
       if(!s.periodos[s.per]) s.per=ordenar(s.periodos).find(([,p])=>p.status==='aberto')?.[0]||ordenar(s.periodos)[0]?.[0]||'';
       const anterior=s.periodos[s.per]?.anterior;
-      const [rel,ant]=s.config && (!s.adm || s.gestor) && s.per ? await Promise.all([get('relatorios/'+s.per),anterior?get('relatorios/'+anterior):{}]) : [{},{}];
+      const [rel,ant]=s.config && s.per ? await Promise.all([get('relatorios/'+s.per),anterior?get('relatorios/'+anterior):{}]) : [{},{}];
       if(!valido(s)||s.req!==req) return;
       s.rel=rel; s.anterior=ant; render(s);
     }catch(err){
@@ -4137,7 +4137,7 @@ const OkrTec = (()=>{
       if(valido(s)){s.salvando=false;await abrir();showToast('Acompanhamento salvo.');}
     });
     const g=grupo(form,'Resumo da squad');
-    const farol=campo(g,'Farol',info.farol||'ok',{opcoes:farois});
+    const farol=campo(g,'Farol',info.farol||'',{opcoes:{'':'Escolha o farol',...farois},obrigatorio:true});   // relatório novo não nasce "No prazo"
     const tipo=campo(g,'Tipo',info.tipo||'Run',{opcoes:tipos});
     const campos=textos.map(([k,t,max])=>[k,campo(g,t,info[k],{max})]);
     const numeros=metricas.map(([k,t,fields])=>{
@@ -4172,7 +4172,7 @@ const OkrTec = (()=>{
     host.replaceChildren();
     el('h2',host,'Acompanhamento de entregas');
     const barra=el('div',host,null,'okr-tec-actions');
-    const per=s.periodos[s.per], soFecha=s.adm&&!s.gestor;
+    const per=s.periodos[s.per], soFecha=s.adm&&!s.gestor&&!s.config;   // "só fecha" = ADM SEM acesso; ADM que é responsável ou diretoria usa a aba normalmente (revisão da #2066)
     const seletor=campo(barra,'Período',s.per,{opcoes:{'':'Selecione',...Object.fromEntries(ordenar(s.periodos).map(([id,p])=>[id,p.rotulo+' · '+(p.status==='fechado'?'Fechado':'Aberto')]))}});
     seletor.onchange=()=>{s.per=seletor.value;abrir();};
     if(per && s.config && !soFecha){
@@ -4180,7 +4180,7 @@ const OkrTec = (()=>{
       url.search=new URLSearchParams({deck:'tecnologia',amb:'dev',per:s.per});
       const a=el('a',barra,'🎥 Apresentar','btn btn-p btn-sm'); a.href=url.href;a.target='_blank';a.rel='noopener';
     }
-    if(s.adm && per?.status==='aberto') botao(barra,'Fechar período',async()=>{
+    if((s.adm || s.gestor) && per?.status==='aberto') botao(barra,'Fechar período',async()=>{
       if(s.salvando || !await uiConfirm('Fechado é final. Ninguém poderá editar o período depois.',{danger:true,okText:'Fechar período'})) return;
       if(!valido(s) || s.salvando || s.periodos[s.per]!==per) return;
       s.salvando=true;

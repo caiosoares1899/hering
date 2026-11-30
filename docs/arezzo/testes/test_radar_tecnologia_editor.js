@@ -11,15 +11,15 @@ const rules=require('../../../database.rules.json');
 const fake=require('./fakefb');
 const url=(process.env.BASE_URL||'http://127.0.0.1:8941')+'/okr-dev.html?torre=digital';
 const base='kanban/tec_dev';
-const contas={gestor:'gestor',resp:'resp',diretoria:'diretoria',adm:'adm',comum:'comum',nova:'nova'};
+const contas={gestor:'gestor',resp:'resp',diretoria:'diretoria',adm:'adm',admresp:'admresp',comum:'comum',nova:'nova'};
 const auth=uid=>({uid,token:{email:uid+'@ciahering.com.br',firebase:{sign_in_provider:'google.com'}}});
 const periodo={rotulo:'Período atual',inicio:'2027-02-01',fim:'2027-02-20',status:'aberto',criadoPor:'gestor',criadoEm:3,anterior:'jan'};
 const epic={nome:'Integração da loja',avanco:35,planoIni:'2027-01-10',planoFim:'2027-03-10',ini:'2027-01-14',fim:'2027-03-13',farol:'watch'};
 const seed=()=>({kanban:{
-  usuarios:Object.fromEntries(Object.keys(contas).map(uid=>[uid,{role:uid==='adm'?'adm':'membro',uid,inscrito:true,torre:'digital',init:'XX'}])),
+  usuarios:Object.fromEntries(Object.keys(contas).map(uid=>[uid,{role:uid==='adm'||uid==='admresp'?'adm':'membro',uid,inscrito:true,torre:'digital',init:'XX'}])),
   usuarios_publicos:{nova:{nome:'Pessoa Nova',init:'PN'}},
   tec_dev:{
-    config:{gestores:{gestor:true},acesso:{resp:true,diretoria:true},editores:{varejo:{resp:true}},squads:{varejo:{nome:'Varejo',area:'RetailSync'},dados:{nome:'Dados',area:'Dados'}}},
+    config:{gestores:{gestor:true},acesso:{resp:true,diretoria:true,admresp:true},editores:{varejo:{resp:true},dados:{admresp:true}},squads:{varejo:{nome:'Varejo',area:'RetailSync'},dados:{nome:'Dados',area:'Dados'}}},
     periodos:{jan:{...periodo,anterior:null,rotulo:'Anterior',inicio:'2027-01-01',fim:'2027-01-20',status:'fechado',fechadoPor:'adm',fechadoEm:2},fev:periodo},
     relatorios:{jan:{varejo:{info:{farol:'ok',tipo:'Grow',entrega:{previsib:77,leadTime:5},estabilidade:{incidentes:2,falhaMudanca:4}},epics:{e1:epic}}}}
   }
@@ -92,6 +92,7 @@ async function fechado(p){
     await editar.getByLabel('Rótulo',{exact:true}).fill('Período revisado');
     await botao(g.p,'Salvar período').click();
     await pg.getByText('Período revisado · Aberto',{exact:true}).waitFor({state:'attached'});
+    assert.equal(await botao(g.p,'Fechar período').count(),1,'gestor também fecha (a regra deixa)');
     const gWrites=await validar(g.p,'gestor',5);
     assert.equal(gWrites[4].v.criadoEm,gWrites[3].v.criadoEm);
     assert.equal(gWrites[1].v['config/acesso/nova'],true);
@@ -144,6 +145,19 @@ async function fechado(p){
     assert.equal(close.v.fechadoPor,'adm');
     assert.equal(await a.p.evaluate(base=>window.__log.some(([,p])=>p.startsWith(base+'/relatorios')),base),false);
     await a.ctx.close();
+
+    // ADM que também é responsável (revisão da #2066): usa a aba como responsável — lê, edita a própria squad — e ainda fecha o período
+    const ar=await abrir(browser,'admresp');
+    const par=painel(ar.p);
+    assert.equal(await botao(ar.p,'Fechar período').count(),1);
+    await par.locator('summary').filter({hasText:/^Dados/}).click();
+    assert.equal(await par.getByLabel('Farol',{exact:true}).inputValue(),'','relatório novo começa sem farol');
+    await par.getByLabel('Farol',{exact:true}).selectOption('watch');
+    await botao(ar.p,'Salvar acompanhamento').click();
+    await par.getByText(/Dados · Dados · Em atenção/).waitFor({state:'attached'});
+    const [wa]=await validar(ar.p,'admresp',1);
+    assert.equal(wa.v['relatorios/fev/dados/info'].farol,'watch');
+    await ar.ctx.close();
 
     const c=await abrir(browser,'comum');
     assert.equal(await c.p.getByRole('tab',{name:/Tecnologia/}).count(),0);
