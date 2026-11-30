@@ -4,6 +4,8 @@
 // O que faz, para cada pessoa em kanban/usuarios:
 //   • torre / gestorOkr → copia para kanban/usuarios_publicos/{uid} quando faltam ou divergem (gestorOkr só true; tira do espelho se a fonte não tem);
 //   • quem NÃO tem espelho nenhum ganha o básico: nome, email, init, foto, role, inscrito, squads, squads_roles (+ diretoria, se válida);
+//   • quem JÁ tem espelho mas incompleto (ex.: nasceu só com torre/gestorOkr, gravados pelo Painel) ganha os campos que FALTAM — sem
+//     sobrescrever o que já está lá — e o role igual ao do cadastro (achado de 30/11: 9 espelhos sem nome; quem não é ADM veria só o uid);
 //   • nunca apaga nada além de um gestorOkr do espelho sem fonte; nunca mexe no cadastro.
 // 1ª rodada: SÓ MOSTRA o plano (console.table). Para gravar: rode de novo com  window.__ESPELHO_GRAVAR = true  antes.
 // Grava em lotes de 50 pessoas (um update multi-caminho por lote) e diz quantas passaram e quais falharam (a regra recusa espelho ≠ fonte).
@@ -22,6 +24,17 @@
       up[P('role')] = u.role || 'membro'; up[P('inscrito')] = !!u.inscrito;
       if (u.squads) up[P('squads')] = u.squads; if (u.squads_roles) up[P('squads_roles')] = u.squads_roles;
       if (typeof u.diretoria === 'string' && DIR_RE.test(u.diretoria)) up[P('diretoria')] = u.diretoria;
+    } else {   // espelho existente: completa só o que falta (e o role, que tem de bater com o cadastro)
+      const poe = (c, v) => { if (v !== undefined && v !== null && v !== '') up[P(c)] = v; };
+      if (!pub.nome) poe('nome', u.nome || u.email || '');
+      if (!pub.email) poe('email', u.email);
+      if (!pub.init) poe('init', u.init);
+      if (!pub.foto && typeof u.foto === 'string') poe('foto', u.foto);
+      if ((pub.role || null) !== (u.role || 'membro')) poe('role', u.role || 'membro');
+      if (pub.inscrito === undefined && u.inscrito !== undefined) poe('inscrito', !!u.inscrito);
+      if (!pub.squads && u.squads) poe('squads', u.squads);
+      if (!pub.squads_roles && u.squads_roles) poe('squads_roles', u.squads_roles);
+      if (!pub.diretoria && typeof u.diretoria === 'string' && DIR_RE.test(u.diretoria)) poe('diretoria', u.diretoria);
     }
     if (typeof u.torre === 'string') {
       if (!TORRE_RE.test(u.torre)) pulados.push({ uid, nome: u.nome || '', motivo: 'torre fora do formato: ' + u.torre });
