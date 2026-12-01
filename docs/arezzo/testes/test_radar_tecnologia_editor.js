@@ -50,12 +50,14 @@ async function abrir(browser,uid,viewport={width:1280,height:900},muda){
   return {ctx,p,errs};
 }
 const escritasDe=p=>p.evaluate(base=>(window.__escritasTodas||[]).filter(w=>w.p===base||w.p.startsWith(base+'/')),base);
+// Toda gravação (inclusive pegar/renovar/soltar a trava) passa no simulador com o `now` do instante em que foi feita
+// (a trava usa o relógio do servidor: ts === now). `esperadas` conta só as gravações que não são da trava.
 async function validar(p,uid,esperadas){
-  const writes=await escritasDe(p);
+  const todas=await escritasDe(p), writes=todas.filter(w=>!w.p.startsWith(base+'/travas/'));
   assert.equal(writes.length,esperadas,uid+': '+writes.map(w=>w.tipo+' '+Object.keys(w.v||{}).join(',')).join(' | '));
-  for(const w of writes){
-    const mapa=w.tipo==='set'?{[w.p]:w.v}:Object.fromEntries(Object.entries(w.v).map(([k,v])=>[w.p+'/'+k,v]));
-    const ok=update(rules,w.antes,auth(uid),mapa);
+  for(const w of todas){
+    const mapa=w.tipo==='set'||w.tipo==='remove'?{[w.p]:w.v}:Object.fromEntries(Object.entries(w.v).map(([k,v])=>[w.p+'/'+k,v]));
+    const real=Date.now; Date.now=()=>w.t; let ok; try{ ok=update(rules,w.antes,auth(uid),mapa); } finally { Date.now=real; }
     escritas.push({papel:uid,operacao:w.tipo,regra:ok?'permitida':'negada',caminhos:Object.keys(mapa).map(k=>k.replace(base+'/','')).join(', ')});
     assert.ok(ok,JSON.stringify(escritas.at(-1)));
   }
@@ -279,7 +281,7 @@ const sai=async (p,loc)=>{ await loc.press('Tab'); await p.waitForTimeout(250); 
     await r.p.waitForFunction(()=>!document.getElementById('okr-tec-ov').classList.contains('open'));
     const [w1]=await validar(r.p,'resp',1);
     const k=Object.keys(w1.v).map(x=>x.replace('relatorios/fev/varejo/','')).sort();
-    assert.deepEqual(k,['epics/e0','epics/e1','info/atualizadoEm','info/atualizadoPor','info/entrega','info/entregas','info/farol','info/objetivo','info/tipo'],'grava só o que mudou: '+k);
+    assert.deepEqual(k,['epics/e0','epics/e1','info/atualizadoEm','info/atualizadoPor','info/entrega','info/entregas','info/farol','info/objetivo','info/tipo','uso/varejo'],'grava só o que mudou (+ o marcador de uso): '+k);
     assert.equal(w1.v['relatorios/fev/varejo/info/objetivo'],'<b>Texto literal</b>');
     assert.deepEqual(w1.v['relatorios/fev/varejo/info/entregas'],['Entrega um','Entrega dois']);
     assert.equal(w1.v['relatorios/fev/varejo/epics/e1'].planoFim,epic.planoFim,'herdado vai com o plano do anterior');
@@ -294,7 +296,7 @@ const sai=async (p,loc)=>{ await loc.press('Tab'); await p.waitForTimeout(250); 
     await r.p.evaluate(()=>{ window.__denySet=null; window.__escritasTodas=[]; });
     await salvar.click(); await r.p.waitForFunction(()=>!document.getElementById('okr-tec-ov').classList.contains('open'));
     const [w2]=await validar(r.p,'resp',1);
-    assert.deepEqual(Object.keys(w2.v).map(x=>x.split('/').pop()).sort(),['atualizadoEm','atualizadoPor','valorEsperado'],'segunda gravação: só o campo mudado');
+    assert.deepEqual(Object.keys(w2.v).filter(x=>!x.startsWith('uso/')).map(x=>x.split('/').pop()).sort(),['atualizadoEm','atualizadoPor','valorEsperado'],'segunda gravação: só o campo mudado');
     // epic já salvo: o responsável não exclui (só gestor), e o menu diz por quê
     await pr.locator('.okr-tec-row[data-sq="varejo"]').click();
     await M.locator('[data-ep="e0"]').getByRole('button',{name:/Mais ações: epic/}).click();
@@ -335,6 +337,82 @@ const sai=async (p,loc)=>{ await loc.press('Tab'); await p.waitForTimeout(250); 
     assert.ok(!('relatorios/fev/varejo/epics/e1' in wg.v) || wg.v['relatorios/fev/varejo/epics/e1'].planoFim===epic.planoFim);
     assert.deepEqual(g2.errs,[]);
     await g2.ctx.close();
+
+    // ── 🔒 Trava da ficha: uma pessoa editando por vez ──
+    const T=base+'/travas/fev/varejo';
+    const tv=await abrir(browser,'resp');
+    const ptv=painel(tv.p), MT=tv.p.locator('.okr-tec-modal');
+    // 1) outra pessoa já está editando: abre em leitura, dizendo quem
+    await tv.p.evaluate(t=>window.__fakeExterno(t,{uid:'gestor',who:'Gestora Ana',sid:'outraaba1',ts:Date.now()}),T);
+    await ptv.locator('.okr-tec-row[data-sq="varejo"]').click();
+    assert.match(await MT.locator('.pc-footer').textContent(),/Gestora Ana está editando esta squad agora/);
+    assert.equal(await MT.getByRole('button',{name:'💾 Salvar'}).count(),0,'em leitura: sem Salvar');
+    assert.equal(await tv.p.evaluate(t=>window.__store&&JSON.stringify(t.split('/').reduce((a,k)=>a&&a[k],window.__store)),T),JSON.stringify({uid:'gestor',who:'Gestora Ana',sid:'outraaba1',ts:await tv.p.evaluate(t=>t.split('/').reduce((a,k)=>a&&a[k],window.__store).ts,T)}),'não toma a trava da Ana');
+    // 2) a Ana liberou: ✏️ Editar pega a trava e abre editável
+    await tv.p.evaluate(t=>window.__fakeExterno(t,null),T);
+    await MT.getByRole('button',{name:'✏️ Editar'}).click();
+    await MT.getByRole('button',{name:'💾 Salvar'}).waitFor();
+    const minha=await tv.p.evaluate(t=>t.split('/').reduce((a,k)=>a&&a[k],window.__store),T);
+    assert.equal(minha.uid,'resp','pegou a trava');
+    // 3) perdeu a trava no meio da edição (venceu e a Ana assumiu): o rascunho fica e o Salvar espera
+    await MT.getByRole('radio',{name:/Em atenção/}).click();
+    await MT.getByLabel('Objetivo (vira KR em 2027)').fill('Rascunho que não se perde');
+    await tv.p.evaluate(t=>window.__fakeExterno(t,{uid:'gestor',who:'Gestora Ana',sid:'outraaba1',ts:Date.now()}),T);
+    await tv.p.waitForTimeout(100);
+    assert.match(await MT.locator('.pc-footer').textContent(),/Gestora Ana passou a editar esta squad\. Seu rascunho continua aqui/);
+    assert.equal(await MT.getByRole('button',{name:'💾 Salvar'}).isDisabled(),true,'sem a trava, o Salvar espera');
+    assert.equal(await MT.getByLabel('Objetivo (vira KR em 2027)').inputValue(),'Rascunho que não se perde','rascunho na tela');
+    await MT.getByRole('button',{name:'Tentar de novo'}).click(); await tv.p.waitForTimeout(150);
+    assert.equal(await MT.getByRole('button',{name:'💾 Salvar'}).isDisabled(),true,'a Ana ainda está lá: continua esperando');
+    await tv.p.evaluate(t=>window.__fakeExterno(t,null),T);
+    await MT.getByRole('button',{name:'Tentar de novo'}).click(); await tv.p.waitForTimeout(150);
+    assert.equal(await MT.getByRole('button',{name:'💾 Salvar'}).isDisabled(),false,'a edição voltou: salva');
+    await tv.p.evaluate(()=>{ window.__escritasTodas=[]; });
+    await MT.getByRole('button',{name:'💾 Salvar'}).click();
+    await tv.p.waitForFunction(()=>!document.getElementById('okr-tec-ov').classList.contains('open'));
+    await tv.p.waitForTimeout(200);
+    const [wt]=await validar(tv.p,'resp',1);
+    assert.equal(wt.v['relatorios/fev/varejo/info/objetivo'],'Rascunho que não se perde');
+    assert.equal(await tv.p.evaluate(t=>t.split('/').reduce((a,k)=>a&&a[k],window.__store)??null,T),null,'fechar solta a trava');
+    // 4) outra aba da MESMA conta segurando: esta abre em leitura ("você, em outra aba")
+    await tv.p.evaluate(t=>window.__fakeExterno(t,{uid:'resp',who:'Resp',sid:'outraaba9',ts:Date.now()}),T);
+    await ptv.locator('.okr-tec-row[data-sq="varejo"]').click();
+    assert.match(await MT.locator('.pc-footer').textContent(),/você, em outra aba está editando/);
+    await MT.locator('.pc-footer').getByRole('button',{name:'Fechar',exact:true}).click();
+    // 5) a trava vencida (5 min sem renovar) não segura ninguém
+    await tv.p.evaluate(t=>window.__fakeExterno(t,{uid:'gestor',who:'Gestora Ana',sid:'outraaba1',ts:Date.now()-301000}),T);
+    await ptv.locator('.okr-tec-row[data-sq="varejo"]').click();
+    await MT.getByRole('button',{name:'💾 Salvar'}).waitFor();
+    await MT.getByRole('button',{name:'Cancelar'}).click();
+    // 6) a trava não grava e ninguém a segura (sem rede, ou regras antigas antes do deploy): diz isso — nunca inventa um nome
+    await tv.p.waitForTimeout(150);
+    await tv.p.evaluate(t=>{ window.__fakeExterno(t,null); window.__denySet=p=>p===t; },T);
+    await ptv.locator('.okr-tec-row[data-sq="varejo"]').click();
+    const msg=await MT.locator('.pc-footer').textContent();
+    assert.match(msg,/Não foi possível abrir para edição agora/); assert.doesNotMatch(msg,/está editando/,'sem editor fantasma');
+    await tv.p.evaluate(()=>{ window.__denySet=null; });
+    await MT.getByRole('button',{name:'✏️ Editar'}).click();
+    await MT.getByRole('button',{name:'💾 Salvar'}).waitFor();
+    await MT.getByRole('button',{name:'Cancelar'}).click();
+    assert.deepEqual(tv.errs,[]);
+    await tv.ctx.close();
+
+    // ── 🗑️ Gestor exclui squad sem relatório; com relatório, oferece Arquivar ──
+    const gx=await abrir(browser,'gestor');
+    await gx.p.evaluate(()=>{ document.querySelector('details[data-k="gestao"]').open=true; }); await gx.p.waitForTimeout(300);
+    await gx.p.evaluate(()=>{ window.__escritasTodas=[]; });
+    await painel(gx.p).locator('.okr-tec-sqrow[data-sq="varejo"]').getByRole('button',{name:'Excluir a squad Varejo'}).click();
+    await gx.p.locator('#_uimp-ok').waitFor();
+    assert.match(await gx.p.evaluate(()=>document.body.innerText),/já tem relatório[\s\S]*não pode ser excluída/,'com relatório: explica e oferece Arquivar');
+    await gx.p.locator('#_uimp-cancel').click();
+    await gx.p.evaluate(()=>{ document.querySelector('details[data-k="gestao"]').open=true; }); await gx.p.waitForTimeout(200);
+    await painel(gx.p).locator('.okr-tec-sqrow[data-sq="dados"]').getByRole('button',{name:'Excluir a squad Dados'}).click();
+    await gx.p.locator('#_uimp-ok').click(); await gx.p.waitForTimeout(400);
+    const [wx]=await validar(gx.p,'gestor',1);
+    assert.deepEqual(Object.keys(wx.v).sort(),['config/editores/dados/admresp','config/squads/dados'],'squad e responsáveis no mesmo update');
+    assert.equal(await painel(gx.p).locator('.okr-tec-sqrow[data-sq="dados"]').count(),0,'saiu da tabela');
+    assert.deepEqual(gx.errs,[]);
+    await gx.ctx.close();
 
     // ── Diretoria: só lê ──
     const d=await abrir(browser,'diretoria');
