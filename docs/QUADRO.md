@@ -16,6 +16,7 @@ Contratos prontos, na ordem. O Caio manda uma linha ("pegue o próximo da sua fi
 
 | Agente | Risco | Tarefa | Contrato |
 |---|---|---|---|
+| Codex | R3 | 🔍 Revisão cruzada das regras do semanal da Tecnologia (`periodos` criado por quem tem acesso, `planos`, `objetivos`, `info.prazo`) — PR do Claude `claude/tec-semanal-regras` | [plano](ideias/radar-tecnologia-acompanhamento-semanal.md#5-fronteira) |
 | Codex | R3 | 🔍 Revisão cruzada das regras do acompanhamento de Tecnologia (`kanban/tec`, `tec_dev`: gestores, acesso, responsáveis, plano original travado, fechado é final; sala, anotações e agenda da reunião) — só revisar, comentar no PR | [fase 2](ideias/radar-follow-up-tecnologia.md#fase-2--dados-e-regras-30112026-r3) |
 | Antigravity | R3 | 🛡️ `/auditoriaseguranca` do acompanhamento de Tecnologia (leitura restrita de custo/incidentes; ADM só fecha; restauração de backup) | [fase 2](ideias/radar-follow-up-tecnologia.md#fase-2--dados-e-regras-30112026-r3) |
 | Codex | R3 | 🔍 Revisão cruzada do 📝 Minhas notas (canal `eu-{uid}`: terceiro tipo nas regras, ninguém além da dona lê/grava, nem ADM; `notas/{uid}`) — só revisar, comentar no PR | [desenho](ideias/cardume-v0-banco.md#-minhas-notas--o-canal-só-seu-26112026-r3) |
@@ -47,6 +48,7 @@ Só o Caio roda, depois do resync do clone. O agente que deixa um deploy para tr
 
 | Quem adicionou | O que mudou | Comando | Data |
 |---|---|---|---|
+| Claude | 🗓️ Semanal da Tecnologia (PR 1): regras de semana/`planos`/`objetivos` em `tec` e `tec_dev`. Logo depois do deploy: `docs/arezzo/testes/console_tec_semear_planos.js` no console do okr-dev.html como gestor (e de novo antes da PR 2 e na promoção) | `firebase deploy --only database` | 01/12/2026 |
 | Claude | 🧹 Functions atualizadas e limpas: Spotify (7) fora do código; apagar o que está publicado e não está no código (Plantão, Spotify, `spotifySync`…) e redeploy de todas as publicadas (cobre as linhas de "conhecimento do agente" abaixo). O script lista antes de qualquer comando | `node scripts/functions-inventario.js` → rodar os comandos que ele imprimir | 01/12/2026 |
 | Claude | 🛰️ Radar prod v2.170: **trava ligada no `kanban/tec`** (só salva quem segura a trava) — deploy LOGO depois do merge, junto da página; em seguida rodar de novo a migração do `uso` no console do okr.html. Conhecimento do agente regenerado (ajudaRadar/novidades) | `firebase deploy --only database` e depois `firebase deploy --only functions:agenteAgilMencao,functions:agenteAgilMencaoDados,functions:agenteAgilIntake,functions:agenteAgilAnalisePO,functions:okrAgenteChat` | 01/12/2026 |
 | Claude | Promoção de 30/11 (Radar Tecnologia, Boas-vindas, datas do card, casco do Oceano): conhecimento do Agente Ágil regenerado (`novidades.json`) | `firebase deploy --only functions:agenteAgilMencao,functions:agenteAgilMencaoDados,functions:agenteAgilIntake,functions:agenteAgilAnalisePO,functions:okrAgenteChat` | 30/11/2026 |

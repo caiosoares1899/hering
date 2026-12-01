@@ -33,7 +33,8 @@ def bloco(no):
     # baseline: igual ao do período anterior quando o epic existe lá; senão, só na criação (imutável depois). Gestor ajusta.
     ANT = f"root.child('{B}/relatorios/' + root.child('{B}/periodos/' + $per + '/anterior').val() + '/' + $sq + '/epics/' + $ep + '/"
     PLANO = "newData.parent().parent().parent().parent().parent().parent().child('planos').child($sq).child($ep).child('"   # planoX → $ep → epics → $sq → $per → relatorios → tec
-    def plano(c): return {".validate": f"{ISO} && ({G} || ($per.matches({SEMANA_RE}) ? newData.val() === {PLANO}{c}').val() : ({ANT}{c}').exists() ? newData.val() === {ANT}{c}').val() : (!data.exists() || newData.val() === data.val()))))"}
+    # em SEMANA vale para todos, inclusive o gestor (ele replaneja gravando epic + planos juntos: os dois nunca divergem); período antigo segue a regra de hoje
+    def plano(c): return {".validate": f"{ISO} && ($per.matches({SEMANA_RE}) ? newData.val() === {PLANO}{c}').val() : ({G} || ({ANT}{c}').exists() ? newData.val() === {ANT}{c}').val() : (!data.exists() || newData.val() === data.val()))))"}
     epic = {
         ".write": f"{WR} && (newData.exists() || {G})",
         ".validate": "$ep.matches(/^e[0-9]{1,2}$/) && newData.hasChildren(['nome','avanco','planoIni','planoFim','ini','fim','farol'])",

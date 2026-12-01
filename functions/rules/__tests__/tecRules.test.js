@@ -297,6 +297,7 @@ for (const no of ['tec', 'tec_dev']) {
     assert.equal(salva(A.pri, { ...base, [E2]: { ...ep5, planoFim: '2027-03-01' }, [P]: { planoIni: '2026-12-01', planoFim: '2027-03-01' } }), false, 'nem regravando o planos junto');
     assert.equal(salva(A.pri, { ...base, [E2]: { ...ep5, fim: '2027-02-01', avanco: 60 } }), true, 'semana nova: avanço e previsão atual livres, plano igual');
     T.travas['s2026-12-10'].retailsync = { uid: 'rafa', who: 'Rafa', sid: 'aba0002', ts: t0 };
+    assert.equal(salva(A.rafa, { ...base, [E2]: { ...ep5, planoFim: '2027-03-01' } }), false, 'gestor também não deixa epic e planos divergirem: replaneja gravando os dois');
     assert.equal(salva(A.rafa, { ...base, [E2]: { ...ep5, planoFim: '2027-03-01' }, [P]: { planoIni: '2026-12-01', planoFim: '2027-03-01' } }), true, 'gestor replaneja (epic e planos)');
     assert.equal(check(RULES, DB, 'write', `${B}/${P}`, A.pri, null), false, 'responsável não apaga o plano');
     assert.equal(check(RULES, DB, 'write', `${B}/planos/b2b/e1`, A.pri, { planoIni: '2026-12-01', planoFim: '2027-01-15' }), false, 'não cria plano de squad que não edita');

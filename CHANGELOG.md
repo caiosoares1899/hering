@@ -24,6 +24,18 @@ completo, incluindo commits antigos sem PR/descrição detalhada).
 
 ## kanban.html (produção)
 
+### SÓ DEV — Radar dev: regras do acompanhamento semanal da Tecnologia (semana da reunião, plano por epic, objetivo da squad) — 2026-12-01
+
+- **SÓ DEV (regras + okr-dev v2.173).** PR 1 do acompanhamento semanal (`docs/ideias/radar-tecnologia-acompanhamento-semanal.md`). Ainda não muda nada na tela.
+- **Semana da reunião:** de quinta 12h a quinta 12h, no horário de Brasília; o id é a data da quinta (`s2026-12-03`). Quem tem acesso abre a semana na 1ª atualização (criação única, 7 dias exatos, perto de agora). O fechamento é manual, como no Digital.
+- **Plano original por epic** (`planos/{squad}/{epic}`), válido em todas as semanas: o responsável não replaneja; o gestor replaneja gravando o epic e o plano juntos.
+- **Objetivo da squad** (`objetivos/{squad}/atual`, com data-alvo, e `historico`); `info.prazo` guarda a cópia em cada semana.
+- **Script de preenchimento** dos planos a partir dos relatórios (`docs/arezzo/testes/console_tec_semear_planos.js`).
+- **Testes:**
+  - `tecRules.test.js`, 27 casos, com 2 sabotagens pegas;
+  - `functions/okr/__tests__/semanaTec.test.js`: virada da quinta 11h59 × 12h, virada de ano (31/12/2026 é quinta) e notebook em outros fusos;
+  - `test_tec_semear_planos.js`.
+
 ### Functions: Spotify fora do ar e inventário publicado × código para atualizar e limpar as antigas (vale depois do deploy do Caio) — 2026-12-01
 
 - **Spotify fora do ar.** O painel "ouvindo agora" e a Rádio do Maré estão escondidos no Maré desde 04/08/2026, sem outro caminho para abrir. Os 7 exports (`spotifyOauthCallback`, `spotifyDisconnect`, `spotifySyncNow`, `spotifyPlayback`, `spotifyRadioOwnerCallback`, `spotifyRadioSearch`, `spotifyRadioSuggest`) foram comentados no `functions/index.js`, no mesmo padrão do `spotifySync` e do Plantão. O código, os testes e os segredos ficam; o passo para religar está no próprio `index.js`.
