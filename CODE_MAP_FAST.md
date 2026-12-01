@@ -87,7 +87,7 @@
   - [L4422](CODE_MAP.md#L4422) agente-agil/ (agente v0-v3, HTTP, mais antigo — ainda deployado como `exports.agenteAgil`, mas não é o orquestrador documentado em `maredigital.html`)
   - [L4484](CODE_MAP.md#L4484) intake/ e backup/ — online
   - [L4509](CODE_MAP.md#L4509) okr/ — 2026-09-04, novo (+ `weeklySnapshot.js` e `agenteChat.js`/`agenteTools.js`/`agenteHelpers.js`/`agentePrompt.js` em 2026-09-05)
-  - [L4611](CODE_MAP.md#L4611) spotify/ — PAUSADO (2026-08-04)
+  - [L4611](CODE_MAP.md#L4611) spotify/ — exports desativados desde 01/12/2026
   - [L4630](CODE_MAP.md#L4630) painel — consumo de banda (cards incrementais, `usuarios` sob demanda) — v3.93
   - [L4640](CODE_MAP.md#L4640) Segurança — handlers inline, identidade do rate limit, redirect (2026-10-05)
   - [L4646](CODE_MAP.md#L4646) 💬 Indicador de comentários na face do card (2026-10-05)
