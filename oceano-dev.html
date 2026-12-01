@@ -1016,7 +1016,7 @@ window.dispatchEvent(new Event('fb-ready'));
 <script>
 (function(){
 'use strict';
-const VERSION = 'v2.15 · oceano-dev', VERSION_KEY = 'oceano_dev';
+const VERSION = 'v2.16 · oceano-dev', VERSION_KEY = 'oceano_dev';
 const IS_DEV = /-dev\.html/.test(location.pathname);
 const SO_HERING = window.MARE_SO_HERING !== false;
 const CONTATO = {email:'caio.soares@ciahering.com.br', nome:'o time Digital'};
@@ -1515,6 +1515,8 @@ const PROD = {
   kanban:{tag:'O quadro vivo dos squads', p:'Onde o trabalho acontece. Colunas, cards, checklist e comentários com @menção, num board que todo mundo vê mudar ao vivo.', quem:'Squads, POs e quem pede coisas pro time.',
     itens:[['🧩','<b>Cards completos</b> — checklist com grupos, anexos de links, prazo com semáforo, comentários e histórico.'],['🧬','<b>Supercards e Ficha Técnica</b> — um pedido que vira vários cards (formato, veículo, teste) sem digitar tudo de novo.'],['⚙️','<b>Automações</b> estilo Butler: quando X acontece, faça Y — sem pedir pra ninguém.'],['🤖','<b>Agente Ágil</b> — marque-o num card e ele lê, resume e age dentro das suas permissões.'],['📊','<b>Métricas de fluxo</b> — WIP, throughput, cycle e lead time, CFD e burndown.'],['📶','<b>Funciona sem rede</b> — PWA com fila offline.']],
     doc:['📚 Documentação técnica','maredigital.html']},
+  cardume:{tag:'As conversas do time', p:'Um espaço para conversar por squad e organizar cada tema em assuntos.', quem:'Pessoas com acesso aos canais da Concha.',
+    itens:[['💬','<b>Canais</b> — acompanhe as conversas do time.'],['🧵','<b>Assuntos</b> — mantenha cada conversa no seu tema.'],['🔖','<b>Salvos</b> — guarde mensagens para consultar depois.']], doc:null},
   painel:{tag:'A visão de quem coordena', p:'Todos os squads num lugar só, mais as ferramentas de gestão: pessoas, papéis, comunicados e métricas.', quem:'Lideranças, gestão e administradores.',
     itens:[['🗺️','<b>Visão consolidada</b> de todos os squads — o que está andando, travado ou atrasado.'],['👥','<b>Pessoas e papéis</b> — quem é de qual squad, quem organiza, quem administra.'],['📢','<b>Mural e push manual</b> — avisos que aparecem no sistema e chegam no celular.'],['🟢','<b>Online agora</b> — quem está com o board ou o Radar abertos.'],['🧾','<b>Visualizadores externos</b> — dê acesso só de leitura a quem é de fora, de forma controlada.']],
     doc:['📚 Documentação técnica','maredigital.html']},

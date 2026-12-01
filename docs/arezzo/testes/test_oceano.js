@@ -19,6 +19,16 @@ const PAGE=process.env.PAGE||'oceano-dev.html', D=/-dev/.test(PAGE)?'-dev':'';  
    t('atalho 🗓️ Escala abre a página da Escala em aba nova', r.escala.includes('escala'+D+'.html|_blank'), r.escala);
    t('ADM: atalhos por squad e do Radar', r.atalhos.includes('kanban'+D+'.html?squad=dev') && r.atalhos.includes('okr'+D+'.html?okr=notas'), r.atalhos); t('ADM: vê os produtos (dev: na ordem do menu, com a Concha; Travessia só em Conheça o Oceano)', r.cab.join()===(D ? 'Maré Digital,Concha,Radar,A Bordo,Painel' : 'Maré Digital,Painel,Radar,A Bordo'), r.cab);
    t('já tem cadastro: não cria de novo', !r.cadastro.some(x=>/kanban\/usuarios\/ana$/.test(x)), r.cadastro);
+   if (D) {
+     const ficha = await p.evaluate(() => {
+       document.querySelector('#abas [data-prod="cardume"]').click();
+       return {
+         titulo: document.querySelector('#painel-prod h3')?.textContent,
+         abrir: !!document.querySelector('#painel-prod button[data-app="cardume"]')
+       };
+     });
+     t('Conheça o Oceano mostra a ficha da Concha e a ação para abrir', ficha.titulo === 'Concha' && ficha.abrir, ficha);
+   }
    // temas
    await p.click('#btn-eu'); await p.waitForTimeout(200); const padrao=await p.evaluate(()=>document.documentElement.getAttribute('data-theme')); t('tema padrão é o Abrolhos da marca (sem data-theme), como as outras páginas', padrao===null, padrao);
    await p.click('#op-tema button[data-tema="lencois"]'); await p.waitForTimeout(700);
