@@ -1,6 +1,16 @@
 [
  {
   "data": "2026-12-01",
+  "titulo": "PROD (Radar v2.174) — Radar: \"Atualizar esta semana\" e cartão do objetivo na Tecnologia — 2026-12-01",
+  "texto": "- PROD (okr v2.174, promovido em 01/12/2026; okr-dev v2.174, #2101). PR 2 do acompanhamento semanal (docs/ideias/radar-tecnologia-acompanhamento-semanal.md); usa as regras da PR 1, sem regra nova.\n- Abre na semana da reunião: o quadro abre na semana atual (quinta 12h → quinta 12h, Brasília), rotulada \"🗓️ reunião de quinta dd/mm/aaaa\". Quem ainda não atualizou aparece como \"⏳ aguardando atualização\". Ninguém cria período à mão: a 1ª pessoa que abre a ficha da squad abre a semana no banco; se duas abrirem juntas, fica a de quem chegou primeiro.\n- Ficha da semana: os epics vêm do relatório mais recente da squad, mesmo que ela tenha pulado semanas (os concluídos ficam para trás). PO, tech lead, tipo e objetivo já vêm preenchidos. As métricas se comparam só com a semana anterior (\"sem atualização na semana anterior\" quando ela não existe).\n- Objetivo da squad: cartão com objetivo, iniciativa, valor esperado e o novo prazo (data-alvo), obrigatório quando há objetivo. \"🔁 Novo objetivo\" encerra o atual e o guarda no histórico. O plano de cada epic fica guardado e vale de semana em semana.\n- Períodos antigos (p-…) seguem abrindo pelo seletor e por link (?per=). \"Fechar período\" e a edição inline valem só para eles; na semana o botão é \"Fechar semana\" (manual, gestor ou ADM).\n- Ajuda › 🛰️ Tecnologia reescrita para o fluxo semanal (semana da reunião, objetivo com prazo, herança dos epi"
+ },
+ {
+  "data": "2026-12-01",
+  "titulo": "PROD (Radar v2.174) — Radar: regras do acompanhamento semanal da Tecnologia (semana da reunião, plano por epic, objetivo da squad) — 2026-12-01",
+  "texto": "- PROD (regras publicadas + okr v2.174, promovido em 01/12/2026; #2100). PR 1 do acompanhamento semanal (docs/ideias/radar-tecnologia-acompanhamento-semanal.md). Ainda não muda nada na tela.\n- Semana da reunião: de quinta 12h a quinta 12h, no horário de Brasília; o id é a data da quinta (s2026-12-03). Quem tem acesso abre a semana na 1ª atualização (criação única, 7 dias exatos, perto de agora). O fechamento é manual, como no Digital.\n- Plano original por epic (planos/{squad}/{epic}), válido em todas as semanas: o responsável não replaneja; o gestor replaneja gravando o epic e o plano juntos.\n- Objetivo da squad (objetivos/{squad}/atual, com data-alvo, e historico); info.prazo guarda a cópia em cada semana.\n- Script de preenchimento dos planos a partir dos relatórios (docs/arezzo/testes/console_tec_semear_planos.js).\n- Testes:\n  - tecRules.test.js, 27 casos, com 2 sabotagens pegas;\n  - functions/okr/__tests__/semanaTec.test.js: virada da quinta 11h59 × 12h, virada de ano (31/12/2026 é quinta) e notebook em outros fusos;\n  - test_tec_semear_planos.js."
+ },
+ {
+  "data": "2026-12-01",
   "titulo": "Functions: Spotify fora do ar e inventário publicado × código para atualizar e limpar as antigas (vale depois do deploy do Caio) — 2026-12-01",
   "texto": "- Spotify fora do ar. O painel \"ouvindo agora\" e a Rádio do Maré estão escondidos no Maré desde 04/08/2026, sem outro caminho para abrir. Os 7 exports (spotifyOauthCallback, spotifyDisconnect, spotifySyncNow, spotifyPlayback, spotifyRadioOwnerCallback, spotifyRadioSearch, spotifyRadioSuggest) foram comentados no functions/index.js, no mesmo padrão do spotifySync e do Plantão. O código, os testes e os segredos ficam; o passo para religar está no próprio index.js.\n- scripts/functions-inventario.js compara o que está publicado no projeto com o que o código exporta e imprime, sem executar nada:\n  - o firebase functions:delete das funções publicadas que saíram do código (Plantão, Spotify e o spotifySync, se ainda estiverem no ar);\n  - o redeploy, em lotes de 10, de todas as funções que estão no ar, para ficarem com o código da main.\n- O código passa a exportar 38 funções. O Polvo (oceanoGenie) fica fora do redeploy até os segredos dele existirem."
  },
@@ -138,15 +148,5 @@
   "data": "2026-11-23",
   "titulo": "Menu de apps (⋮⋮⋮) — 🗓️ Escala na semana da Black Friday (#1913) — PROD 23/11 (mare-notif v45 · kanban v8.30.1019 · painel v5.125 · okr v2.143 · oceano v1.90) — 2026-11-23",
   "texto": "mare-notif-dev v45 (pedido do Caio). Na semana da Black Friday (segunda a domingo; 23–29/11 em 2026) o menu de produtos ganha o quadrado 🗓️ Escala · 🔥 Semana da Black Friday, com borda laranja, ao lado de Maré, Painel, Radar e A Bordo. Some sozinho depois do domingo e volta na semana da BF do ano seguinte. Abre a Escala em aba nova (inclusive de dentro do Oceano). Visualizador externo não vê. Páginas com o módulo: kanban-dev v8.30.1019-dev, painel-dev v5.125, okr-dev v2.143, oceano-dev v1.90. Teste em test_menu_kanban.js; o fakefb.js desliga o tile (mare_apps_bf_teste) para as suítes não mudarem nesta semana. Dica: não — é sazonal e aparece no menu que todo mundo já usa."
- },
- {
-  "data": "2026-11-23",
-  "titulo": "Escala — mesma escala para várias pessoas, filtro por tipo, horários na visão de todas as squads e quarta a sexta da BF (#1910) — PROD 23/11 (escala v1.15) — 2026-11-23",
-  "texto": "escala-dev v1.15 (lista do time).\n- 👥 Mesma escala para várias pessoas: no cadastro, PO, Organizador e ADM marcam as pessoas a mais (ou Toda a squad) e a escala vai igual para todas; a prévia e o aviso de gravado contam as pessoas, e cada uma recebe o aviso de sempre.\n- 🔎 Filtros › Tipo: só ✅ Escalado, só 🔥 Plantão ou só 🏖️ Folga (vários ao mesmo tempo); vale para grade, resumo do dia, avisos e JPG, e vai para o link (f_tipo).\n- 🌐 Todas as squads: cada dia mostra um bloco por horário (\"09:00–18:00\", \"Dia todo\"…) com as fotos de quem está nele; plantão primeiro; até 3 blocos e \"+N horários\" (o detalhe do dia mostra tudo).\n- Black Friday: quarta, quinta e sexta em laranja; quarta e quinta com \"🔥 ESQUENTA BF\", só a sexta diz BLACK FRIDAY.\n- Ajuda do Maré (Escala) em dia → kanban-dev v8.30.1018-dev. Teste test_escala_lote_tipo.js. Dica: não — a Escala não carrega o módulo de dicas; está na Ajuda do Maré."
- },
- {
-  "data": "2026-11-23",
-  "titulo": "Oceano — atalho 🗓️ Escala na linha de atalhos (#1911) — PROD 23/11 (oceano v1.89) — 2026-11-23",
-  "texto": "oceano-dev (pedido do time). Na linha Atalhos da tela inicial entra 🗓️ Escala · quem trabalha quando, para quem usa o Maré; abre a Escala em aba nova (como o \"Abrir Escala\" da Ajuda). Teste em test_oceano.js. Dica: não — o atalho aparece sozinho na linha que a pessoa já usa."
  }
 ]
