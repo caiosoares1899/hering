@@ -2369,7 +2369,7 @@ body:has(.pc-modal-ov.open) .toast.okr-tec-toast-acao{bottom:84px}
   </div>
 </div>
 
-<div class="version">v2.172 · okr-dev</div>
+<div class="version">v2.173 · okr-dev</div>
 
 <!-- FIREBASE SDK -->
 <script type="module">
@@ -4135,6 +4135,22 @@ function _okrNotifyMencao(uids, texto, data){
 // chamam ela.
 // 🛰️ Acompanhamento de Tecnologia. A autorização final é do RTDB.
 const OkrTec = (()=>{
+  // <semana-tec> 🗓️ Semana da reunião (docs/ideias/radar-tecnologia-acompanhamento-semanal.md; reunião às quintas 8h30–10h).
+  // A semana vai de quinta 12h a quinta 12h (horário de Brasília) e se chama pela data da quinta da reunião: s2026-12-03.
+  // Data civil pelo Intl no horário de Brasília (fuso America/Sao_Paulo, o mesmo de Brasília: UTC-3, sem horário de verão desde 2019) — nunca o relógio local do notebook.
+  // Teste: functions/okr/__tests__/semanaTec.test.js (virada da quinta, virada de ano, fusos). Cópia idêntica vai para o deck.
+  function tecSemanaDe(ms){
+    const DIA=86400000, CORTE_H=12, UTC_BR=-3;
+    const partes=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date(ms));
+    const v=k=>Number(partes.find(x=>x.type===k).value);
+    const dia=Date.UTC(v('year'),v('month')-1,v('day')), dow=new Date(dia).getUTCDay();
+    let ate=(4-dow+7)%7; if(ate===0 && v('hour')>=CORTE_H) ate=7;   // quinta depois do meio-dia já conta para a próxima reunião
+    const quinta=dia+ate*DIA, iso=t=>new Date(t).toISOString().slice(0,10);
+    const fimMs=quinta+(CORTE_H-UTC_BR)*3600000, inicioMs=fimMs-7*DIA, dm=iso(quinta).slice(8,10)+'/'+iso(quinta).slice(5,7);
+    return {id:'s'+iso(quinta), reuniao:iso(quinta), inicio:iso(quinta-7*DIA), fim:iso(quinta), inicioMs, fimMs, rotulo:'Semana da reunião de '+dm};
+  }
+  const tecSemanaAnterior=id=>{ const t=Date.parse(String(id).slice(1)+'T12:00:00Z'); return isNaN(t)?'':'s'+new Date(t-7*86400000).toISOString().slice(0,10); };
+  // </semana-tec>
   const DEV=/-dev\.html/.test(location.pathname), base=DEV?'kanban/tec_dev':'kanban/tec', idOk=/^[a-z0-9_-]{1,40}$/;
   const areas=['Varejo Físico, B2B e Digital','RetailSync','Cross','Dados','Sistemas internos','Governança de TI'];
   const farois={ok:'No prazo',watch:'Em atenção',risk:'Crítico',block:'Impedido'};   // a ORDEM é o peso na tendência: Impedido é o pior (T7)
@@ -4886,7 +4902,7 @@ const OkrTec = (()=>{
     if(s.gestor && s.config) gestao(host,s);
     for(const d of host.querySelectorAll('details[data-k]')) if(abertos.has(d.dataset.k)) d.open=true;
   }
-  return {iniciar,abrir,limpar,link,get decidido(){return decidido;}};
+  return {iniciar,abrir,limpar,link,semanaDe:tecSemanaDe,semanaAnterior:tecSemanaAnterior,get decidido(){return decidido;}};
 })();
 
 function _okrSetView(view){ // 'objetivos' | 'historico' | 'notas' | 'calendario' | 'cards' | 'datastudio'  ('agente' = legado: abre o painel flutuante e não troca de tela)

@@ -36,7 +36,7 @@ Estado atual, como ponto de partida:
 - O deck lê `periodos` + `relatorios` e abre no período aberto mais recente ou no `?per=`.
 
 ### 1. Como identificar a semana
-- **Id da semana = semana ISO**, de segunda a domingo, no fuso `America/Sao_Paulo`. O formato é `w2026-49`.
+- **Id da semana = semana ISO**, de segunda a domingo, no horário de Brasília (fuso `America/Sao_Paulo`). O formato é `w2026-49`.
 - **Cálculo:** pega-se a data civil com `Intl` (`timeZone:'America/Sao_Paulo'`), nunca o `Date` local do notebook, e faz-se a conta ISO em UTC sobre essa data.
 - **O ano conta também:** 2026 tem 53 semanas ISO. De 28/12/2026 a 03/01/2027 vale `w2026-53` (01/01/2027 cai nela), e 04/01/2027 abre `w2027-01`.
 - **Rótulo com as datas**, por exemplo "Semana 53 · 28/12 a 03/01", para o "2026" no dia 1º de janeiro não confundir ninguém.
@@ -96,3 +96,20 @@ Estado atual, como ponto de partida:
 | 2 | "Atualizar esta semana" no quadro (cria a semana, trava, ficha) e o cartão do objetivo (prazo e histórico) | Mesma semana em duas abas, trava entre duas pessoas, cópia do objetivo, ficha que relê ao virar a semana |
 | 3 | Deck: semana atual, seletor, ⏳ aguardando, comparação com a W-1 | Links antigos (`?per=p-…`, inclusive fechados), semana sem nenhuma atualização, W-1 vazia |
 | 4 | Migração (`planos` e `objetivos` a partir do último relatório de cada squad/epic), promoção e ligar no `tec` | Script idempotente, conferido no dev antes do prod |
+
+## Decisões do Caio (01/12/2026) e o que mudou na proposta
+
+- **Reunião às quintas, das 8h30 às 10h.**
+- **Fechamento manual, como na semanal do Digital.** Nada bloqueia por prazo; o gestor ou o ADM fecham quando quiserem.
+- **A semana deixa de ser a semana ISO e vira a "semana da reunião":** de quinta 12h a quinta 12h, no horário de Brasília.
+  - O id é a data da quinta: `s2026-12-03` = "Semana da reunião de 03/12".
+  - Quem atualiza na sexta, logo depois da reunião, já conta para a quinta seguinte.
+  - A virada de ano fica trivial: 31/12/2026 é uma quinta de reunião, e 01/01/2027 já é a semana de 07/01/2027.
+  - A função `tecSemanaDe` mora no bloco `<semana-tec>` do `okr-dev.html`, com teste em `functions/okr/__tests__/semanaTec.test.js`.
+- **PR 1 (regras), feita:**
+  - **Abrir a semana:** quem tem acesso abre a semana (criação única, 7 dias exatos, `inicioMs` entre agora-8 dias e agora+1 dia, sem `anterior`, `criadoPor` = quem cria). Gestor e ADM fecham à mão, sem mexer nas datas.
+  - **Plano por epic:** `planos/{sq}/{ep}` nasce com o epic e só o gestor altera ou apaga. Em semana, o plano do epic tem de bater com ele, no mesmo Salvar ou antes.
+  - **Objetivo:** `objetivos/{sq}/atual` (com `prazo`) e `objetivos/{sq}/historico/{id}` (só criação).
+  - **Relatório:** `info.prazo` entra como cópia da data-alvo.
+  - **Períodos antigos (`p-…`):** seguem com a regra de hoje. O prod (v2.170) nunca grava id de semana, por isso não precisa de escalonamento.
+- **Risco:** o `database.rules.json` foi de ~225 KB para ~242 KB, e o limite do Firebase é ~256 KB. Antes da próxima regra grande é preciso enxugar, por exemplo tirar a repetição das expressões de gestor e de acesso nos blocos `tec` e `tec_dev`.
