@@ -25,3 +25,74 @@ Proposta para retomar com o Claude. A reunião de Tecnologia é semanal. O objet
 - A apresentação abre na semana atual, permite consultar histórico e exibe ausência de atualização ou de base de comparação de forma explícita.
 - Links antigos abrem seus relatórios. Dados de períodos fechados e permissões de gestores, responsáveis e leitores são preservados.
 - Valide a virada de domingo para segunda, a virada de ano, um período legado que cruza semanas e o acesso simultâneo antes de promover.
+
+## Proposta de implementação (Claude, 01/12/2026)
+
+Estado atual, como ponto de partida:
+- O dado é `kanban/tec*/periodos/{per}` (`rotulo`, `inicio`, `fim`, `status`, `anterior`) com `relatorios/{per}/{sq}/{info,epics}`.
+- A trava (`travas/{per}/{sq}`) e o marcador `uso/{sq}` estão no ar.
+- Hoje só o gestor cria período, com a sugestão semanal da #2088 e o "Fechar e criar" da #2097.
+- A regra exige `anterior` fechado, e o plano do epic trava comparando com o mesmo epic no `anterior`.
+- O deck lê `periodos` + `relatorios` e abre no período aberto mais recente ou no `?per=`.
+
+### 1. Como identificar a semana
+- **Id da semana = semana ISO**, de segunda a domingo, no fuso `America/Sao_Paulo`. O formato é `w2026-49`.
+- **Cálculo:** pega-se a data civil com `Intl` (`timeZone:'America/Sao_Paulo'`), nunca o `Date` local do notebook, e faz-se a conta ISO em UTC sobre essa data.
+- **O ano conta também:** 2026 tem 53 semanas ISO. De 28/12/2026 a 03/01/2027 vale `w2026-53` (01/01/2027 cai nela), e 04/01/2027 abre `w2027-01`.
+- **Rótulo com as datas**, por exemplo "Semana 53 · 28/12 a 03/01", para o "2026" no dia 1º de janeiro não confundir ninguém.
+- **A semana é um período como os de hoje**, no mesmo nó `periodos/{id}`: `{rotulo, inicio, fim, inicioMs, fimMs, status:'aberto', tipo:'semana', criadoPor, criadoEm}`. Relatórios, trava, `uso`, links e deck continuam no mesmo caminho.
+- **Quem atualiza primeiro abre a semana.** É uma criação única (`!data.exists()`). Se duas pessoas criarem ao mesmo tempo, a segunda recebe "já existe", e o navegador trata isso como sucesso e relê.
+- **Ordem:** criar a semana, depois pegar a trava, depois gravar. As regras leem o estado de antes da gravação.
+- **Mesma squad e mesma semana = mesmo caminho**, então duas abas nunca criam duas atualizações. A trava existente garante uma única sessão de edição.
+- **Semana não tem `anterior`.** O navegador deriva a semana anterior (W-1) pelo id, para comparar métricas e herdar epics. Isso tira a armadilha da #2097: a W-1 pode estar aberta.
+- **Transição:** se a W-1 não existe (primeira semana), herda e compara com o último período antigo.
+
+### 2. Plano original do epic (pré-requisito)
+- Sem `anterior`, a regra atual cai no ramo "1ª gravação é livre": a cada semana nova, um responsável poderia replanejar.
+- **Novo nó `planos/{sq}/{eid}`** = `{planoIni, planoFim}`:
+  - nasce na criação do epic;
+  - o responsável não altera, só o gestor;
+  - a regra do epic, em semana, exige o plano igual ao de `planos`.
+- Os períodos antigos ficam com a regra de hoje.
+- **Vai na MESMA PR que deixa o editor criar semana, nunca depois.**
+
+### 3. Objetivo da squad
+- **Nó `objetivos/{sq}`** = `{objetivo, iniciativa, valorEsperado, prazo (data-alvo), desde (id da semana), atualizadoPor, atualizadoEm}`. Os anteriores ficam em `objetivos/{sq}/historico/{id}` quando o objetivo muda de ciclo.
+- Editam os responsáveis da squad e os gestores.
+- **Cada atualização semanal grava uma cópia** de objetivo, iniciativa, valor esperado e prazo no `info` daquela semana, e só quando mudou, mantendo o Salvar campo a campo. O deck e o histórico por semana ficam iguais, sem precisar consultar outro nó.
+- `prazo` entra na regra de `info`, que hoje recusa campo novo.
+- O `valorRealizado` continua sendo da semana.
+
+### 4. Apresentação
+- **Abre na semana atual** pelo id, mesmo que ninguém tenha atualizado ainda. Nesse caso monta a semana "virtual" e mostra todas as squads como ⏳ aguardando.
+- **Seletor de semana** que também lista os períodos antigos. `?per=p-…` continua abrindo o período antigo, inclusive os fechados, porque o nó é o mesmo.
+- **Consolidado:** contador "aguardando atualização" ao lado dos faróis.
+- **Comparação estritamente com a W-1.** Sem dado na W-1, o texto é "sem atualização na semana anterior".
+
+### 5. Fronteira
+- **Editor criando período é uma fronteira nova.** A regra confere:
+  - o formato do id;
+  - a criação única;
+  - `fimMs - inicioMs` = 6 dias;
+  - `inicioMs` dentro de [agora-8 dias, agora+1 dia];
+  - `status` aberto;
+  - ausência de `anterior`.
+- A regra não consegue conferir que o id bate com as datas; a janela de tempo limita o estrago.
+- **Escalonamento igual ao da trava:** exigência ligada só no `tec_dev`, e no `tec` junto com a promoção da página.
+
+### 6. Para decisão do Caio
+- **Fechamento da semana:**
+  - **(a) automático no prazo:** a regra só aceita gravar enquanto `agora <= fimMs + prazo de atualização`. Não há gravação de "fechar"; o "fechado" é derivado. Não dá para preencher atrasado, e o "ADM só fecha" perde a função.
+  - **(b) manual**, como hoje.
+  - **(c) automático, e o gestor também pode fechar antes.**
+- **Dia e hora da reunião e prazo da atualização.** Sem isso não dá para definir o fechamento automático nem qual versão a reunião usou.
+- Em qualquer opção, o "Fechar e criar" da #2097 fica só para os períodos antigos.
+
+### 7. PRs (todas de dev, com base na `main`)
+
+| PR | Conteúdo | Testes |
+|---|---|---|
+| 1 · R3 | Helper da semana (funções puras); regras: semana criada pelo editor, `planos`, `objetivos`, `prazo`, e o fechamento escolhido | Virada de semana (domingo 23:59 × segunda 00:00 em São Paulo = 02:59Z × 03:00Z), virada de ano (`w2026-53` → `w2027-01`), duas pessoas criando a mesma semana, responsável tentando replanejar epic numa semana nova (negado), simulador de regras por papel. Revisão cruzada do Codex no Quadro. |
+| 2 | "Atualizar esta semana" no quadro (cria a semana, trava, ficha) e o cartão do objetivo (prazo e histórico) | Mesma semana em duas abas, trava entre duas pessoas, cópia do objetivo, ficha que relê ao virar a semana |
+| 3 | Deck: semana atual, seletor, ⏳ aguardando, comparação com a W-1 | Links antigos (`?per=p-…`, inclusive fechados), semana sem nenhuma atualização, W-1 vazia |
+| 4 | Migração (`planos` e `objetivos` a partir do último relatório de cada squad/epic), promoção e ligar no `tec` | Script idempotente, conferido no dev antes do prod |
