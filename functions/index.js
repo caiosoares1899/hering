@@ -155,13 +155,20 @@ exports.contarComentarios = require('./comentarios/contagem').contarComentarios;
 // (hoje: Databricks). Deploy isolado: firebase deploy --only functions:agenteAgil
 exports.agenteAgil = require('./agente-agil/http').agenteAgil;
 
+// ⏸ SPOTIFY (ouvindo agora + Rádio do Maré) — FORA DO AR desde 01/12/2026. O painel está escondido no Maré desde 04/08/2026 (#spotify-tab sem
+// nenhum outro caminho para abrir), então as 7 funções abaixo não serviam a ninguém. Mesmo padrão do `spotifySync` e do Plantão: os exports estão
+// COMENTADOS, o código e os testes continuam em `functions/spotify/`, os segredos do Spotify NÃO foram apagados.
+// COMO RELIGAR: descomente os exports (e o botão #spotify-tab no kanban), faça o resync do clone e rode
+//   firebase deploy --only functions:spotifyOauthCallback,functions:spotifyDisconnect,functions:spotifySyncNow,functions:spotifyPlayback,functions:spotifyRadioOwnerCallback,functions:spotifyRadioSearch,functions:spotifyRadioSuggest
+// COMO TIRAR DO AR (uma vez; o deploy não apaga sozinho): `node scripts/functions-inventario.js` gera o `firebase functions:delete` do que está publicado e não está no código.
+//
 // Spotify "ouvindo agora" — callback do OAuth (troca code por token, ver
 // functions/spotify/oauth.js). Deploy isolado: firebase deploy --only functions:spotifyOauthCallback
-exports.spotifyOauthCallback = require('./spotify/oauth').spotifyOauthCallback;
+// exports.spotifyOauthCallback = require('./spotify/oauth').spotifyOauthCallback;
 
 // Spotify — desconecta (apaga token + status público, ver
 // functions/spotify/disconnect.js). Deploy isolado: firebase deploy --only functions:spotifyDisconnect
-exports.spotifyDisconnect = require('./spotify/disconnect').spotifyDisconnect;
+// exports.spotifyDisconnect = require('./spotify/disconnect').spotifyDisconnect;
 
 // Spotify — sync agendado do "ouvindo agora" (a cada minuto, ver
 // functions/spotify/sync.js) — PAUSADO (2026-08-04): era a única function
@@ -178,25 +185,25 @@ exports.spotifyDisconnect = require('./spotify/disconnect').spotifyDisconnect;
 
 // Spotify — sync sob demanda de 1 pessoa só (disparado ao abrir o painel,
 // ver functions/spotify/syncNow.js). Deploy isolado: firebase deploy --only functions:spotifySyncNow
-exports.spotifySyncNow = require('./spotify/syncNow').spotifySyncNow;
+// exports.spotifySyncNow = require('./spotify/syncNow').spotifySyncNow;
 
 // Spotify — controle de playback PESSOAL (play/pause/próxima, ver
 // functions/spotify/playback.js). Deploy isolado: firebase deploy --only functions:spotifyPlayback
-exports.spotifyPlayback = require('./spotify/playback').spotifyPlayback;
+// exports.spotifyPlayback = require('./spotify/playback').spotifyPlayback;
 
 // Rádio do Maré — playlist colaborativa (ver functions/spotify/radio*.js).
 // Callback de conexão da conta DONA das playlists — manual, uma vez só
 // (não é o fluxo por-pessoa de spotifyOauthCallback). Deploy isolado:
 // firebase deploy --only functions:spotifyRadioOwnerCallback
-exports.spotifyRadioOwnerCallback = require('./spotify/radioOwnerCallback').spotifyRadioOwnerCallback;
+// exports.spotifyRadioOwnerCallback = require('./spotify/radioOwnerCallback').spotifyRadioOwnerCallback;
 
 // Busca de faixas pra sugerir (token app-only, não depende da conta
 // dona). Deploy isolado: firebase deploy --only functions:spotifyRadioSearch
-exports.spotifyRadioSearch = require('./spotify/radioSearch').spotifyRadioSearch;
+// exports.spotifyRadioSearch = require('./spotify/radioSearch').spotifyRadioSearch;
 
 // Adiciona a faixa sugerida na playlist (token da conta dona). Deploy
 // isolado: firebase deploy --only functions:spotifyRadioSuggest
-exports.spotifyRadioSuggest = require('./spotify/radioSuggest').spotifyRadioSuggest;
+// exports.spotifyRadioSuggest = require('./spotify/radioSuggest').spotifyRadioSuggest;
 
 // Formulário de intake por squad — único ponto de escrita anônima
 // (sem login) permitido no sistema, ver functions/intake/submit.js pro

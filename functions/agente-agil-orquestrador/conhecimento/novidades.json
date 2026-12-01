@@ -1,6 +1,11 @@
 [
  {
   "data": "2026-12-01",
+  "titulo": "Functions: Spotify fora do ar e inventário publicado × código para atualizar e limpar as antigas (vale depois do deploy do Caio) — 2026-12-01",
+  "texto": "- Spotify fora do ar. O painel \"ouvindo agora\" e a Rádio do Maré estão escondidos no Maré desde 04/08/2026, sem outro caminho para abrir. Os 7 exports (spotifyOauthCallback, spotifyDisconnect, spotifySyncNow, spotifyPlayback, spotifyRadioOwnerCallback, spotifyRadioSearch, spotifyRadioSuggest) foram comentados no functions/index.js, no mesmo padrão do spotifySync e do Plantão. O código, os testes e os segredos ficam; o passo para religar está no próprio index.js.\n- scripts/functions-inventario.js compara o que está publicado no projeto com o que o código exporta e imprime, sem executar nada:\n  - o firebase functions:delete das funções publicadas que saíram do código (Plantão, Spotify e o spotifySync, se ainda estiverem no ar);\n  - o redeploy, em lotes de 10, de todas as funções que estão no ar, para ficarem com o código da main.\n- O código passa a exportar 38 funções. O Polvo (oceanoGenie) fica fora do redeploy até os segredos dele existirem."
+ },
+ {
+  "data": "2026-12-01",
   "titulo": "PROD (okr v2.170) — Radar: Tecnologia com uma pessoa editando a ficha por vez (trava conferida no banco) e exclusão de squad sem relatório — 2026-12-01",
   "texto": "- PROD (okr v2.170). Pedido da #2085 (docs/ideias/radar-tecnologia-exclusao-e-trava.md).\n- 🔒 Uma pessoa editando a ficha da squad por vez (período + squad):\n  - quem abre primeiro edita; a segunda pessoa vê \"🔒 Fulana está editando esta squad agora\" e lê, com ✏️ Editar para quando liberar;\n  - o banco confere: no tec_dev, só grava relatório quem segura a trava viva (horário do servidor); a trava vence em 5 min sem renovar, e o navegador renova a cada 60 s só enquanto a pessoa mexe;\n  - perdeu a trava no meio, porque ficou parada e outra pessoa assumiu: o rascunho fica na tela, o Salvar espera e \"Tentar de novo\" retoma;\n  - outra aba da mesma conta também abre em leitura (\"você, em outra aba\").\n- 🗑️ Excluir squad na ⚙️ Gestão: só sem relatório nenhum (o banco confere pelo marcador uso/{squad}, gravado em todo Salvar e que nunca se apaga). Com histórico, oferece Arquivar. Os responsáveis saem no mesmo update; o acesso de leitura fica.\n- Regras: nós travas e uso em kanban/tec e tec_dev. A exigência da trava ligou primeiro no tec_dev e no prod (kanban/tec) nesta promoção, junto com o okr.html que sabe pegar a trava. Gerador versionado em scripts/gera_regras_tec.py.\n- Testes:\n  - tecRules.test.js: 21 casos nos dois modos, incluindo as duas ordens da corrida exclusão × 1º Salvar; 3 sabotagens pegas;\n  - test_radar_tecnologia_editor.js: trava de outra pessoa, outra aba, trava perdid"
  },
@@ -143,10 +148,5 @@
   "data": "2026-11-23",
   "titulo": "Oceano — atalho 🗓️ Escala na linha de atalhos (#1911) — PROD 23/11 (oceano v1.89) — 2026-11-23",
   "texto": "oceano-dev (pedido do time). Na linha Atalhos da tela inicial entra 🗓️ Escala · quem trabalha quando, para quem usa o Maré; abre a Escala em aba nova (como o \"Abrir Escala\" da Ajuda). Teste em test_oceano.js. Dica: não — o atalho aparece sozinho na linha que a pessoa já usa."
- },
- {
-  "data": "2026-11-23",
-  "titulo": "Escala — 🕒 filtro por horário (#1909) — PROD 23/11 (escala v1.14 · kanban v8.30.1017) — 2026-11-23",
-  "texto": "escala-dev v1.14 (pedido do time). Em 🔎 Filtros entra o grupo Horário: escolha uma hora (ou Agora) e a grade, o resumo do dia, a faixa \"Hoje\", os avisos de dia sem ninguém e o JPG mostram só quem está trabalhando naquele horário. Folga sai; quem não tem horário cadastrado conta como o dia todo; pausa naquele horário conta como fora. Uma faixa avisa o filtro ativo, com Ver o dia todo; o horário vai para o link (f_hora). O botão 🔎 Filtros passa a aparecer sempre (antes sumia com uma squad só e sem subtime). Teste test_escala_filtro_hora.js. Dica: não — a Escala não carrega o módulo de dicas; o filtro entrou na Ajuda do Maré (Escala)."
  }
 ]
