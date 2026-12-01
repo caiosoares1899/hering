@@ -6,7 +6,7 @@
 // (Tecnologia + diretoria) e gestores; QUALQUER ADM fecha o período (e só isso: não lê relatório). Fechado é final.
 // O mesmo bloco vale para `tec` (prod) e `tec_dev` (páginas -dev): os testes rodam nos dois. Gerado por scripts/gera_regras_tec.py.
 // 🔒 Trava da ficha + exclusão de squad (01/12/2026, docs/ideias/radar-tecnologia-exclusao-e-trava.md): no tec_dev gravar relatório
-// EXIGE a trava viva (travas/{per}/{sq}) e o marcador uso/{sq}; no tec a exigência liga junto com a promoção do okr.html (EXIGE abaixo).
+// EXIGE a trava viva (travas/{per}/{sq}) e o marcador uso/{sq}; no tec ligou em 01/12/2026, junto com a promoção do okr.html v2.170.
 // TEC_RULES=<arquivo> roda contra outra versão das regras (sabotagem manual: cada trava tem de derrubar pelo menos um caso).
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -49,7 +49,7 @@ const base = no => ({ kanban: {
   },
 } });
 
-const EXIGE = { tec: false, tec_dev: true };
+const EXIGE = { tec: true, tec_dev: true };   // tec ligado em 01/12/2026 com a promoção do okr.html v2.170
 for (const no of ['tec', 'tec_dev']) {
   const B = `kanban/${no}`;
   let DB;
@@ -255,12 +255,8 @@ for (const no of ['tec', 'tec_dev']) {
   });
 }
 
-test('tec e tec_dev têm as mesmas regras, tirando a exigência da trava (que no tec liga na promoção)', () => {
+test('tec e tec_dev têm as mesmas regras (só o caminho muda) — a trava vale nos dois desde a promoção de 01/12/2026', () => {
   const k = RULES.rules.kanban;
-  const tira = (o, no) => JSON.stringify(o).replace(new RegExp(`kanban/${no}/`, 'g'), 'X/')
-    .replace(/ && root\.child\('X\/travas\/' \+ \$per \+ '\/' \+ \$sq\)\.child\('uid'\)\.val\(\) === auth\.uid && root\.child\('X\/travas\/' \+ \$per \+ '\/' \+ \$sq\)\.child\('ts'\)\.val\(\) > now - 300000/g, '')
-    .replace(/ && newData\.parent\(\)\.parent\(\)\.parent\(\)\.child\('uso'\)\.child\(\$sq\)\.val\(\) === true/g, '');
-  assert.equal(tira(k.tec, 'tec'), tira(k.tec_dev, 'tec_dev'));
-  assert.ok(JSON.stringify(k.tec_dev).includes("child('uso').child($sq)"), 'tec_dev exige o marcador de uso');
-  assert.ok(!JSON.stringify(k.tec).includes("child('uso').child($sq)"), 'tec ainda não exige (o okr.html de prod não pega trava)');
+  assert.equal(JSON.stringify(k.tec).replace(/kanban\/tec\//g, 'X/'), JSON.stringify(k.tec_dev).replace(/kanban\/tec_dev\//g, 'X/'));
+  for (const no of ['tec', 'tec_dev']) assert.ok(JSON.stringify(k[no]).includes("child('uso').child($sq)"), no + ' exige trava + uso');
 });

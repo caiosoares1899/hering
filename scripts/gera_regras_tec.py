@@ -3,7 +3,7 @@
 # A trava vale primeiro só no tec_dev; no tec ela liga JUNTO com a promoção do okr.html que sabe pegar a trava (senão o Salvar do prod quebra).
 # Uso: python3 scripts/gera_regras_tec.py database.rules.json   (o teste functions/rules/__tests__/tecRules.test.js confere os dois modos)
 import json, sys
-TRAVA_EXIGIDA = {"tec": False, "tec_dev": True}
+TRAVA_EXIGIDA = {"tec": True, "tec_dev": True}   # tec ligado em 01/12/2026, junto com a promoção do okr.html v2.170
 TRAVA_MS = 300000   # 5 min sem renovar = trava vencida (o navegador renova a cada 60 s enquanto a pessoa mexe)
 H = "(auth.token.email.endsWith('@ciahering.com.br')&&auth.token.firebase.sign_in_provider=='google.com')"
 def bloco(no):

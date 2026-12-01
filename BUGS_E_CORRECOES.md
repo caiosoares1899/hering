@@ -87,13 +87,13 @@ Antes de alterar código compartilhado, queries do Firebase, fluxos de autentica
 
 ## 🐛 Histórico de Bugs e Correções
 
-### 2026-11-30 · Radar Tecnologia: edição de entregas e rascunho de métricas
+### 2026-11-30 · Radar Tecnologia: edição de entregas e rascunho de métricas (PROD, okr v2.170)
 
 - A edição de entregas, próximas entregas e riscos atualiza a linha no lugar. O clique seguinte em ações como Farol ou Salvar continua valendo.
 - O aviso de descarte considera métricas parcialmente preenchidas, inclusive zero. A validação de envio ainda exige os campos em par.
 - Regressões reproduzidas com Firebase simulado em `docs/arezzo/testes/test_radar_tecnologia_editor.js`.
 
-### 2026-11-30 · Radar Tecnologia: período selecionado e fechamento
+### 2026-11-30 · Radar Tecnologia: período selecionado e fechamento (PROD, okr v2.170)
 
 - A URL acompanha o período carregado, incluindo seleção pela Gestão e recarga da página.
 - Durante o fechamento, o seletor mantém o período que está sendo gravado. As trocas voltam a funcionar assim que a gravação termina.
