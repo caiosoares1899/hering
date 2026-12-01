@@ -1,6 +1,6 @@
 # CODE_MAP_FAST.md — Índice Compacto de Navegação Rápida
 
-> Gerado automaticamente por `node scripts/mare-cli.js map` em 2026-11-30.
+> Gerado automaticamente por `node scripts/mare-cli.js map` em 2026-12-01.
 > Para o índice **completo** de todos os `<style>`, `<script>`, `const`s e funções de cada página `-dev` e módulo `mare-*-dev.js`, consulte [`docs/CODE_SYMBOLS.md`](docs/CODE_SYMBOLS.md).
 
 ## 1. Sumário de Seções (`CODE_MAP.md`)
@@ -125,8 +125,8 @@
 - *[+42 no mapa completo](CODE_MAP.md)*
 
 ### `okr-dev.html` (9 âncoras verificadas)
-- [`_okrObjUltimaAtividade`](okr-dev.html#L6266) · [`_renderMd`](okr-dev.html#L2860) · [`_okrToggleNotas`](okr-dev.html#L4831) · [`_okrAgendaCartoes`](okr-dev.html#L3394) · [`_okrObjParadoDias`](okr-dev.html#L6278) · [`loadOkrReuniaoNotas`](okr-dev.html#L3517)
-- [`_okrAgendaConfirmar`](okr-dev.html#L3417) · [`renderOkrNotas`](okr-dev.html#L3550) · [`_okrAgendaAplicar`](okr-dev.html#L3432)
+- [`_okrObjUltimaAtividade`](okr-dev.html#L6357) · [`_renderMd`](okr-dev.html#L2865) · [`_okrToggleNotas`](okr-dev.html#L4922) · [`_okrAgendaCartoes`](okr-dev.html#L3399) · [`_okrObjParadoDias`](okr-dev.html#L6369) · [`loadOkrReuniaoNotas`](okr-dev.html#L3522)
+- [`_okrAgendaConfirmar`](okr-dev.html#L3422) · [`renderOkrNotas`](okr-dev.html#L3555) · [`_okrAgendaAplicar`](okr-dev.html#L3437)
 
 ### `travessia-dev.html` (9 âncoras verificadas)
 - [`abrirApp`](travessia-dev.html#L1131) · [`farol`](travessia-dev.html#L451) · [`termometro`](travessia-dev.html#L462) · [`viewBau`](travessia-dev.html#L650) · [`viewDiario`](travessia-dev.html#L576) · [`viewAval`](travessia-dev.html#L705)

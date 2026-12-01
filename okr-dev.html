@@ -1748,8 +1748,10 @@ window.MARE_SO_HERING = true;
 .okr-tec-per-chip{cursor:pointer;color:var(--txt)}
 .okr-tec-per-chip.on{border-color:var(--accent);color:var(--accent)}
 .okr-tec-squads{display:grid;gap:4px}
-.okr-tec-sqrow{display:grid;grid-template-columns:minmax(160px,1.4fr) minmax(170px,1.2fr) auto minmax(200px,2fr) auto;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--glass-b)}
+.okr-tec-sqrow{display:grid;grid-template-columns:minmax(160px,1.4fr) minmax(170px,1.2fr) auto minmax(200px,2fr) auto auto;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--glass-b)}
 .okr-tec-sqrow.arquivada{opacity:.55}
+#okr-tec-wrap .okr-tec-excluir{color:var(--danger)}
+#okr-tec-wrap .okr-tec-excluir:hover{border-color:var(--danger)}
 .okr-tec-sqnova{border-bottom:0}
 .okr-tec-pessoas{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .okr-tec-busca{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -1859,6 +1861,9 @@ body.okr-espaco-tec .okr-btn-apr,body.okr-espaco-tec #okr-novo-btn,body.okr-espa
 .okr-tec-eprow.atrasou .okr-tec-ep-datas:last-child input[aria-label="Fim atual"]{border-color:var(--warn);color:var(--warn)}
 .okr-tec-modal .okr-list-item .okr-list-item-text{flex:1;min-width:0}
 .okr-tec-modal .pc-footer .okr-tec-status.erro{color:var(--danger)}
+.okr-tec-modal .pc-footer{flex-wrap:wrap;row-gap:8px}
+.okr-tec-modal .pc-footer .btn:disabled{opacity:.45;cursor:not-allowed;filter:saturate(.4)}
+.okr-tec-modal .pc-footer .okr-tec-status:not(:empty){flex:1 1 260px;min-width:0}   /* aviso longo (trava, erro): ocupa a linha e os botões descem, sem espremer */
 @media (max-width:640px){
   .okr-tec-farois{grid-template-columns:repeat(2,minmax(0,1fr))}
   .okr-tec-g2,.okr-tec-mcards{grid-template-columns:1fr}
@@ -2364,12 +2369,12 @@ body:has(.pc-modal-ov.open) .toast.okr-tec-toast-acao{bottom:84px}
   </div>
 </div>
 
-<div class="version">v2.169 · okr-dev</div>
+<div class="version">v2.170 · okr-dev</div>
 
 <!-- FIREBASE SDK -->
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-import { getDatabase, ref, onValue, set, get, update, remove, runTransaction, query, orderByChild, limitToLast } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
+import { getDatabase, ref, onValue, set, get, update, remove, runTransaction, query, orderByChild, limitToLast, serverTimestamp, onDisconnect } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
 import { getAuth, GoogleAuthProvider, OAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 import { getMessaging, getToken as fcmGetToken, deleteToken as fcmDeleteToken, onMessage as fcmOnMessage, isSupported as fcmIsSupported } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging.js';
 
@@ -2398,7 +2403,7 @@ msProvider.setCustomParameters({ tenant: 'organizations', prompt: 'select_accoun
 window._msProvider = msProvider;
 window._signInMicrosoft = () => signInWithPopup(auth, msProvider);
 
-window._db=db; window._ref=ref; window._onValue=onValue; window._set=set; window._get=get; window._update=update; window._remove=remove; window._runTransaction=runTransaction;
+window._db=db; window._ref=ref; window._onValue=onValue; window._set=set; window._get=get; window._update=update; window._remove=remove; window._runTransaction=runTransaction; window._serverTs=serverTimestamp; window._onDisconnect=onDisconnect;
 window._query=query; window._orderByChild=orderByChild; window._limitToLast=limitToLast;
 // Push (FCM) deste aparelho — o rodapé do sino (mare-notif-dev.js) usa estes hooks pra ativar/desativar o push; sem suporte, _fcmReady fica false.
 window._fcmReady = false;
@@ -4427,6 +4432,42 @@ const OkrTec = (()=>{
     desenhar();
   }
 
+  // ─── 🔒 Trava da ficha (01/12/2026, docs/ideias/radar-tecnologia-exclusao-e-trava.md) ───
+  // Uma pessoa editando a ficha (período + squad) por vez. Quem abre primeiro pega kanban/tec*/travas/{per}/{sq} = {uid, who, sid, ts};
+  // a segunda abre em leitura e vê quem está editando. O SERVIDOR confere (regra): só grava relatório quem segura a trava viva.
+  // ts = relógio do servidor; a trava vence em 5 min sem renovar, e o navegador renova a cada 60 s só enquanto a pessoa mexe
+  // (aba visível e alguma ação nos últimos 10 min) — ficha esquecida aberta não prende ninguém. sid separa duas abas da MESMA conta
+  // (o servidor só vê o uid; a aba de cá é que se recusa a editar quando a trava é de outra aba sua).
+  const TRAVA_MS=300000, TRAVA_RENOVA=60000, TRAVA_OCIOSO=600000;
+  const SID=(Math.random().toString(36).slice(2)+'0000000000').slice(0,10);
+  const travaRef=(per,sq)=>ref(base+'/travas/'+per+'/'+sq);
+  let trava=null;   // {per, sq, timer, desliga, perdida, quem, aoMudar}
+  function travaPayload(){ const u=window._currentUser||{}; return {uid:u.uid, who:String(u.displayName||u.email||'Alguém').slice(0,80), sid:SID, ts:window._serverTs?window._serverTs():Date.now()}; }
+  function quemTem(t){ const me=window._currentUser?.uid; if(!t || typeof t.ts!=='number' || Date.now()-t.ts>=TRAVA_MS-15000) return null; if(t.uid===me && t.sid===SID) return null; return t.uid===me?'você, em outra aba':(t.who||'Alguém'); }
+  // pega (ou renova) a trava: {ok:true} ou {ok:false, quem}
+  async function pegarTrava(per,sq){
+    let atual=null; try{ atual=(await window._get(travaRef(per,sq))).val(); }catch(e){}
+    const outro=quemTem(atual); if(outro) return {ok:false,quem:outro};
+    try{ await window._set(travaRef(per,sq),travaPayload()); }catch(e){ return {ok:false,quem:atual?.who||'outra pessoa'}; }
+    try{ window._onDisconnect?.(travaRef(per,sq)).remove(); }catch(e){}
+    return {ok:true};
+  }
+  function vigiarTrava(per,sq,aoMudar){
+    soltarTrava(false);
+    const t=trava={per,sq,perdida:false,quem:null,ultimaAcao:Date.now(),aoMudar};
+    t.timer=setInterval(async()=>{ if(trava!==t || t.perdida || document.visibilityState!=='visible' || Date.now()-t.ultimaAcao>TRAVA_OCIOSO) return;
+      try{ await window._set(travaRef(per,sq),travaPayload()); }catch(e){ if(trava===t){ t.perdida=true; t.quem='outra pessoa'; t.aoMudar(); } } },TRAVA_RENOVA);
+    t.desliga=window._onValue(travaRef(per,sq),snap=>{ if(trava!==t) return; const quem=quemTem(snap.val()); if(quem && !t.perdida){ t.perdida=true; t.quem=quem; t.aoMudar(); } });
+  }
+  // solta só se ainda for desta aba (nunca apaga a de quem assumiu depois)
+  function soltarTrava(apagar=true){
+    const t=trava; trava=null; if(!t) return; clearInterval(t.timer); try{ t.desliga?.(); }catch(e){}
+    try{ window._onDisconnect?.(travaRef(t.per,t.sq)).cancel(); }catch(e){}
+    if(!apagar || t.perdida) return;
+    window._get(travaRef(t.per,t.sq)).then(snap=>{ const v=snap.val(); if(v && v.uid===window._currentUser?.uid && v.sid===SID) return window._remove(travaRef(t.per,t.sq)); }).catch(()=>{});
+  }
+  window.addEventListener('pagehide',()=>soltarTrava());
+
   // ─── Modal da squad ───
   let modal=null, aberto=null;
   function garantirModal(){
@@ -4444,11 +4485,27 @@ const OkrTec = (()=>{
     if(!aberto) return;
     fecharMenu(false);
     if(!forcar && aberto.mudou() && !await uiConfirm('Descartar o que você mudou nesta squad?',{danger:true,okText:'Descartar'})) return;
+    soltarTrava();
     modal.ov.classList.remove('open'); const volta=aberto.volta; aberto=null; volta?.focus?.();
   }
-  function abrirModal(s,id){
+  // Abrir: quem pode editar tenta pegar a trava; com a trava, relê o relatório (o da lista pode ter sido salvo por outra pessoa depois).
+  let abrindo=false;
+  async function abrirModal(s,id){
+    if(abrindo) return; abrindo=true;
+    try{
+      const per=s.periodos[s.per]; let editar=podeEditar(s,id,per), bloqueio=null;
+      if(editar){
+        const t=await pegarTrava(s.per,id); if(!valido(s)) return;
+        if(!t.ok){ editar=false; bloqueio=t.quem; }
+        else { try{ const fresco=await get('relatorios/'+s.per+'/'+id); if(valido(s)) s.rel[id]=fresco; }catch(e){} }
+      }
+      if(!valido(s)) return;
+      montarFicha(s,id,editar,bloqueio);
+    } finally { abrindo=false; }
+  }
+  function montarFicha(s,id,editar,bloqueio){
     const M=garantirModal(), per=s.periodos[s.per], q=s.config?.squads?.[id]||{nome:id};
-    const rel=s.rel[id]||{}, ant=s.anterior[id]||{}, editar=podeEditar(s,id,per);
+    const rel=s.rel[id]||{}, ant=s.anterior[id]||{};
     const orig=JSON.parse(JSON.stringify(rel.info||{})), origEp=JSON.parse(JSON.stringify(rel.epics||{}));
     const r={...JSON.parse(JSON.stringify(orig))};
     if(!r.tipo) r.tipo=ant.info?.tipo||'Run';
@@ -4569,10 +4626,16 @@ const OkrTec = (()=>{
       const dg=el('div',rk,null,'okr-tec-g2'); inp(dg,'Decisão pendente (quem precisa decidir o quê)',r.decisao,'text',v=>r.decisao=v,{max:200,cls:'cheio'});
       // rodapé
       const st=el('span',M.ft,null,'okr-tec-status'); st.setAttribute('role','status'); st.style.marginRight='auto';
-      if(!editar){ st.textContent=per?.status==='fechado'?'🔒 Período fechado: só leitura.':'👁️ Você lê esta squad; quem edita são os responsáveis e os gestores.'; const f=el('button',M.ft,'Fechar','btn'); f.type='button'; f.onclick=()=>fecharModal(true); return; }
+      if(!editar){
+        st.textContent=bloqueio?'🔒 '+bloqueio+' está editando esta squad agora. Você vê em leitura; quando liberar, clique em Editar.':per?.status==='fechado'?'🔒 Período fechado: só leitura.':'👁️ Você lê esta squad; quem edita são os responsáveis e os gestores.';
+        if(bloqueio){ const ed=el('button',M.ft,'✏️ Editar','btn'); ed.type='button'; ed.onclick=async()=>{ await fecharModal(true); abrirModal(s,id); }; }
+        const f=el('button',M.ft,'Fechar','btn'); f.type='button'; f.onclick=()=>fecharModal(true); return; }
+      if(trava?.perdida){ st.classList.add('erro'); st.textContent='⚠ '+trava.quem+' passou a editar esta squad. Seu rascunho continua aqui, mas só salva quando a edição voltar para você.'; }
+      else if(!r.farol) st.textContent='Escolha o farol para salvar.';
       if(!r.farol) st.textContent='Escolha o farol para salvar.';
       const cancelar=el('button',M.ft,'Cancelar','btn'); cancelar.type='button'; cancelar.onclick=()=>fecharModal();
-      const salvar=el('button',M.ft,'💾 Salvar','btn btn-p'); salvar.type='button'; salvar.disabled=!r.farol;
+      if(trava?.perdida){ const de=el('button',M.ft,'Tentar de novo','btn'); de.type='button'; de.onclick=async()=>{ const t=await pegarTrava(s.per,id); if(t.ok){ vigiarTrava(s.per,id,()=>montar()); montar(); } else showToast('🔒 '+t.quem+' ainda está editando esta squad.'); }; }
+      const salvar=el('button',M.ft,'💾 Salvar','btn btn-p'); salvar.type='button'; salvar.disabled=!r.farol || !!trava?.perdida;
       salvar.onclick=async()=>{
         const erro=t=>{ st.textContent='⚠ '+t; st.classList.add('erro'); };
         for(const [k,t,fields] of metricas){ const vs=fields.map(([ch])=>r[k][ch]); const tem=vs.filter(v=>v!=null&&v!=='').length; if(tem===1) return erro(t+': preencha os dois valores ou deixe os dois em branco.'); for(const [ch,n,lim] of fields){ const v=r[k][ch]; if(v!=null&&v!==''&&(v<0||v>lim)) return erro(n+' fora do limite (0 a '+lim+').'); } }
@@ -4584,7 +4647,11 @@ const OkrTec = (()=>{
         if(!Object.keys(mapa).length){ fecharModal(true); return; }
         if(!orig.farol){ mapa[P+'/info/farol']=r.farol; mapa[P+'/info/tipo']=r.tipo; }
         mapa[P+'/info/atualizadoPor']=s.uid; mapa[P+'/info/atualizadoEm']=Date.now();
+        mapa['uso/'+id]=true;   // "esta squad já teve relatório": impede excluir a squad (regra)
         salvar.disabled=true; st.classList.remove('erro'); st.textContent='Salvando…';
+        // a regra lê a trava ANTES da gravação: renova primeiro (quem ficou parado mais de 5 min ainda salva, se ninguém assumiu)
+        const tv=await pegarTrava(s.per,id); if(!valido(s)) return;
+        if(!tv.ok){ if(trava){ trava.perdida=true; trava.quem=tv.quem; } montar(); return; }
         try{ await atualizar(mapa); }
         catch(err){ salvar.disabled=false; return erro(/permission/i.test(String(err?.code||err?.message||''))?'O banco recusou: confira se o período continua aberto e se o plano original não mudou.':'Não foi possível salvar. Tente de novo.'); }
         if(!valido(s)) return;
@@ -4601,6 +4668,7 @@ const OkrTec = (()=>{
       }
       for(const [k] of listas){ const arr=Object.values(x[k]||{}).map(t=>String(t).trim()).filter(Boolean); if(arr.length) o[k]=arr; }
       return o; }
+    if(editar){ vigiarTrava(s.per,id,()=>{ if(aberto?.mudou===mudouRef) montar(); }); M.m.onpointerdown=M.m.onkeydown=()=>{ if(trava) trava.ultimaAcao=Date.now(); }; }
     montar(); M.ov.classList.add('open'); M.x.focus();
   }
 
@@ -4710,6 +4778,29 @@ const OkrTec = (()=>{
       escolherPessoa(pessoas,'Responsável',async uid=>{ if(await salvarCom(s,m,{['config/acesso/'+uid]:true,['config/editores/'+id+'/'+uid]:true},()=>{ (cfg.acesso=cfg.acesso||{})[uid]=true; ((cfg.editores=cfg.editores||{})[id]=cfg.editores[id]||{})[uid]=true; })) refazer(); });
       const arq=el('button',row,q.ativo===false?'Reativar':'Arquivar','btn btn-sm'); arq.type='button';
       arq.onclick=async ()=>{ const d={nome:q.nome,area:q.area,ordem:q.ordem||0,ativo:q.ativo===false}; if(await salvarCom(s,m,{['config/squads/'+id]:d},()=>{ Object.assign(q,d); })) refazer(); };
+      // 🗑️ Excluir (01/12/2026): só squad SEM relatório nenhum — a regra confere o marcador uso/{sq}; aqui também se olha cada período
+      // (relatórios de antes do marcador). Com histórico, oferece Arquivar. Responsáveis saem no mesmo update; o acesso de leitura fica.
+      const exc=el('button',row,'Excluir','btn btn-sm okr-tec-excluir'); exc.type='button'; exc.setAttribute('aria-label','Excluir a squad '+q.nome);
+      exc.onclick=async ()=>{
+        if(!valido(s)) return; exc.disabled=true; m.dataset.e='ok'; m.textContent='conferindo…';
+        let comRelatorio=0, falhou=false;
+        try{
+          const marcado=(await get('uso/'+id))===true;
+          const pers=await Promise.all(Object.keys(s.periodos).map(per=>get('relatorios/'+per+'/'+id).then(r=>Object.keys(r||{}).length?1:0)));
+          comRelatorio=pers.reduce((a,b)=>a+b,0); if(marcado && !comRelatorio) comRelatorio=1;
+        }catch(e){ falhou=true; }
+        exc.disabled=false; m.textContent='';
+        if(!valido(s)) return;
+        if(falhou){ showToast('Não foi possível conferir os relatórios da squad. Tente de novo.'); return; }
+        if(comRelatorio){
+          if(q.ativo===false){ showToast('🗂️ '+q.nome+' tem relatório e já está arquivada: o histórico fica guardado.'); return; }
+          if(await uiConfirm('"'+q.nome+'" já tem relatório'+(comRelatorio>1?' em '+comRelatorio+' períodos':'')+'. Para não perder o histórico, ela não pode ser excluída. Quer arquivar? (sai da lista e da apresentação, e dá para reativar)',{okText:'Arquivar'})) arq.click();
+          return;
+        }
+        if(!await uiConfirm('Excluir a squad "'+q.nome+'"? É definitivo: o cadastro e os responsáveis dela saem. Quem tem acesso de leitura continua com acesso.',{danger:true,okText:'Excluir'})) return;
+        const mapa={['config/squads/'+id]:null}; for(const uid of Object.keys(cfg.editores?.[id]||{})) mapa['config/editores/'+id+'/'+uid]=null;
+        if(await salvarCom(s,m,mapa,()=>{ delete cfg.squads[id]; if(cfg.editores) delete cfg.editores[id]; })){ showToast('🗑️ Squad '+q.nome+' excluída.'); refazer(); }
+      };
     }
     if(!ord.length) el('p',squads.sec,'Nenhuma squad cadastrada.','okr-tec-ctx');
     const nova=el('form',squads.sec,null,'okr-tec-sqnova');

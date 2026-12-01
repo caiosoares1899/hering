@@ -24,6 +24,21 @@ completo, incluindo commits antigos sem PR/descrição detalhada).
 
 ## kanban.html (produção)
 
+### SÓ DEV — Radar dev: Tecnologia com uma pessoa editando a ficha por vez (trava conferida no banco) e exclusão de squad sem relatório — 2026-12-01
+
+- **SÓ DEV (okr-dev v2.170).** Pedido da #2085 (`docs/ideias/radar-tecnologia-exclusao-e-trava.md`).
+- **🔒 Uma pessoa editando a ficha da squad por vez** (período + squad):
+  - quem abre primeiro edita; a segunda pessoa vê "🔒 Fulana está editando esta squad agora" e lê, com ✏️ Editar para quando liberar;
+  - **o banco confere**: no `tec_dev`, só grava relatório quem segura a trava viva (horário do servidor); a trava vence em 5 min sem renovar, e o navegador renova a cada 60 s só enquanto a pessoa mexe;
+  - perdeu a trava no meio, porque ficou parada e outra pessoa assumiu: **o rascunho fica na tela**, o Salvar espera e "Tentar de novo" retoma;
+  - outra aba da mesma conta também abre em leitura ("você, em outra aba").
+- **🗑️ Excluir squad** na ⚙️ Gestão: só **sem relatório nenhum** (o banco confere pelo marcador `uso/{squad}`, gravado em todo Salvar e que nunca se apaga). Com histórico, oferece Arquivar. Os responsáveis saem no mesmo update; o acesso de leitura fica.
+- **Regras:** nós `travas` e `uso` em `kanban/tec` e `tec_dev`; a exigência da trava liga **só no `tec_dev`**, e no prod liga junto com a promoção. Gerador versionado em `scripts/gera_regras_tec.py`.
+- **Testes:**
+  - `tecRules.test.js`: 21 casos nos dois modos, incluindo as duas ordens da corrida exclusão × 1º Salvar; 3 sabotagens pegas;
+  - `test_radar_tecnologia_editor.js`: trava de outra pessoa, outra aba, trava perdida com rascunho, exclusão com e sem relatório; 2 sabotagens pegas;
+  - `test_okr_trava_objetivo.js`: regressão da trava dos Objetivos do Digital.
+
 ### SÓ DEV — Cadência semanal no Radar Tecnologia — 2026-11-30
 
 - O cadastro sugere sete dias e preenche o rótulo do período. Começa na segunda-feira da semana atual quando ainda não há períodos ou no dia seguinte ao último período cadastrado. O gestor pode ajustar a sugestão antes de criar.

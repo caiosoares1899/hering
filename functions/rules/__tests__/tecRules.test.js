@@ -4,7 +4,9 @@
 // Decisões do Caio: os RESPONSÁVEIS de cada squad editam a própria squad; os GESTORES (Caio e Rafael — lista config/gestores, com o
 // e-mail do Caio como semente) cuidam da configuração, dos períodos e editam todas; LEITURA só para quem está em config/acesso
 // (Tecnologia + diretoria) e gestores; QUALQUER ADM fecha o período (e só isso: não lê relatório). Fechado é final.
-// O mesmo bloco vale para `tec` (prod) e `tec_dev` (páginas -dev): os testes rodam nos dois.
+// O mesmo bloco vale para `tec` (prod) e `tec_dev` (páginas -dev): os testes rodam nos dois. Gerado por scripts/gera_regras_tec.py.
+// 🔒 Trava da ficha + exclusão de squad (01/12/2026, docs/ideias/radar-tecnologia-exclusao-e-trava.md): no tec_dev gravar relatório
+// EXIGE a trava viva (travas/{per}/{sq}) e o marcador uso/{sq}; no tec a exigência liga junto com a promoção do okr.html (EXIGE abaixo).
 // TEC_RULES=<arquivo> roda contra outra versão das regras (sabotagem manual: cada trava tem de derrubar pelo menos um caso).
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -47,13 +49,18 @@ const base = no => ({ kanban: {
   },
 } });
 
+const EXIGE = { tec: false, tec_dev: true };
 for (const no of ['tec', 'tec_dev']) {
   const B = `kanban/${no}`;
   let DB;
   const reset = () => { DB = base(no); };
   const le = (p, a) => check(RULES, DB, 'read', `${B}/${p}`, a);
-  const grava = (p, a, v) => check(RULES, DB, 'write', `${B}/${p}`, a, v) && validate(RULES, DB, `${B}/${p}`, a, v);
-  const up = (a, mapa) => update(RULES, DB, a, Object.fromEntries(Object.entries(mapa).map(([k, v]) => [`${B}/${k}`, v])));
+  // No modo com trava, quem grava relatório nos casos gerais "segura a trava" daquela ficha e a squad já tem o marcador de uso
+  // (é o que o Radar faz ao abrir a ficha e ao salvar). Os casos da trava em si ficam no teste próprio, abaixo.
+  const segura = (a, ...ps) => { if (!EXIGE[no]) return; for (const p of ps) { const m = /^relatorios\/([^/]+)\/([^/]+)/.exec(p); if (!m) continue;
+    const t = DB.kanban[no]; ((t.travas = t.travas || {})[m[1]] = t.travas[m[1]] || {})[m[2]] = { uid: a.uid, who: 'x', sid: 'aba0001', ts: Date.now() }; (t.uso = t.uso || {})[m[2]] = true; } };
+  const grava = (p, a, v) => { segura(a, p); return check(RULES, DB, 'write', `${B}/${p}`, a, v) && validate(RULES, DB, `${B}/${p}`, a, v); };
+  const up = (a, mapa) => { segura(a, ...Object.keys(mapa)); return update(RULES, DB, a, Object.fromEntries(Object.entries(mapa).map(([k, v]) => [`${B}/${k}`, v]))); };
 
   test(`[${no}] leitura: gestores, responsáveis e diretoria leem; ADM só os períodos; conta comum e de fora, nada`, () => {
     reset();
@@ -105,8 +112,8 @@ for (const no of ['tec', 'tec_dev']) {
     assert.equal(grava(`${E}/e3`, A.pri, epic({ nome: 'POC .NET', planoIni: '2027-01-04', planoFim: '2027-01-29', ini: '2027-01-04', fim: '2027-01-29' })), true, 'cria epic novo (sem anterior): define o plano');
     assert.equal(grava(`${E}/e2/fim`, A.pri, '2027-02-12'), true, 'atualiza a previsão atual');
     assert.equal(grava(`${E}/e2/avanco`, A.pri, 90), true);
-    assert.equal(check(RULES, DB, 'write', `${B}/${E}/e2`, A.pri, null), false, 'responsável NÃO apaga epic (apagar e recriar reescreveria o plano)');
-    assert.equal(check(RULES, DB, 'write', `${B}/${E}/e2`, A.rafa, null), true, 'gestor apaga');
+    segura(A.pri, E); assert.equal(check(RULES, DB, 'write', `${B}/${E}/e2`, A.pri, null), false, 'responsável NÃO apaga epic (apagar e recriar reescreveria o plano)');
+    segura(A.rafa, E); assert.equal(check(RULES, DB, 'write', `${B}/${E}/e2`, A.rafa, null), true, 'gestor apaga');
     assert.equal(grava(`${E}/e2/planoFim`, A.pri, '2027-03-31'), false, 'plano do epic sem anterior é imutável depois de criado');
     assert.equal(up(A.pri, { [`${E}/e2/planoFim`]: null }), false, 'nem apagando só o planoFim');
     assert.equal(grava(`${E}/e2`, A.pri, epic({ nome: 'Testes Mono', planoIni: '2027-01-11', planoFim: '2027-03-31', ini: '2027-01-11', fim: '2027-02-05', farol: 'ok' })), false, 'nem regravando o epic inteiro com outro plano');
@@ -136,7 +143,7 @@ for (const no of ['tec', 'tec_dev']) {
     DB.kanban[no].periodos.p2 = per({ anterior: 'p1', status: 'fechado', fechadoPor: 'adm', fechadoEm: 3 });
     assert.equal(grava('relatorios/p2/retailsync/info/farol', A.pri, 'ok'), false, 'fechado: responsável não edita');
     assert.equal(grava('relatorios/p2/retailsync/info/farol', A.caio, 'ok'), false, 'fechado: nem gestor');
-    assert.equal(check(RULES, DB, 'write', `${B}/relatorios/p2/retailsync/epics/e2`, A.rafa, null), false, 'fechado: gestor não apaga epic');
+    segura(A.rafa, 'relatorios/p2/retailsync'); assert.equal(check(RULES, DB, 'write', `${B}/relatorios/p2/retailsync/epics/e2`, A.rafa, null), false, 'fechado: gestor não apaga epic');
     assert.equal(grava('periodos/p2', A.caio, per({ anterior: 'p1' })), false, 'fechado não reabre');
     assert.equal(grava('periodos/p2/status', A.adm, 'aberto'), false, 'nem pelo campo');
     assert.equal(check(RULES, DB, 'write', `${B}/periodos/p2`, A.caio, null), false, 'fechado não se apaga (e recriar como aberto)');
@@ -184,9 +191,76 @@ for (const no of ['tec', 'tec_dev']) {
     assert.equal(grava('config/squads/Dados X', A.rafa, { nome: 'x', area: 'y' }), false, 'id fora do formato');
     assert.equal(grava('config/qualquer', A.rafa, { a: 1 }), false, 'nó fora do modelo');
   });
+  test(`[${no}] 🔒 trava da ficha: pega livre, a própria ou vencida; não toma a viva de outra pessoa; só a dona solta`, (t) => {
+    // ts === now (relógio do servidor): um relógio só para o caso inteiro, senão check e validate leem milissegundos diferentes
+    const t0 = Date.now(), real = Date.now; Date.now = () => t0; t.after(() => { Date.now = real; });
+    reset();
+    const T = 'travas/p2/retailsync', trava = (a, extra) => Object.assign({ uid: a.uid, who: 'Pessoa', sid: 'aba0001', ts: Date.now() }, extra || {});
+    assert.equal(grava(T, A.pri, trava(A.pri)), true, 'responsável pega a trava livre da própria squad');
+    assert.equal(grava('travas/p2/b2b', A.pri, trava(A.pri)), false, 'não pega trava de squad que não edita');
+    assert.equal(grava(T, A.dir, trava(A.dir)), false, 'diretoria (só leitura) não pega trava');
+    assert.equal(grava(T, A.pri, trava(A.dani)), false, 'uid da trava é sempre quem grava');
+    assert.equal(grava(T, A.pri, trava(A.pri, { ts: Date.now() - 120000 })), false, 'ts é o relógio do servidor (nada de relógio do notebook)');
+    assert.equal(grava(T, A.pri, trava(A.pri, { extra: 1 })), false, 'campo estranho');
+    DB.kanban[no].travas = { p2: { retailsync: trava(A.pri) } };
+    assert.equal(grava(T, A.rafa, trava(A.rafa)), false, 'gestor também NÃO toma a trava viva de outra pessoa');
+    assert.equal(grava(T, A.pri, trava(A.pri, { sid: 'outraaba' })), true, 'a dona renova (mesma conta, inclusive de outra aba: o servidor só vê o uid)');
+    assert.equal(check(RULES, DB, 'write', `${B}/${T}`, A.rafa, null), false, 'só a dona solta a trava viva');
+    assert.equal(check(RULES, DB, 'write', `${B}/${T}`, A.pri, null), true, 'a dona solta');
+    DB.kanban[no].travas.p2.retailsync.ts = Date.now() - 301000;
+    assert.equal(grava(T, A.rafa, trava(A.rafa)), true, 'trava vencida (5 min sem renovar): outra pessoa assume');
+    assert.equal(check(RULES, DB, 'write', `${B}/${T}`, A.rafa, null), true, 'trava vencida: qualquer editor limpa');
+    DB.kanban[no].periodos.p2 = per({ anterior: 'p1', status: 'fechado', fechadoPor: 'adm', fechadoEm: 3 });
+    assert.equal(grava(T, A.pri, trava(A.pri)), false, 'período fechado: ninguém pega trava');
+  });
+
+  test(`[${no}] 🔒 salvar com e sem trava (${EXIGE[no] ? 'exigida: tec_dev' : 'ainda não exigida: tec até a promoção'})`, () => {
+    reset();
+    const P = 'relatorios/p2/retailsync/info', mapa = { [`${P}/farol`]: 'risk', [`${P}/atualizadoPor`]: 'pri', [`${P}/atualizadoEm`]: Date.now(), 'uso/retailsync': true };
+    const salva = (a, m) => update(RULES, DB, a, Object.fromEntries(Object.entries(m).map(([k, v]) => [`${B}/${k}`, v])));
+    assert.equal(salva(A.pri, mapa), !EXIGE[no], 'sem trava');
+    DB.kanban[no].travas = { p2: { retailsync: { uid: 'dani', who: 'Dani', sid: 'aba0002', ts: Date.now() } } };
+    assert.equal(salva(A.pri, mapa), !EXIGE[no], 'com a trava de outra pessoa');
+    DB.kanban[no].travas.p2.retailsync = { uid: 'pri', who: 'Pri', sid: 'aba0001', ts: Date.now() - 301000 };
+    assert.equal(salva(A.pri, mapa), !EXIGE[no], 'com a própria trava vencida (o Radar renova antes de salvar)');
+    DB.kanban[no].travas.p2.retailsync.ts = Date.now();
+    const semUso = Object.assign({}, mapa); delete semUso['uso/retailsync'];
+    assert.equal(salva(A.pri, semUso), !EXIGE[no], 'sem o marcador de uso no mesmo Salvar');
+    assert.equal(salva(A.pri, mapa), true, 'trava viva + uso: grava');
+    assert.equal(salva(A.dir, { 'uso/retailsync': true }), false, 'quem só lê não grava o marcador');
+    assert.equal(salva(A.pri, { 'uso/retailsync': null }), false, 'o marcador de uso nunca se apaga');
+  });
+
+  test(`[${no}] 🗑️ excluir squad: só gestor, só sem relatório (uso), atômico com os responsáveis; corrida com o 1º Salvar`, () => {
+    reset();
+    const exclui = a => update(RULES, DB, a, { [`${B}/config/squads/b2b`]: null, [`${B}/config/editores/b2b/dani`]: null });
+    assert.equal(exclui(A.pri), false, 'responsável não exclui squad');
+    assert.equal(exclui(A.adm), false, 'ADM fora da lista não exclui');
+    assert.equal(update(RULES, DB, A.rafa, { [`${B}/config/squads/b2b`]: null, [`${B}/config/editores/b2b`]: null }), false, 'responsáveis saem um a um (não há escrita no nó da squad inteira)');
+    DB.kanban[no].uso = { retailsync: true };
+    assert.equal(update(RULES, DB, A.rafa, { [`${B}/config/squads/retailsync`]: null, [`${B}/config/editores/retailsync/pri`]: null }), false, 'squad com relatório (uso) não se exclui: arquiva');
+    assert.equal(grava('config/squads/retailsync', A.rafa, { nome: 'RetailSync', area: 'RetailSync', ativo: false }), true, 'arquivar continua valendo');
+    assert.equal(exclui(A.rafa), true, 'gestor exclui squad sem relatório, com os responsáveis no mesmo update');
+    // corrida 1: o Salvar chega primeiro → a exclusão depois é recusada
+    reset(); DB.kanban[no].travas = { p2: { b2b: { uid: 'dani', who: 'Dani', sid: 'aba0002', ts: Date.now() } } };
+    const salvaDani = () => update(RULES, DB, A.dani, { [`${B}/relatorios/p2/b2b/info`]: { farol: 'ok', tipo: 'Run', atualizadoPor: 'dani', atualizadoEm: Date.now() }, [`${B}/uso/b2b`]: true });
+    assert.equal(salvaDani(), true);
+    DB.kanban[no].relatorios.p2.b2b = { info: { farol: 'ok', tipo: 'Run' } }; DB.kanban[no].uso = Object.assign(DB.kanban[no].uso || {}, { b2b: true });
+    assert.equal(exclui(A.rafa), false, 'depois do 1º Salvar aceito, a exclusão é recusada (relatório nunca fica órfão)');
+    // corrida 2: a exclusão chega primeiro → o Salvar atrasado é recusado
+    reset(); DB.kanban[no].travas = { p2: { b2b: { uid: 'dani', who: 'Dani', sid: 'aba0002', ts: Date.now() } } };
+    assert.equal(exclui(A.rafa), true);
+    delete DB.kanban[no].config.squads.b2b; delete DB.kanban[no].config.editores.b2b;
+    assert.equal(salvaDani(), false, 'squad excluída: o Salvar atrasado é recusado');
+  });
 }
 
-test('tec e tec_dev têm as mesmas regras (só o caminho muda)', () => {
+test('tec e tec_dev têm as mesmas regras, tirando a exigência da trava (que no tec liga na promoção)', () => {
   const k = RULES.rules.kanban;
-  assert.equal(JSON.stringify(k.tec).replace(/kanban\/tec\//g, 'X/'), JSON.stringify(k.tec_dev).replace(/kanban\/tec_dev\//g, 'X/'));
+  const tira = (o, no) => JSON.stringify(o).replace(new RegExp(`kanban/${no}/`, 'g'), 'X/')
+    .replace(/ && root\.child\('X\/travas\/' \+ \$per \+ '\/' \+ \$sq\)\.child\('uid'\)\.val\(\) === auth\.uid && root\.child\('X\/travas\/' \+ \$per \+ '\/' \+ \$sq\)\.child\('ts'\)\.val\(\) > now - 300000/g, '')
+    .replace(/ && newData\.parent\(\)\.parent\(\)\.parent\(\)\.child\('uso'\)\.child\(\$sq\)\.val\(\) === true/g, '');
+  assert.equal(tira(k.tec, 'tec'), tira(k.tec_dev, 'tec_dev'));
+  assert.ok(JSON.stringify(k.tec_dev).includes("child('uso').child($sq)"), 'tec_dev exige o marcador de uso');
+  assert.ok(!JSON.stringify(k.tec).includes("child('uso').child($sq)"), 'tec ainda não exige (o okr.html de prod não pega trava)');
 });
