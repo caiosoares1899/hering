@@ -87,6 +87,10 @@ Antes de alterar código compartilhado, queries do Firebase, fluxos de autentica
 
 ## 🐛 Histórico de Bugs e Correções
 
+### 2026-12-01 · Oceano dev — ficha da Concha em Conheça o Oceano
+
+- Ao selecionar Concha na vitrine, renderAbas() quebrava ao ler a ficha ausente no catálogo. A ficha agora mostra a descrição e a ação para abrir a Concha.
+
 ### 2026-12-01 · Radar Tecnologia (/monitorarbugs 2): epic concluído herdado para sempre e semana nova que pulava a semana aberta
 
 - **(SÓ DEV)** 2ª rodada `/monitorarbugs` no quadro da Tecnologia (`okr-dev.html` v2.172). Os 2 achados foram reproduzidos antes da correção, e o teste falha no código anterior.
