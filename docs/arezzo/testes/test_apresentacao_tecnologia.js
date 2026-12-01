@@ -55,6 +55,11 @@ const replay = (escritas, auth) => escritas.map(e => {
 
 (async () => {
   const b = await chromium.launch({ executablePath: chrome });
+  // ── (0) /monitorarbugs 01/12: squad arquivada continua no deck dos períodos em que tem relatório (e só neles) ──
+  { const { ctx, p } = await abrir(b, URL_TEC, P.rafa, { mudaSeed: sd => { sd.kanban.tec_dev.relatorios.p2.velho = { info: info({ farol: 'risk' }) }; } });
+    const keys = await p.evaluate(() => slides.map(s => s.key));
+    t('squad arquivada com relatório no período aparece no deck (histórico não some ao arquivar)', keys.includes('tec:squad:velho'), keys);
+    await ctx.close(); }
   // ── (1) Gestor ──
   { const { ctx, p, errs } = await abrir(b, URL_TEC, P.rafa);
     const r = await p.evaluate(() => ({ keys: slides.map(s => s.key), titulo: document.title, okr: window.__log.filter(([, x]) => /^kanban\/okr\//.test(x)).map(([o, x]) => o + ' ' + x), logo: document.querySelector('.tb-logo').textContent.trim(), filtros: getComputedStyle(document.getElementById('tb-filter-torre')).display }));

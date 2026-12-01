@@ -2369,7 +2369,7 @@ body:has(.pc-modal-ov.open) .toast.okr-tec-toast-acao{bottom:84px}
   </div>
 </div>
 
-<div class="version">v2.170 · okr-dev</div>
+<div class="version">v2.171 · okr-dev</div>
 
 <!-- FIREBASE SDK -->
 <script type="module">
@@ -4228,7 +4228,8 @@ const OkrTec = (()=>{
   // então o link espera essa decisão (decidido) — e _okrTryOpenFromUrl é chamado de novo quando ela sai.
   let decidido=false;
   const decidir=()=>{ decidido=true; try{ if(typeof _okrTryOpenFromUrl==='function') _okrTryOpenFromUrl(); }catch(e){}
-    try{ if(!tab.hidden && !new URLSearchParams(location.search).get('okr') && localStorage.getItem('okr_quadro')==='tecnologia' && host.hidden) _okrSetView('tecnologia'); }catch(e){} };
+    // lembrança do último quadro só quando o link não diz para onde ir (sino/push abrem ?evento=, ?gantt=, ?mural=, ?okr=…)
+    try{ const q=new URLSearchParams(location.search); if(!tab.hidden && !['okr','evento','gantt','mural','preview'].some(k=>q.has(k)) && localStorage.getItem('okr_quadro')==='tecnologia' && host.hidden) _okrSetView('tecnologia'); }catch(e){} };
   function link(per){
     const u=new URL(location.pathname, location.origin);
     u.searchParams.set('okr','tecnologia'); if(per) u.searchParams.set('per',per);
@@ -4270,9 +4271,10 @@ const OkrTec = (()=>{
     s.abertosK=new Set([...host.querySelectorAll('details[data-k][open]')].map(d=>d.dataset.k));   // o "Carregando…" limpa a aba antes do render
     host.replaceChildren(); el('p',host,'Carregando acompanhamento…');
     try {
-      const periodos=await get('periodos');
+      const [periodos,config]=await Promise.all([get('periodos'), s.config?get('config'):null]);   // config relida a cada abertura: responsável incluído/tirado por outro gestor vale sem recarregar
       if(!valido(s)||s.req!==req) return;
       s.periodos=periodos;
+      if(config){ s.config=config; s.gestor=config.gestores?.[s.uid]===true || window._currentUser?.email==='caio.soares@ciahering.com.br'; }
       if(!s.per && !s.linkUsado){ s.linkUsado=true; const q=new URLSearchParams(location.search); if(q.get('okr')==='tecnologia' && idOk.test(q.get('per')||'') && s.periodos[q.get('per')]) s.per=q.get('per'); }   // ?per= do link
       if(!s.periodos[s.per]) s.per=ordenar(s.periodos).find(([,p])=>p.status==='aberto')?.[0]||ordenar(s.periodos)[0]?.[0]||'';
       const anterior=s.periodos[s.per]?.anterior;
@@ -4384,12 +4386,15 @@ const OkrTec = (()=>{
     const fb=el('div',pai,null,'okr-tec-filtros');
     const busca=el('input',fb,null,'pt-filter-input'); busca.type='search'; busca.placeholder='🔎 Buscar squad…'; busca.setAttribute('aria-label','Buscar squad'); busca.value=filtro.q;
     const fa=el('select',fb,null,'pt-filter-input'); fa.setAttribute('aria-label','Filtrar por área'); el('option',fa,'Todas as áreas').value='';
-    for(const a of areas) if(todas.some(([,q])=>q.area===a)) el('option',fa,a).value=a; fa.value=filtro.area;
+    for(const a of areas) if(todas.some(([,q])=>q.area===a)) el('option',fa,a).value=a;
+    if(filtro.area && !todas.some(([,q])=>q.area===filtro.area)) filtro.area='';   // área que sumiu (squads arquivadas/excluídas): o filtro não fica escondido
+    fa.value=filtro.area;
     const ff=el('select',fb,null,'pt-filter-input'); ff.setAttribute('aria-label','Filtrar por farol');
     for(const [v,t] of [['','Todos os faróis'],['ok','🟢 No prazo'],['watch','🟡 Em atenção'],['risk','🔴 Crítico'],['block','🟣 Impedido'],['alerta','⚠️ Atenção, crítica ou impedida'],['none','⚪ Sem relatório']]) el('option',ff,t).value=v; ff.value=filtro.farol;
     // ⭐ Pra você
     const pv=el('div',pai,null,'okr-tec-pravoce'); el('b',pv,'⭐ PRA VOCÊ');
     const minhas=todas.filter(([id])=>s.config?.editores?.[id]?.[s.uid]===true);
+    if(minhas.length<=1) filtro.minhas=false;   // com 0 ou 1 squad a pílula não liga/desliga: o filtro não pode ficar ligado escondido
     const alerta=todas.filter(([id])=>['watch','risk','block'].includes(info(id)?.farol));
     const sem=todas.filter(([id])=>!info(id)?.farol);
     const pill=(txt,ao)=>{ const b=el('button',pv,txt,'okr-tec-pill'); b.type='button'; b.onclick=ao; return b; };
@@ -4801,7 +4806,7 @@ const OkrTec = (()=>{
         if(falhou){ showToast('Não foi possível conferir os relatórios da squad. Tente de novo.'); return; }
         if(comRelatorio){
           if(q.ativo===false){ showToast('🗂️ '+q.nome+' tem relatório e já está arquivada: o histórico fica guardado.'); return; }
-          if(await uiConfirm('"'+q.nome+'" já tem relatório'+(comRelatorio>1?' em '+comRelatorio+' períodos':'')+'. Para não perder o histórico, ela não pode ser excluída. Quer arquivar? (sai da lista e da apresentação, e dá para reativar)',{okText:'Arquivar'})) arq.click();
+          if(await uiConfirm('"'+q.nome+'" já tem relatório'+(comRelatorio>1?' em '+comRelatorio+' períodos':'')+'. Para não perder o histórico, ela não pode ser excluída. Quer arquivar? (sai da lista e da apresentação dos próximos períodos; os períodos em que ela tem relatório continuam com ela, e dá para reativar)',{okText:'Arquivar'})) arq.click();
           return;
         }
         if(!await uiConfirm('Excluir a squad "'+q.nome+'"? É definitivo: o cadastro e os responsáveis dela saem. Quem tem acesso de leitura continua com acesso.',{danger:true,okText:'Excluir'})) return;

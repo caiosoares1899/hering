@@ -117,6 +117,32 @@ async function abrir(b,uid,vp,tema,muda,qs){ const data=seed(); if(muda) muda(da
    await mais.click(); const aberto1=await p.locator('.okr-tec-menu').count(); await mais.click(); await p.waitForTimeout(100);
    t('clicar de novo no ⋯ fecha o menu', aberto1===1 && await p.locator('.okr-tec-menu').count()===0);
    t('sem erro de JS (toque)', !errs.length, errs); await ctx.close(); }
+ // 3c) /monitorarbugs 01/12: filtro de área que some (squads arquivadas) não fica escondido; config relida ao abrir; link do sino não é atropelado pelo último quadro
+ { const {ctx,p,errs}=await abrir(b,'gestor',{width:1280,height:900},'');
+   await p.locator('.okr-tec-filtros select[aria-label="Filtrar por área"]').selectOption('Sistemas internos');
+   await p.evaluate(()=>{ document.querySelector('details[data-k="gestao"]').open=true; });
+   for(const sq of ['produto','logistica']){ await p.locator('.okr-tec-sqrow[data-sq="'+sq+'"]').getByRole('button',{name:'Arquivar'}).click(); await p.waitForTimeout(300); await p.evaluate(()=>{ document.querySelector('details[data-k="gestao"]').open=true; }); }
+   const r=await p.evaluate(()=>({sel:document.querySelector('.okr-tec-filtros select[aria-label="Filtrar por área"]').value, linhas:document.querySelectorAll('.okr-tec-row').length}));
+   t('área escolhida some (squads arquivadas): o filtro volta para "Todas" e a lista não fica vazia', r.sel==='' && r.linhas>0, r);
+   t('sem erro de JS (filtro de área)', !errs.length, errs); await ctx.close(); }
+ { const {ctx,p,errs}=await abrir(b,'dir',{width:1280,height:900},'');
+   await p.locator('.okr-tec-row[data-sq="retailsync"]').click(); await p.waitForTimeout(300);
+   const antes=await p.locator('.okr-tec-modal').getByRole('button',{name:'💾 Salvar'}).count();
+   await p.locator('.okr-tec-modal .pc-footer').getByRole('button',{name:'Fechar',exact:true}).click();
+   await p.evaluate(()=>{ window.__store.kanban.tec_dev.config.editores.retailsync.dir=true; });   // outro gestor incluiu a diretora como responsável
+   await p.evaluate(()=>OkrTec.abrir()); await p.waitForTimeout(700);
+   await p.locator('.okr-tec-row[data-sq="retailsync"]').click(); await p.waitForTimeout(400);
+   t('responsável incluído por outro gestor já edita ao reabrir o quadro (config relida), sem recarregar a página', antes===0 && await p.locator('.okr-tec-modal').getByRole('button',{name:'💾 Salvar'}).count()===1, {antes});
+   t('sem erro de JS (config relida)', !errs.length, errs); await ctx.close(); }
+ { const data=seed(); data.kanban.okr={calendario:{eventos:{ev1:{id:'ev1',titulo:'Reunião X',tipo:'reuniao',data:'2026-12-03',diaInteiro:true,torre:'',areaIds:[],criadoPor:'gestor',criadoEm:1}}}};
+   const ctx=await b.newContext({viewport:{width:1280,height:900}}); await fake.install(ctx,data);
+   await ctx.addInitScript(()=>{ try{ localStorage.setItem('okr_quadro','tecnologia'); }catch(e){} });
+   const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+   await p.goto(BASE+'/okr-dev.html?torre=digital&evento=ev1&data=2026-12-03'); await p.waitForFunction(()=>!!window.__authCb);
+   await p.evaluate(()=>window.__authCb({uid:'gestor',email:'gestor@ciahering.com.br',displayName:'gestor',providerData:[{providerId:'google.com'}]})); await p.waitForTimeout(2500);
+   const r=await p.evaluate(()=>({tec:document.body.classList.contains('okr-espaco-tec'), cal:getComputedStyle(document.getElementById('okr-cal-wrap')).display}));
+   t('link de evento (sino/push) com o último quadro = Tecnologia: abre o calendário, não a Tecnologia', !r.tec && r.cal!=='none', r);
+   t('sem erro de JS (link de evento)', !errs.length, errs); await ctx.close(); }
  // 4) 1º uso: sem período → Gestão já aberta e a orientação aponta para ela
  { const {ctx,p,errs}=await abrir(b,'gestor',{width:1280,height:900},'',d=>{ d.kanban.tec_dev.periodos={}; d.kanban.tec_dev.relatorios={}; });
    const r=await p.evaluate(()=>({ aberta:document.querySelector('details[data-k="gestao"]')?.open, msg:document.getElementById('okr-tec-wrap').textContent }));

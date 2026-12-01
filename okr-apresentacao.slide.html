@@ -1387,7 +1387,7 @@ function _tecPeriodoView(p){
 }
 function _tecEstado(){
   const per = (_tecPeriodos||{})[_tecPerAtual], rank = {ok:0, watch:1, risk:2, block:3};   // Impedido é o pior estado na tendência
-  const squads = Object.entries((_tecCfg && _tecCfg.squads) || {}).filter(([,x]) => x && x.ativo !== false).map(([id, x]) => {
+  const squads = Object.entries((_tecCfg && _tecCfg.squads) || {}).filter(([id, x]) => x && (x.ativo !== false || (_tecRel||{})[id])).map(([id, x]) => {   // arquivada sai dos próximos períodos, mas continua nos períodos em que tem relatório (como na lista do Radar)
     const i = ((_tecRel||{})[id]||{}).info || {}, a = ((_tecRelAnt||{})[id]||{}).info || null, ep = ((_tecRel||{})[id]||{}).epics || {};
     const tend = !a || !(i.farol in rank) || !(a.farol in rank) ? 'none' : rank[i.farol] < rank[a.farol] ? 'up' : rank[i.farol] > rank[a.farol] ? 'down' : 'same';
     const e = i.entrega||{}, st = i.estabilidade||{}, c = i.custo||{};

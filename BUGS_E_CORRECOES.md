@@ -87,6 +87,16 @@ Antes de alterar código compartilhado, queries do Firebase, fluxos de autentica
 
 ## 🐛 Histórico de Bugs e Correções
 
+### 2026-12-01 · Radar Tecnologia (/monitorarbugs): deck perdia squad arquivada, link do sino atropelado pelo último quadro, filtro escondido e config lida uma vez só
+
+- **(SÓ DEV)** Rodada `/monitorarbugs` no quadro da Tecnologia (`okr-dev.html` v2.171, módulo `OkrTec`) e no deck de Tecnologia (`okr-apresentacao.slide.html`, sem par dev). Os 4 achados foram reproduzidos antes da correção: os testes novos falham no código anterior e passam depois.
+  1. **Deck perdia a squad arquivada nos períodos em que ela tem relatório** (técnica 1: a lista do Radar mostra e o deck não). Arquivar a squad apagava o histórico da apresentação das semanas passadas. Agora a squad arquivada sai só dos períodos seguintes. O aviso de "Arquivar" na Gestão passou a dizer isso.
+  2. **Link do sino/push atropelado pelo "último quadro"** (técnica 3). Quem usou a Tecnologia por último e clicava numa notificação de reunião (`?evento=`), ou num `?gantt=`/`?mural=`, caía no quadro da Tecnologia, com o calendário escondido. A lembrança agora só vale quando o link não diz para onde ir.
+  3. **Filtro escondido na lista** (técnica 4, mesma classe de 07/10). Uma área escolhida no filtro some quando as squads dela são arquivadas ou excluídas: o seletor mostrava "Todas as áreas", mas a lista dizia "Nenhuma squad com esses filtros". O mesmo valia para o "só as minhas" quando a pessoa passa a ter uma squad só. Agora os dois se desfazem quando a opção some.
+  4. **Configuração lida uma vez por sessão** (técnica 3). Um responsável incluído por outro gestor continuava só lendo até recarregar a página, e um tirado continuava vendo a ficha editável (a regra recusava o Salvar). Agora o `abrir()` relê `config` junto com os períodos.
+- Testes: `docs/arezzo/testes/test_radar_tecnologia_ui.js` (3 casos novos) e `docs/arezzo/testes/test_apresentacao_tecnologia.js` (1 caso novo).
+- Sem achado: trava (pegar/renovar/soltar, outra aba, perdida), exclusão de squad (uso + período a período), Esc em camadas (o `uiConfirm` para o evento na janela em captura), Salvar campo a campo, períodos semanais (sugestão de rótulo e datas, anterior fechado).
+
 ### 2026-11-30 · Radar Tecnologia: edição de entregas e rascunho de métricas (PROD, okr v2.170)
 
 - A edição de entregas, próximas entregas e riscos atualiza a linha no lugar. O clique seguinte em ações como Farol ou Salvar continua valendo.
