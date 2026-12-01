@@ -30,7 +30,7 @@ const seed=()=>({kanban:{
 }});
 const escritas=[];
 const painel=p=>p.locator('#okr-tec-wrap');
-async function abrir(browser,uid,viewport={width:1280,height:900},muda){
+async function abrir(browser,uid,viewport={width:1280,height:900},muda,per='fev'){
   const data=seed(),session=auth(uid); if(muda) muda(data);
   const ctx=await browser.newContext({viewport});
   await fake.install(ctx,data);
@@ -47,6 +47,8 @@ async function abrir(browser,uid,viewport={width:1280,height:900},muda){
   await p.click('#okr-espaco-btn'); await p.getByRole('menuitem',{name:/Tecnologia/}).click();
   await painel(p).waitFor();
   await painel(p).locator('.okr-tec-topo').waitFor({state:'attached'});
+  // o quadro abre na SEMANA ATUAL (semanal, 01/12/2026); os casos do fluxo antigo escolhem o período "fev"
+  if(per){ const sel=painel(p).getByLabel('Período',{exact:true}); if(await sel.locator('option[value="'+per+'"]').count()){ await sel.selectOption(per); await p.waitForFunction(x=>new URL(location.href).searchParams.get('per')===x,per); await p.waitForTimeout(300); } }
   return {ctx,p,errs};
 }
 const escritasDe=p=>p.evaluate(base=>(window.__escritasTodas||[]).filter(w=>w.p===base||w.p.startsWith(base+'/')),base);
@@ -79,18 +81,9 @@ const sai=async (p,loc)=>{ await loc.press('Tab'); await p.waitForTimeout(250); 
         assert.equal(await gestao.getByRole('heading',{name:'Períodos',exact:true}).isVisible(),true);
         assert.equal(await gestao.getByRole('heading',{name:'Acesso de leitura',exact:true}).isVisible(),true);
         if(vazio){
-          assert.equal(await painel(p).getByLabel('Período',{exact:true}).isVisible(),false);
-          const acao=gestao.getByRole('button',{name:'＋ Período'});
-          await acao.press('Enter');
-          assert.equal(await acao.getAttribute('aria-expanded'),'true');
-          assert.equal(await gestao.getByLabel('Rótulo do período',{exact:true}).evaluate(el=>el===document.activeElement),true);
-          const inicio=await gestao.getByLabel('Início do período',{exact:true}).inputValue();
-          const fim=await gestao.getByLabel('Fim do período',{exact:true}).inputValue();
-          assert.equal(new Date(inicio).getUTCDay(),1,'o primeiro período começa na segunda-feira');
-          assert.equal((Date.parse(fim)-Date.parse(inicio))/86400000,6,'a sugestão inclui sete dias');
-          await gestao.getByRole('button',{name:'Cancelar',exact:true}).click();
-          assert.equal(await acao.getAttribute('aria-expanded'),'false');
-          assert.equal(await acao.evaluate(el=>el===document.activeElement),true);
+          // semanal: a semana atual já aparece (abre sozinha na 1ª atualização) e não se criam mais períodos à mão
+          assert.match(await painel(p).getByLabel('Período',{exact:true}).inputValue(),/^s[0-9]{4}-[0-9]{2}-[0-9]{2}$/,'abre na semana atual');
+          assert.equal(await gestao.getByRole('button',{name:'＋ Período'}).count(),0,'sem criação manual de período');
         }
         for(const [nome,tema] of [['abrolhos',''],['lencois','light'],['vice','vice']]){
           await p.evaluate(t=>document.documentElement.dataset.theme=t,tema);
@@ -127,25 +120,6 @@ const sai=async (p,loc)=>{ await loc.press('Tab'); await p.waitForTimeout(250); 
     await validar(nav.p,'gestor',0);
     await nav.ctx.close();
 
-
-    // O botão de repetir envia o mesmo ID e seleciona o período quando a tentativa funciona.
-    const tent=await abrir(browser,'gestor',undefined,data=>{ data.kanban.tec_dev.periodos={}; });
-    const pTent=painel(tent.p);
-    await tent.p.evaluate(base=>{ window.__denySet=(p,v)=>p===base&&Object.keys(v).some(k=>k.startsWith('periodos/p-')); },base);
-    await pTent.getByRole('button',{name:'＋ Período'}).click();
-    await pTent.getByLabel('Rótulo do período',{exact:true}).fill('Período para repetir');
-    await pTent.getByRole('button',{name:'Criar período'}).click();
-    const repetir=pTent.getByRole('button',{name:'tentar de novo'});
-    await repetir.waitFor();
-    await tent.p.evaluate(()=>{ delete window.__denySet; });
-    await repetir.click();
-    const periodoRep=pTent.getByLabel('Período',{exact:true});
-    await periodoRep.getByText('Período para repetir · Aberto',{exact:true}).waitFor({state:'attached'});
-    const [primeira,segunda]=await validar(tent.p,'gestor',2);
-    const chave=Object.keys(primeira.v)[0];
-    assert.deepEqual(segunda.v,primeira.v,'a nova tentativa preserva o ID e os dados');
-    assert.equal(await periodoRep.inputValue(),chave.split('/')[1]);
-    await tent.ctx.close();
 
     const ficha=await abrir(browser,'resp',undefined,data=>{
       data.kanban.tec_dev.relatorios.fev={varejo:{info:{farol:'ok',tipo:'Grow',entregas:['Entrega original'],atualizadoPor:'resp',atualizadoEm:1}}};
@@ -198,53 +172,13 @@ const sai=async (p,loc)=>{ await loc.press('Tab'); await p.waitForTimeout(250); 
     await pg.getByRole('button',{name:'Tirar o acesso de Pessoa Nova'}).click();
     await g.p.locator('#_uimp-ok').click(); await g.p.waitForTimeout(400);
     await g.p.evaluate(()=>{ document.querySelector('details[data-k="gestao"]').open=true; }); await g.p.waitForTimeout(300);
-    await pg.getByRole('button',{name:'＋ Período'}).click();
-    const rotuloNovo=pg.getByLabel('Rótulo do período',{exact:true});
-    const inicioNovo=pg.getByLabel('Início do período',{exact:true});
-    const fimNovo=pg.getByLabel('Fim do período',{exact:true});
-    assert.equal(await inicioNovo.inputValue(),'2027-02-21','sugere o dia seguinte ao último período existente');
-    assert.equal(await fimNovo.inputValue(),'2027-02-27');
-    assert.equal(await rotuloNovo.inputValue(),'Semana de 21/02/2027 a 27/02/2027');
-    await inicioNovo.fill('2027-12-29');
-    assert.equal(await fimNovo.inputValue(),'2028-01-04','a semana atravessa a virada de ano');
-    assert.equal(await rotuloNovo.inputValue(),'Semana de 29/12/2027 a 04/01/2028');
-    await rotuloNovo.fill('Período novo');
-
-    await pg.getByLabel('Início do período',{exact:true}).fill('2027-03-01');
-    await pg.getByLabel('Fim do período',{exact:true}).fill('2027-02-28');
-    assert.match(await pg.getByLabel('Fim do período',{exact:true}).evaluate(n=>n.validationMessage),/posterior/);
-    await pg.getByLabel('Fim do período',{exact:true}).fill('2027-03-20');
-    assert.equal(await rotuloNovo.inputValue(),'Período novo','preserva o rótulo digitado pelo gestor');
-    await g.p.evaluate(base=>{
-      const atualizar=window._update;
-      const espera=new Promise(resolve=>{window.__liberarCriacao=resolve;});
-      window._update=async (ref,mapa)=>{
-        if(ref.p===base&&Object.keys(mapa).some(k=>k.startsWith('periodos/p-'))) await espera;
-        return atualizar(ref,mapa);
-      };
-    },base);
-    // fev está aberto: o botão fecha a semana atual e cria a nova apontando para ela (decisão do Caio, 01/12). Clique duplo sem querer só abre e
-    // cancela o diálogo (o 2º clique cai no fundo); com a gravação pendente, um 2º envio não grava de novo.
-    const criar=pg.getByRole('button',{name:'Fechar "Período atual" e criar'});
-    await criar.click();
-    await g.p.locator('#_uimp-ok').click();
-    await g.p.waitForFunction(()=>[...document.querySelectorAll('#okr-tec-novo-periodo button[type=submit]')][0]?.disabled===true);
-    await g.p.evaluate(()=>document.getElementById('okr-tec-novo-periodo').requestSubmit());
-    assert.equal(await g.p.locator('#_uimp-ok').count(),0,'com a gravação pendente, o 2º envio não abre outro diálogo');
-    assert.equal(await criar.isDisabled(),true,'criação fica desabilitada enquanto a escrita está pendente');
-    await g.p.evaluate(()=>window.__liberarCriacao());
-    await pg.getByLabel('Período',{exact:true}).getByText('Período novo · Aberto',{exact:true}).waitFor({state:'attached'});
-    const gravacoesPeriodo=(await escritasDe(g.p)).filter(w=>Object.keys(w.v).some(k=>k.startsWith('periodos/p-')));
-    assert.equal(gravacoesPeriodo.length,1,'clique duplo em Criar período dispara uma única gravação');
-    await g.p.evaluate(()=>{ document.querySelector('details[data-k="gestao"]').open=true; }); await g.p.waitForTimeout(300);
+    assert.equal(await pg.getByRole('button',{name:'＋ Período'}).count(),0,'semanal: não se criam mais períodos à mão (a semana abre sozinha)');
     const rot=pg.getByLabel('Rótulo',{exact:true}); await rot.fill('Período revisado'); await sai(g.p,rot);
-    const gw=await validar(g.p,'gestor',6);
+    const gw=await validar(g.p,'gestor',4);
     assert.equal(gw[0].v['config/squads/nova-squad']?.nome,'Nova squad','id da squad nasce do nome (slug)');
     assert.equal(gw[1].v['config/acesso/nova'],true); assert.equal(gw[1].v['config/editores/varejo/nova'],true);
     assert.equal(gw[2].v['config/acesso/nova'],null); assert.equal(gw[2].v['config/editores/varejo/nova'],null);
-    assert.equal(gw[3].p,base+'/periodos/fev'); assert.equal(gw[3].v.status,'fechado','fecha a semana aberta antes');
-    assert.equal(Object.values(gw[4].v)[0].anterior,'fev','a nova semana aponta para a que acabou de fechar (não pula para a fechada mais antiga)');
-    assert.equal(Object.values(gw[5].v)[0].rotulo,'Período revisado');
+    assert.equal(Object.values(gw[3].v)[0].rotulo,'Período revisado','período antigo aberto continua editável');
     await g.ctx.close();
 
     // ── Responsável: abrir → editar → 💾 Salvar (uma gravação só, campo a campo) ──
@@ -426,6 +360,133 @@ const sai=async (p,loc)=>{ await loc.press('Tab'); await p.waitForTimeout(250); 
     await painel(c100.p).locator('.okr-tec-row[data-sq="varejo"]').click(); await c100.p.waitForTimeout(400);
     assert.equal(await c100.p.locator('.okr-tec-modal [data-ep="e1"]').count(),0,'epic 100% do período anterior não é herdado');
     await c100.ctx.close();
+
+    // ── 🗓️ Semanal (PR 2): "Atualizar esta semana" ──
+    // Período antigo "out" (antes da semana atual) com o último relatório do varejo; a semana anterior existe mas o varejo PULOU (só "dados" atualizou).
+    const sem0=await abrir(browser,'gestor',undefined,undefined,null);
+    const SEM=await sem0.p.evaluate(()=>OkrTec.semanaDe(Date.now())), W1=await sem0.p.evaluate(()=>{ const w=OkrTec.semanaDe(Date.now()); return OkrTec.semanaDe(w.inicioMs-1); });
+    assert.equal(await painel(sem0.p).getByLabel('Período',{exact:true}).inputValue(),SEM.id,'o quadro abre na semana atual');
+    assert.match(await painel(sem0.p).locator('.okr-tec-pravoce').textContent(),/aguardando atualização/,'quem ainda não atualizou aparece como aguardando');
+    await sem0.ctx.close();
+    const ws=await abrir(browser,'resp',undefined,d=>{ const T=d.kanban.tec_dev, w=SEM, w1=W1;
+      T.periodos.out={rotulo:'Outubro',inicio:'2026-10-01',fim:'2026-10-31',status:'fechado',criadoPor:'gestor',criadoEm:1,fechadoPor:'gestor',fechadoEm:2};
+      T.relatorios.out={varejo:{info:{farol:'watch',tipo:'Grow',po:'PO Antiga',objetivo:'Objetivo antigo',iniciativa:'Iniciativa antiga'},epics:{e1:{...epic,nome:'Epic em andamento',avanco:40},e3:{...epic,nome:'Epic concluído',avanco:100}}}};
+      T.periodos[w1.id]={rotulo:w1.rotulo,inicio:w1.inicio,fim:w1.fim,inicioMs:w1.inicioMs,fimMs:w1.fimMs,status:'fechado',tipo:'semana',criadoPor:'gestor',criadoEm:1,fechadoPor:'gestor',fechadoEm:2};
+      T.relatorios[w1.id]={dados:{info:{farol:'ok',tipo:'Run'}}}; },null);
+    const MW=ws.p.locator('.okr-tec-modal');
+    await ws.p.evaluate(()=>{ window.__escritasTodas=[]; });
+    await painel(ws.p).locator('.okr-tec-row[data-sq="varejo"]').click();
+    await MW.getByRole('button',{name:'💾 Salvar'}).waitFor();
+    assert.equal(await ws.p.evaluate(id=>!!window.__store.kanban.tec_dev.periodos[id],SEM.id),true,'a 1ª atualização abre a semana no banco');
+    assert.equal(await MW.locator('[data-ep="e1"]').count(),1,'squad que pulou a semana anterior: os epics vêm do último relatório dela');
+    assert.match(await MW.locator('[data-ep="e1"]').textContent(),/do período anterior/);
+    assert.equal(await MW.locator('[data-ep="e3"]').count(),0,'epic concluído (100%) não passa adiante');
+    assert.equal(await MW.getByLabel('Objetivo (vira KR em 2027)').inputValue(),'Objetivo antigo','objetivo vem pronto (do último relatório, antes de existir o da squad)');
+    assert.equal(await MW.getByLabel('PO / PM').inputValue(),'PO Antiga','PO vem do último relatório');
+    assert.match(await MW.locator('.okr-tec-mcard').first().textContent(),/sem atualização na semana anterior/,'comparação estrita com a semana anterior');
+    await MW.getByRole('radio',{name:/No prazo/}).click();
+    await MW.getByRole('button',{name:'💾 Salvar'}).click();
+    assert.match(await MW.locator('.okr-tec-status').textContent(),/prazo \(data-alvo\)/,'objetivo exige o prazo');
+    await MW.getByLabel('Prazo do objetivo (data-alvo)').fill('2027-03-31');
+    const idsAntes=await MW.locator('.okr-tec-eprow').evaluateAll(r=>r.map(x=>x.dataset.ep));
+    await MW.getByRole('button',{name:'+ Adicionar epic'}).click();
+    const novoId=(await MW.locator('.okr-tec-eprow').evaluateAll(r=>r.map(x=>x.dataset.ep))).find(x=>!idsAntes.includes(x));
+    assert.equal(novoId,'e0','id novo não reaproveita os do relatório anterior');
+    const en=MW.locator('[data-ep="'+novoId+'"]');
+    await en.getByLabel('Nome do epic').fill('Epic da semana');
+    for(const [l,v] of [['Início planejado','2026-12-01'],['Fim planejado','2027-01-20'],['Início atual','2026-12-01'],['Fim atual','2027-01-20']]) await en.getByLabel(l).fill(v);
+    await MW.getByRole('button',{name:'💾 Salvar'}).click();
+    await ws.p.waitForFunction(()=>!document.getElementById('okr-tec-ov').classList.contains('open'));
+    const wsw=await validar(ws.p,'resp',2);   // abrir a semana + o Salvar (as da trava são validadas e não contadas)
+    assert.equal(wsw[0].p,base+'/periodos/'+SEM.id); assert.equal(wsw[0].v.tipo,'semana');
+    const sv=wsw[1].v, P='relatorios/'+SEM.id+'/varejo/';
+    assert.deepEqual(sv['planos/varejo/e1'],{planoIni:epic.planoIni,planoFim:epic.planoFim},'epic herdado ganha o plano guardado');
+    assert.deepEqual(sv['planos/varejo/e0'],{planoIni:'2026-12-01',planoFim:'2027-01-20'},'epic novo nasce com o plano');
+    assert.equal(sv['objetivos/varejo/atual'].objetivo,'Objetivo antigo'); assert.equal(sv['objetivos/varejo/atual'].prazo,'2027-03-31'); assert.equal(sv['objetivos/varejo/atual'].desde,SEM.id);
+    assert.equal(sv[P+'info/prazo'],'2027-03-31','a semana guarda a cópia do prazo');
+    assert.equal(sv[P+'info/objetivo'],'Objetivo antigo');
+    // 🔁 novo objetivo: o atual vai para o histórico
+    await ws.p.evaluate(()=>{ window.__escritasTodas=[]; });
+    await painel(ws.p).locator('.okr-tec-row[data-sq="varejo"]').click();
+    await MW.getByRole('button',{name:'🔁 Novo objetivo (encerra o atual)'}).click();
+    await MW.getByLabel('Objetivo (vira KR em 2027)').fill('Objetivo novo'); await MW.getByLabel('Prazo do objetivo (data-alvo)').fill('2027-06-30');
+    await MW.getByRole('button',{name:'💾 Salvar'}).click();
+    await ws.p.waitForFunction(()=>!document.getElementById('okr-tec-ov').classList.contains('open'));
+    const [wo]=await validar(ws.p,'resp',1);
+    const hk=Object.keys(wo.v).find(k=>k.startsWith('objetivos/varejo/historico/'));
+    assert.ok(hk,'o objetivo anterior foi para o histórico'); assert.equal(wo.v[hk].objetivo,'Objetivo antigo'); assert.equal(wo.v[hk].ate,SEM.id);
+    assert.equal(wo.v['objetivos/varejo/atual'].objetivo,'Objetivo novo'); assert.equal(wo.v['objetivos/varejo/atual'].desde,SEM.id);
+    assert.deepEqual(ws.errs,[]);
+    await ws.ctx.close();
+    // a semana vira (quinta 12h) com a ficha aberta: o Salvar vai para a semana em que a ficha abriu, e as regras aceitam
+    const wv=await abrir(browser,'resp',undefined,undefined,null);
+    const MV=wv.p.locator('.okr-tec-modal');
+    await painel(wv.p).locator('.okr-tec-row[data-sq="varejo"]').click();
+    await MV.getByRole('button',{name:'💾 Salvar'}).waitFor();
+    await wv.p.evaluate(()=>{ window.__escritasTodas=[]; const r=Date.now, d=8*86400000; Date.now=()=>r()+d; });
+    await MV.getByRole('radio',{name:/Em atenção/}).click();
+    await MV.getByRole('button',{name:'💾 Salvar'}).click();
+    await wv.p.waitForFunction(()=>!document.getElementById('okr-tec-ov').classList.contains('open'));
+    const [wvw]=await validar(wv.p,'resp',1);
+    assert.equal(wvw.v['relatorios/'+SEM.id+'/varejo/info/farol'],'watch','grava na semana em que a ficha abriu');
+    assert.deepEqual(wv.errs,[]);
+    await wv.ctx.close();
+    // duas pessoas abrindo a semana ao mesmo tempo: a regra recusa a 2ª criação; ao reler, a semana existe e a ficha abre normalmente
+    const wc=await abrir(browser,'resp',undefined,undefined,null);
+    await wc.p.evaluate(sem=>{ window.__denySet=p=>p.endsWith('/periodos/'+sem.id); window.__fakeExterno('kanban/tec_dev/periodos/'+sem.id,{rotulo:sem.rotulo,inicio:sem.inicio,fim:sem.fim,inicioMs:sem.inicioMs,fimMs:sem.fimMs,status:'aberto',tipo:'semana',criadoPor:'gestor',criadoEm:Date.now()}); },SEM);
+    await painel(wc.p).locator('.okr-tec-row[data-sq="varejo"]').click();
+    await wc.p.locator('.okr-tec-modal').getByRole('button',{name:'💾 Salvar'}).waitFor();
+    assert.equal(await wc.p.evaluate(id=>window.__store.kanban.tec_dev.periodos[id].criadoPor,SEM.id),'gestor','a semana de quem chegou primeiro fica');
+    assert.deepEqual(wc.errs,[]);
+    await wc.ctx.close();
+
+    // a criação da semana é recusada e ela não existe: a ficha abre só em leitura, com o aviso, e nada é gravado
+    const wr=await abrir(browser,'resp',undefined,undefined,null);
+    await wr.p.evaluate(sem=>{ window.__escritasTodas=[]; window.__denySet=p=>p.endsWith('/periodos/'+sem.id); },SEM);
+    await painel(wr.p).locator('.okr-tec-row[data-sq="varejo"]').click();
+    await wr.p.locator('.okr-tec-modal .okr-tec-status, .okr-tec-modal').first().waitFor();
+    await wr.p.waitForTimeout(400);
+    assert.match(await wr.p.locator('.okr-tec-modal').textContent(),/Não foi possível abrir para edição agora/,'recusa de verdade: aviso na ficha');
+    assert.equal(await wr.p.locator('.okr-tec-modal').getByRole('button',{name:'💾 Salvar'}).count(),0,'sem Salvar');
+    assert.deepEqual((await escritasDe(wr.p)).filter(w=>!w.p.includes('/periodos/')).map(w=>w.p),[],'nada gravado (nem trava)');
+    assert.deepEqual(wr.errs,[]);
+    await wr.ctx.close();
+    // a semana atual já foi fechada (quinta, depois da reunião e antes das 12h): leitura, sem tentar abrir de novo
+    const wf=await abrir(browser,'resp',undefined,d=>{ const T=d.kanban.tec_dev; T.periodos[SEM.id]={rotulo:SEM.rotulo,inicio:SEM.inicio,fim:SEM.fim,inicioMs:SEM.inicioMs,fimMs:SEM.fimMs,status:'fechado',tipo:'semana',criadoPor:'gestor',criadoEm:1,fechadoPor:'gestor',fechadoEm:2}; T.relatorios[SEM.id]={dados:{info:{farol:'ok',tipo:'Run'}}}; },null);
+    await wf.p.evaluate(()=>{ window.__escritasTodas=[]; });
+    const selF=painel(wf.p).getByLabel('Período',{exact:true});
+    assert.equal(await selF.inputValue(),SEM.id);
+    assert.match(await selF.locator('option:checked').textContent(),/Fechado/,'o seletor diz que a semana está fechada');
+    await painel(wf.p).locator('.okr-tec-row[data-sq="varejo"]').click();
+    await wf.p.locator('.okr-tec-modal').waitFor(); await wf.p.waitForTimeout(400);
+    assert.equal(await wf.p.locator('.okr-tec-modal').getByRole('button',{name:'💾 Salvar'}).count(),0,'semana fechada: só leitura');
+    assert.equal((await escritasDe(wf.p)).length,0,'não tenta recriar a semana nem pegar trava');
+    assert.deepEqual(wf.errs,[]);
+    await wf.ctx.close();
+    // gestor replaneja um epic herdado na semana: relatório + planos no mesmo update, aceito pelas regras; o responsável não mexe no plano
+    const comPlano=d=>{ const T=d.kanban.tec_dev;
+      T.periodos.out={rotulo:'Outubro',inicio:'2026-10-01',fim:'2026-10-31',status:'fechado',criadoPor:'gestor',criadoEm:1,fechadoPor:'gestor',fechadoEm:2};
+      T.relatorios.out={varejo:{info:{farol:'ok',tipo:'Run'},epics:{e1:{...epic,nome:'Epic em andamento',avanco:40}}}};
+      T.planos={varejo:{e1:{planoIni:epic.planoIni,planoFim:epic.planoFim}}}; };
+    const wp=await abrir(browser,'resp',undefined,comPlano,null);
+    await painel(wp.p).locator('.okr-tec-row[data-sq="varejo"]').click();
+    await wp.p.locator('.okr-tec-modal').getByRole('button',{name:'💾 Salvar'}).waitFor();
+    assert.equal(await wp.p.locator('.okr-tec-modal [data-ep="e1"]').getByLabel('Início planejado').evaluate(i=>i.readOnly),true,'responsável: plano do epic herdado travado');
+    await wp.ctx.close();
+    const wgp=await abrir(browser,'gestor',undefined,comPlano,null);
+    const MGP=wgp.p.locator('.okr-tec-modal');
+    await painel(wgp.p).locator('.okr-tec-row[data-sq="varejo"]').click();
+    await MGP.getByRole('button',{name:'💾 Salvar'}).waitFor();
+    await wgp.p.evaluate(()=>{ window.__escritasTodas=[]; });
+    await MGP.locator('[data-ep="e1"]').getByLabel('Início planejado').fill('2027-01-20');
+    await MGP.getByRole('radio',{name:/No prazo/}).click();
+    await MGP.getByRole('button',{name:'💾 Salvar'}).click();
+    await wgp.p.waitForFunction(()=>!document.getElementById('okr-tec-ov').classList.contains('open'));
+    const [wgpw]=await validar(wgp.p,'gestor',1);
+    assert.deepEqual(wgpw.v['planos/varejo/e1'],{planoIni:'2027-01-20',planoFim:epic.planoFim},'o replanejamento grava o plano guardado junto');
+    assert.equal(wgpw.v['relatorios/'+SEM.id+'/varejo/epics/e1'].planoIni,'2027-01-20');
+    assert.deepEqual(wgp.errs,[]);
+    await wgp.ctx.close();
 
     // ── Diretoria: só lê ──
     const d=await abrir(browser,'diretoria');

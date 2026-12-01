@@ -86,7 +86,7 @@ Proposta para retomar com o Claude. A reunião de Tecnologia é semanal. O objet
 | PR | Conteúdo | Testes |
 |---|---|---|
 | 1 · R3 (feita) | Função da semana; regras de semana, `planos`, `objetivos` e `info.prazo`; script de preenchimento dos planos | `tecRules` (27 casos, sabotagens), `semanaTec` (virada da quinta, de ano, fusos), `test_tec_semear_planos`. Revisão cruzada do Codex (Quadro) |
-| 2 | "Atualizar esta semana" no quadro e cartão do objetivo | Mesma semana em duas abas, trava entre duas pessoas, cópia do objetivo, semana que vira com a ficha aberta |
+| 2 · (feita, okr-dev v2.174) | "Atualizar esta semana" no quadro e cartão do objetivo | `test_radar_tecnologia_editor` (bloco 🗓️ Semanal): abrir a semana (validada pelas regras), duas pessoas abrindo juntas, squad que pulou a semana herda os epics, objetivo + prazo + 🔁 histórico, `planos` de epic novo e herdado, semana que vira com a ficha aberta; a trava entre duas pessoas segue no teste da PR 0; `test_radar_tecnologia_ui` adaptado à semana |
 | 3 | Deck na semana atual, seletor, ⏳ aguardando, W-1 | Links antigos (`?per=p-…`, fechados), semana vazia, W-1 vazia |
 | 4 | Promoção para o prod | Script de preenchimento de novo no prod |
 

@@ -24,6 +24,15 @@ completo, incluindo commits antigos sem PR/descrição detalhada).
 
 ## kanban.html (produção)
 
+### SÓ DEV — Radar dev: "Atualizar esta semana" e cartão do objetivo na Tecnologia — 2026-12-01
+
+- **SÓ DEV (okr-dev v2.174).** PR 2 do acompanhamento semanal (`docs/ideias/radar-tecnologia-acompanhamento-semanal.md`); usa as regras da PR 1, sem regra nova.
+- **Abre na semana da reunião:** o quadro abre na semana atual (quinta 12h → quinta 12h, Brasília), rotulada "🗓️ reunião de quinta dd/mm/aaaa". Quem ainda não atualizou aparece como "⏳ aguardando atualização". Ninguém cria período à mão: a 1ª pessoa que abre a ficha da squad abre a semana no banco; se duas abrirem juntas, fica a de quem chegou primeiro.
+- **Ficha da semana:** os epics vêm do relatório mais recente da squad, mesmo que ela tenha pulado semanas (os concluídos ficam para trás). PO, tech lead, tipo e objetivo já vêm preenchidos. As métricas se comparam só com a semana anterior ("sem atualização na semana anterior" quando ela não existe).
+- **Objetivo da squad:** cartão com objetivo, iniciativa, valor esperado e o novo **prazo (data-alvo)**, obrigatório quando há objetivo. "🔁 Novo objetivo" encerra o atual e o guarda no histórico. O plano de cada epic fica guardado e vale de semana em semana.
+- **Períodos antigos** (`p-…`) seguem abrindo pelo seletor e por link (`?per=`). "Fechar período" e a edição inline valem só para eles; na semana o botão é "Fechar semana" (manual, gestor ou ADM).
+- **Ajuda › 🛰️ Tecnologia** reescrita para o fluxo semanal (semana da reunião, objetivo com prazo, herança dos epics, sem período manual).
+
 ### SÓ DEV — Radar dev: regras do acompanhamento semanal da Tecnologia (semana da reunião, plano por epic, objetivo da squad) — 2026-12-01
 
 - **SÓ DEV (regras + okr-dev v2.173).** PR 1 do acompanhamento semanal (`docs/ideias/radar-tecnologia-acompanhamento-semanal.md`). Ainda não muda nada na tela.
