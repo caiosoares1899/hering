@@ -125,7 +125,7 @@
 - *[+42 no mapa completo](CODE_MAP.md)*
 
 ### `okr-dev.html` (9 âncoras verificadas)
-- [`_okrObjUltimaAtividade`](okr-dev.html#L6404) · [`_renderMd`](okr-dev.html#L2865) · [`_okrToggleNotas`](okr-dev.html#L4969) · [`_okrAgendaCartoes`](okr-dev.html#L3399) · [`_okrObjParadoDias`](okr-dev.html#L6416) · [`loadOkrReuniaoNotas`](okr-dev.html#L3522)
+- [`_okrObjUltimaAtividade`](okr-dev.html#L6390) · [`_renderMd`](okr-dev.html#L2865) · [`_okrToggleNotas`](okr-dev.html#L4955) · [`_okrAgendaCartoes`](okr-dev.html#L3399) · [`_okrObjParadoDias`](okr-dev.html#L6402) · [`loadOkrReuniaoNotas`](okr-dev.html#L3522)
 - [`_okrAgendaConfirmar`](okr-dev.html#L3422) · [`renderOkrNotas`](okr-dev.html#L3555) · [`_okrAgendaAplicar`](okr-dev.html#L3437)
 
 ### `travessia-dev.html` (9 âncoras verificadas)

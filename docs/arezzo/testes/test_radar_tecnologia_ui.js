@@ -26,17 +26,18 @@ const seed=()=>({kanban:{
      entrega:{previsib:82,leadTime:6},estabilidade:{incidentes:1,falhaMudanca:5},custo:{usado:64,avanco:55},entregas:['Repositório novo no GitHub','Estrutura das lojas Soma mapeada'],proximas:['Testes locais com Mono','POC .NET com SOAP validada'],riscos:['Backup do banco Soma depende de outro time'],atualizadoPor:'resp',atualizadoEm:1},
      epics:{e1:ep('POC .NET com suporte a SOAP',0,'ok'),e2:ep('Migração das lojas Soma',1,'watch'),e3:ep('Testes locais com Mono',2,'ok'),e4:ep('Integração com o ERP de franquias e multimarcas (fase 2)',3,'risk'),e5:ep('Desligamento do Mono',4,'ok')}},
     b2b:{info:{farol:'risk',tipo:'Run'}},dados:{info:{farol:'ok',tipo:'Transform'}}}}}}});
-async function abrir(b,uid,vp,tema,muda,qs){ const data=seed(); if(muda) muda(data); const ctx=await b.newContext({viewport:vp}); await fake.install(ctx,data);
+async function abrir(b,uid,vp,tema,muda,qs,semPer){   // sem ?per=: o quadro abre na semana atual; os testes de lista usam o período p2 do seed (semPer=true fica na semana)
+ const data=seed(); if(muda) muda(data); const ctx=await b.newContext({viewport:vp}); await fake.install(ctx,data);
  const bloq=['config','periodos','relatorios/p2','relatorios/p1'].filter(p=>!check(rules,data,'read','kanban/tec_dev/'+p,auth(uid))).map(p=>'kanban/tec_dev/'+p);
  await ctx.addInitScript(([paths,t])=>{window.__denyGet=p=>paths.includes(p); try{ if(t) localStorage.setItem('mare_theme',t); }catch(e){} window.__copiado=''; try{ Object.defineProperty(navigator,'clipboard',{value:{writeText:x=>{window.__copiado=x;return Promise.resolve();}},configurable:true}); }catch(e){} },[bloq,tema]);
  const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
  await p.goto(BASE+'/okr-dev.html?torre=digital'+(qs||'')); await p.waitForFunction(()=>!!window.__authCb);
  await p.evaluate(u=>window.__authCb({uid:u,email:u+'@ciahering.com.br',displayName:u,providerData:[{providerId:'google.com'}]}),uid);
  await p.waitForTimeout(1500); await p.evaluate(t=>{ if(t) document.documentElement.dataset.theme=t; else delete document.documentElement.dataset.theme; },tema);
- if(!qs){ const bt=p.locator('#okr-espaco-btn:not([hidden])'); if(await bt.count()){ await bt.click(); await p.getByRole('menuitem',{name:/Tecnologia/}).click(); await p.waitForTimeout(900); } } else await p.waitForTimeout(1500);
+ if(!qs){ const bt=p.locator('#okr-espaco-btn:not([hidden])'); if(await bt.count()){ await bt.click(); await p.getByRole('menuitem',{name:/Tecnologia/}).click(); await p.waitForTimeout(900); if(!semPer){ const sel=p.locator('#okr-tec-wrap').getByLabel('Período',{exact:true}); if(await sel.count() && await sel.locator('option[value="p2"]').count()){ await sel.selectOption('p2'); await p.waitForTimeout(500); } } } } else await p.waitForTimeout(1500);
  return {ctx,p,errs}; }
 (async()=>{ const b=await chromium.launch({executablePath:CH}); fs.mkdirSync(CAP,{recursive:true}); let ok=true;
- const t=(n,c,d)=>{ if(!c) ok=false; console.log((c?'✅ ':'❌ ')+n+(c?'':' → '+JSON.stringify(d).slice(0,400))); };
+ const t=(n,c,d)=>{ if(!c) ok=false; console.log((c?'✅ ':'❌ ')+n+(c?'':' → '+String(JSON.stringify(d)).slice(0,400))); };
  const semLateral=p=>p.evaluate(()=>{ const m=document.querySelector('.okr-tec-mbody'); return { pagina:document.documentElement.scrollWidth<=innerWidth, modal:!m||m.scrollWidth<=m.clientWidth }; });
  // 1) Gestor: o quadro da Tecnologia esconde o Digital; lista, filtros e volta ao Digital
  { const {ctx,p,errs}=await abrir(b,'gestor',{width:1280,height:900},'');
@@ -102,7 +103,7 @@ async function abrir(b,uid,vp,tema,muda,qs){ const data=seed(); if(muda) muda(da
    const bloq=['config','periodos','relatorios/p2','relatorios/p1'].filter(x=>!check(rules,data,'read','kanban/tec_dev/'+x,auth('resp'))).map(x=>'kanban/tec_dev/'+x);
    await ctx.addInitScript(paths=>{window.__denyGet=x=>paths.includes(x);},bloq);
    const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
-   await p.goto(BASE+'/okr-dev.html?torre=digital&okr=tecnologia'); await p.waitForFunction(()=>!!window.__authCb);
+   await p.goto(BASE+'/okr-dev.html?torre=digital&okr=tecnologia&per=p2'); await p.waitForFunction(()=>!!window.__authCb);
    await p.evaluate(()=>window.__authCb({uid:'resp',email:'resp@ciahering.com.br',displayName:'resp',providerData:[{providerId:'google.com'}]})); await p.waitForTimeout(2000);
    await p.locator('#okr-help-btn').tap();
    t('Ajuda de Tecnologia acessível por toque em 390 px',await p.locator('#hlp-tec-inicio').isVisible());
@@ -144,9 +145,10 @@ async function abrir(b,uid,vp,tema,muda,qs){ const data=seed(); if(muda) muda(da
    t('link de evento (sino/push) com o último quadro = Tecnologia: abre o calendário, não a Tecnologia', !r.tec && r.cal!=='none', r);
    t('sem erro de JS (link de evento)', !errs.length, errs); await ctx.close(); }
  // 4) 1º uso: sem período → Gestão já aberta e a orientação aponta para ela
- { const {ctx,p,errs}=await abrir(b,'gestor',{width:1280,height:900},'',d=>{ d.kanban.tec_dev.periodos={}; d.kanban.tec_dev.relatorios={}; });
+ { const {ctx,p,errs}=await abrir(b,'gestor',{width:1280,height:900},'',d=>{ d.kanban.tec_dev.periodos={}; d.kanban.tec_dev.relatorios={}; },undefined,true);
    const r=await p.evaluate(()=>({ aberta:document.querySelector('details[data-k="gestao"]')?.open, msg:document.getElementById('okr-tec-wrap').textContent }));
-   t('1º uso: Gestão aberta e ação de criar o período visível', r.aberta===true && /Crie o primeiro período/.test(r.msg) && await p.getByRole('button',{name:'＋ Período',exact:true}).isVisible(), r.aberta);
+   const wk=await p.evaluate(()=>OkrTec.semanaDe(Date.now()).id);
+   t('1º uso (sem período): o quadro já está na semana da reunião, sem criar período à mão', await p.locator('#okr-tec-wrap').getByLabel('Período',{exact:true}).inputValue()===wk && !(await p.getByRole('button',{name:'＋ Período',exact:true}).count()) && /ainda sem atualização/.test(r.msg), {wk,msg:r.msg.slice(0,300)});
    t('sem erro de JS (1º uso)', !errs.length, errs); await ctx.close(); }
  // 5) 🔗 Link: ?okr=tecnologia&per=p1 abre o quadro no período; Copiar link; sem acesso → aviso e sem seletor
  { const {ctx,p,errs}=await abrir(b,'resp',{width:1280,height:900},'',null,'&okr=tecnologia&per=p1');
