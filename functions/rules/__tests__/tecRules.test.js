@@ -253,6 +253,72 @@ for (const no of ['tec', 'tec_dev']) {
     delete DB.kanban[no].config.squads.b2b; delete DB.kanban[no].config.editores.b2b;
     assert.equal(salvaDani(), false, 'squad excluída: o Salvar atrasado é recusado');
   });
+  test(`[${no}] 🗓️ semana da reunião: quem tem acesso abre (criação única, 7 dias, perto de agora, sem anterior); gestor/ADM fecham à mão`, (t) => {
+    const t0 = Date.now(), real = Date.now; Date.now = () => t0; t.after(() => { Date.now = real; });
+    reset();
+    const ini = t0 - 2 * 86400000, sem = o => Object.assign({ rotulo: 'Semana da reunião de 03/12', inicio: '2026-11-26', fim: '2026-12-03', inicioMs: ini, fimMs: ini + 604800000, status: 'aberto', tipo: 'semana', criadoPor: 'pri', criadoEm: t0 }, o || {});
+    const cria = (a, id, v) => grava('periodos/' + id, a, v);
+    assert.equal(cria(A.pri, 's2026-12-03', sem()), true, 'responsável abre a semana');
+    assert.equal(cria(A.dir, 's2026-12-03', sem({ criadoPor: 'dir' })), true, 'diretoria (acesso) também abre — o 1º a chegar');
+    assert.equal(cria(A.ze, 's2026-12-03', sem({ criadoPor: 'ze' })), false, 'sem acesso, não');
+    assert.equal(cria(A.adm, 's2026-12-03', sem({ criadoPor: 'adm' })), false, 'ADM fora da lista, não');
+    assert.equal(cria(A.pri, 'p3', sem()), false, 'id fora do formato de semana: só o gestor cria');
+    assert.equal(cria(A.pri, 's2026-12-03', sem({ criadoPor: 'dani' })), false, 'criadoPor é quem cria');
+    assert.equal(cria(A.pri, 's2026-12-03', sem({ fimMs: ini + 6 * 86400000 })), false, 'semana tem 7 dias exatos');
+    assert.equal(cria(A.pri, 's2026-12-03', sem({ inicioMs: t0 - 20 * 86400000, fimMs: t0 - 13 * 86400000 })), false, 'semana muito no passado');
+    assert.equal(cria(A.pri, 's2026-12-03', sem({ inicioMs: t0 + 3 * 86400000, fimMs: t0 + 10 * 86400000 })), false, 'semana no futuro');
+    assert.equal(cria(A.pri, 's2026-12-03', sem({ anterior: 'p1' })), false, 'semana não tem anterior (a anterior é derivada pelo id)');
+    assert.equal(cria(A.pri, 's2026-12-03', sem({ status: 'fechado', fechadoPor: 'pri', fechadoEm: t0 })), false, 'nasce aberta');
+    DB.kanban[no].periodos['s2026-12-03'] = sem();
+    assert.equal(cria(A.dani, 's2026-12-03', sem({ criadoPor: 'dani' })), false, 'duas pessoas criando a mesma semana: a 2ª recebe "já existe"');
+    assert.equal(grava('periodos/s2026-12-03', A.pri, sem({ status: 'fechado', fechadoPor: 'pri', fechadoEm: t0 })), false, 'responsável não fecha');
+    assert.equal(grava('periodos/s2026-12-03', A.rafa, sem({ status: 'fechado', fechadoPor: 'rafa', fechadoEm: t0 })), true, 'gestor fecha à mão (decisão: fechamento manual)');
+    assert.equal(grava('periodos/s2026-12-03', A.adm, sem({ status: 'fechado', fechadoPor: 'adm', fechadoEm: t0, inicioMs: ini + 1 })), false, 'fechar sem mexer nas datas da semana');
+  });
+
+  test(`[${no}] 🗓️ plano por epic: nasce com o epic, o responsável não replaneja numa semana nova, o gestor sim`, (t) => {
+    const t0 = Date.now(), real = Date.now; Date.now = () => t0; t.after(() => { Date.now = real; });
+    reset();
+    const ini = t0 - 2 * 86400000, T = DB.kanban[no];
+    T.periodos['s2026-12-03'] = { rotulo: 'Semana', inicio: '2026-11-26', fim: '2026-12-03', inicioMs: ini, fimMs: ini + 604800000, status: 'aberto', tipo: 'semana', criadoPor: 'pri', criadoEm: t0 };
+    T.travas = { 's2026-12-03': { retailsync: { uid: 'pri', who: 'Pri', sid: 'aba0001', ts: t0 } } };
+    const E = 'relatorios/s2026-12-03/retailsync/epics/e5', P = 'planos/retailsync/e5';
+    const ep5 = epic({ nome: 'Novo', planoIni: '2026-12-01', planoFim: '2027-01-15', ini: '2026-12-01', fim: '2027-01-20' });
+    const salva = (a, m) => update(RULES, DB, a, Object.fromEntries(Object.entries(m).map(([k, v]) => [`${B}/${k}`, v])));
+    const base = { 'uso/retailsync': true };
+    assert.equal(salva(A.pri, { ...base, [E]: ep5 }), false, 'epic em semana sem o plano gravado em planos: negado');
+    assert.equal(salva(A.pri, { ...base, [E]: ep5, [P]: { planoIni: '2026-12-01', planoFim: '2027-01-15' } }), true, 'epic novo + plano no mesmo Salvar');
+    assert.equal(salva(A.pri, { ...base, [E]: ep5, [P]: { planoIni: '2026-12-01', planoFim: '2027-02-15' } }), false, 'plano do epic diferente do planos: negado');
+    T.planos = { retailsync: { e5: { planoIni: '2026-12-01', planoFim: '2027-01-15' } } };
+    T.periodos['s2026-12-10'] = { ...T.periodos['s2026-12-03'], rotulo: 'Semana 2' };
+    T.travas['s2026-12-10'] = { retailsync: { uid: 'pri', who: 'Pri', sid: 'aba0001', ts: t0 } };
+    const E2 = 'relatorios/s2026-12-10/retailsync/epics/e5';
+    assert.equal(salva(A.pri, { ...base, [E2]: { ...ep5, planoFim: '2027-03-01' } }), false, 'semana nova: responsável NÃO replaneja (plano tem de bater com planos)');
+    assert.equal(salva(A.pri, { ...base, [E2]: { ...ep5, planoFim: '2027-03-01' }, [P]: { planoIni: '2026-12-01', planoFim: '2027-03-01' } }), false, 'nem regravando o planos junto');
+    assert.equal(salva(A.pri, { ...base, [E2]: { ...ep5, fim: '2027-02-01', avanco: 60 } }), true, 'semana nova: avanço e previsão atual livres, plano igual');
+    T.travas['s2026-12-10'].retailsync = { uid: 'rafa', who: 'Rafa', sid: 'aba0002', ts: t0 };
+    assert.equal(salva(A.rafa, { ...base, [E2]: { ...ep5, planoFim: '2027-03-01' } }), false, 'gestor também não deixa epic e planos divergirem: replaneja gravando os dois');
+    assert.equal(salva(A.rafa, { ...base, [E2]: { ...ep5, planoFim: '2027-03-01' }, [P]: { planoIni: '2026-12-01', planoFim: '2027-03-01' } }), true, 'gestor replaneja (epic e planos)');
+    assert.equal(check(RULES, DB, 'write', `${B}/${P}`, A.pri, null), false, 'responsável não apaga o plano');
+    assert.equal(check(RULES, DB, 'write', `${B}/planos/b2b/e1`, A.pri, { planoIni: '2026-12-01', planoFim: '2027-01-15' }), false, 'não cria plano de squad que não edita');
+  });
+
+  test(`[${no}] 🎯 objetivo da squad com data-alvo (vale por várias semanas) e cópia na semana`, (t) => {
+    const t0 = Date.now(), real = Date.now; Date.now = () => t0; t.after(() => { Date.now = real; });
+    reset();
+    const obj = o => Object.assign({ objetivo: 'Desligar o Mono', iniciativa: 'Modernização', valorEsperado: '20% menos falhas', prazo: '2027-03-31', desde: 's2026-12-03', atualizadoPor: 'pri', atualizadoEm: t0 }, o || {});
+    assert.equal(grava('objetivos/retailsync/atual', A.pri, obj()), true, 'responsável cadastra o objetivo');
+    assert.equal(grava('objetivos/retailsync/atual', A.dani, obj({ atualizadoPor: 'dani' })), false, 'de outra squad, não');
+    assert.equal(grava('objetivos/retailsync/atual', A.dir, obj({ atualizadoPor: 'dir' })), false, 'diretoria só lê');
+    assert.equal(grava('objetivos/retailsync/atual', A.pri, obj({ prazo: '31/03/2027' })), false, 'prazo em ISO');
+    assert.equal(grava('objetivos/retailsync/atual', A.pri, obj({ dono: 'x' })), false, 'campo estranho');
+    assert.equal(grava('objetivos/retailsync/historico/s2026-12-03', A.pri, obj({ ate: 's2027-01-07' })), true, 'objetivo anterior vai para o histórico');
+    DB.kanban[no].objetivos = { retailsync: { historico: { 's2026-12-03': obj() } } };
+    assert.equal(grava('objetivos/retailsync/historico/s2026-12-03', A.pri, obj({ objetivo: 'reescrito' })), false, 'histórico não se reescreve');
+    assert.equal(grava('relatorios/p2/retailsync/info/prazo', A.pri, '2027-03-31'), true, 'a cópia da data-alvo entra no relatório da semana');
+    assert.equal(grava('relatorios/p2/retailsync/info/prazo', A.pri, 'logo'), false);
+    assert.equal(le('objetivos', A.dir), true, 'quem tem acesso lê os objetivos'); assert.equal(le('objetivos', A.ze), false);
+  });
 }
 
 test('tec e tec_dev têm as mesmas regras (só o caminho muda) — a trava vale nos dois desde a promoção de 01/12/2026', () => {
