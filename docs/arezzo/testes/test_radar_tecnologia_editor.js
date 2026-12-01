@@ -437,7 +437,56 @@ const sai=async (p,loc)=>{ await loc.press('Tab'); await p.waitForTimeout(250); 
     await painel(wc.p).locator('.okr-tec-row[data-sq="varejo"]').click();
     await wc.p.locator('.okr-tec-modal').getByRole('button',{name:'💾 Salvar'}).waitFor();
     assert.equal(await wc.p.evaluate(id=>window.__store.kanban.tec_dev.periodos[id].criadoPor,SEM.id),'gestor','a semana de quem chegou primeiro fica');
+    assert.deepEqual(wc.errs,[]);
     await wc.ctx.close();
+
+    // a criação da semana é recusada e ela não existe: a ficha abre só em leitura, com o aviso, e nada é gravado
+    const wr=await abrir(browser,'resp',undefined,undefined,null);
+    await wr.p.evaluate(sem=>{ window.__escritasTodas=[]; window.__denySet=p=>p.endsWith('/periodos/'+sem.id); },SEM);
+    await painel(wr.p).locator('.okr-tec-row[data-sq="varejo"]').click();
+    await wr.p.locator('.okr-tec-modal .okr-tec-status, .okr-tec-modal').first().waitFor();
+    await wr.p.waitForTimeout(400);
+    assert.match(await wr.p.locator('.okr-tec-modal').textContent(),/Não foi possível abrir para edição agora/,'recusa de verdade: aviso na ficha');
+    assert.equal(await wr.p.locator('.okr-tec-modal').getByRole('button',{name:'💾 Salvar'}).count(),0,'sem Salvar');
+    assert.deepEqual((await escritasDe(wr.p)).filter(w=>!w.p.includes('/periodos/')).map(w=>w.p),[],'nada gravado (nem trava)');
+    assert.deepEqual(wr.errs,[]);
+    await wr.ctx.close();
+    // a semana atual já foi fechada (quinta, depois da reunião e antes das 12h): leitura, sem tentar abrir de novo
+    const wf=await abrir(browser,'resp',undefined,d=>{ const T=d.kanban.tec_dev; T.periodos[SEM.id]={rotulo:SEM.rotulo,inicio:SEM.inicio,fim:SEM.fim,inicioMs:SEM.inicioMs,fimMs:SEM.fimMs,status:'fechado',tipo:'semana',criadoPor:'gestor',criadoEm:1,fechadoPor:'gestor',fechadoEm:2}; T.relatorios[SEM.id]={dados:{info:{farol:'ok',tipo:'Run'}}}; },null);
+    await wf.p.evaluate(()=>{ window.__escritasTodas=[]; });
+    const selF=painel(wf.p).getByLabel('Período',{exact:true});
+    assert.equal(await selF.inputValue(),SEM.id);
+    assert.match(await selF.locator('option:checked').textContent(),/Fechado/,'o seletor diz que a semana está fechada');
+    await painel(wf.p).locator('.okr-tec-row[data-sq="varejo"]').click();
+    await wf.p.locator('.okr-tec-modal').waitFor(); await wf.p.waitForTimeout(400);
+    assert.equal(await wf.p.locator('.okr-tec-modal').getByRole('button',{name:'💾 Salvar'}).count(),0,'semana fechada: só leitura');
+    assert.equal((await escritasDe(wf.p)).length,0,'não tenta recriar a semana nem pegar trava');
+    assert.deepEqual(wf.errs,[]);
+    await wf.ctx.close();
+    // gestor replaneja um epic herdado na semana: relatório + planos no mesmo update, aceito pelas regras; o responsável não mexe no plano
+    const comPlano=d=>{ const T=d.kanban.tec_dev;
+      T.periodos.out={rotulo:'Outubro',inicio:'2026-10-01',fim:'2026-10-31',status:'fechado',criadoPor:'gestor',criadoEm:1,fechadoPor:'gestor',fechadoEm:2};
+      T.relatorios.out={varejo:{info:{farol:'ok',tipo:'Run'},epics:{e1:{...epic,nome:'Epic em andamento',avanco:40}}}};
+      T.planos={varejo:{e1:{planoIni:epic.planoIni,planoFim:epic.planoFim}}}; };
+    const wp=await abrir(browser,'resp',undefined,comPlano,null);
+    await painel(wp.p).locator('.okr-tec-row[data-sq="varejo"]').click();
+    await wp.p.locator('.okr-tec-modal').getByRole('button',{name:'💾 Salvar'}).waitFor();
+    assert.equal(await wp.p.locator('.okr-tec-modal [data-ep="e1"]').getByLabel('Início planejado').evaluate(i=>i.readOnly),true,'responsável: plano do epic herdado travado');
+    await wp.ctx.close();
+    const wgp=await abrir(browser,'gestor',undefined,comPlano,null);
+    const MGP=wgp.p.locator('.okr-tec-modal');
+    await painel(wgp.p).locator('.okr-tec-row[data-sq="varejo"]').click();
+    await MGP.getByRole('button',{name:'💾 Salvar'}).waitFor();
+    await wgp.p.evaluate(()=>{ window.__escritasTodas=[]; });
+    await MGP.locator('[data-ep="e1"]').getByLabel('Início planejado').fill('2027-01-20');
+    await MGP.getByRole('radio',{name:/No prazo/}).click();
+    await MGP.getByRole('button',{name:'💾 Salvar'}).click();
+    await wgp.p.waitForFunction(()=>!document.getElementById('okr-tec-ov').classList.contains('open'));
+    const [wgpw]=await validar(wgp.p,'gestor',1);
+    assert.deepEqual(wgpw.v['planos/varejo/e1'],{planoIni:'2027-01-20',planoFim:epic.planoFim},'o replanejamento grava o plano guardado junto');
+    assert.equal(wgpw.v['relatorios/'+SEM.id+'/varejo/epics/e1'].planoIni,'2027-01-20');
+    assert.deepEqual(wgp.errs,[]);
+    await wgp.ctx.close();
 
     // ── Diretoria: só lê ──
     const d=await abrir(browser,'diretoria');

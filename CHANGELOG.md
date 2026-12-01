@@ -31,6 +31,7 @@ completo, incluindo commits antigos sem PR/descrição detalhada).
 - **Ficha da semana:** os epics vêm do relatório mais recente da squad, mesmo que ela tenha pulado semanas (os concluídos ficam para trás). PO, tech lead, tipo e objetivo já vêm preenchidos. As métricas se comparam só com a semana anterior ("sem atualização na semana anterior" quando ela não existe).
 - **Objetivo da squad:** cartão com objetivo, iniciativa, valor esperado e o novo **prazo (data-alvo)**, obrigatório quando há objetivo. "🔁 Novo objetivo" encerra o atual e o guarda no histórico. O plano de cada epic fica guardado e vale de semana em semana.
 - **Períodos antigos** (`p-…`) seguem abrindo pelo seletor e por link (`?per=`). "Fechar período" e a edição inline valem só para eles; na semana o botão é "Fechar semana" (manual, gestor ou ADM).
+- **Ajuda › 🛰️ Tecnologia** reescrita para o fluxo semanal (semana da reunião, objetivo com prazo, herança dos epics, sem período manual).
 
 ### SÓ DEV — Radar dev: regras do acompanhamento semanal da Tecnologia (semana da reunião, plano por epic, objetivo da squad) — 2026-12-01
 
