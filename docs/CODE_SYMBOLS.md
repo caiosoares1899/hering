@@ -340,25 +340,25 @@
 - _okrDsCloseCfg:L11825 · _okrDsRenderCfgModal:L11831 · _okrDsSaveForm:L11904 · _okrDsDelete:L11960 · _okrDsMove:L11987 · _auGetCurrentVersion:L12032 · _auModalOpen:L12036 · _auTyping:L12041 · _auShowBanner:L12049 · _auTryIdleReload:L12060
 - _auCheckVersion:L12066
 
-## `oceano-dev.html` (3607 linhas · 158 funções)
-- **CSS:** L21–L719 | **JS:** L14–L20 (classic), L971–L1007 (module), L1016–L3604 (classic) | **Módulos:** mare-login-dev.js?v=3 (L970), mare-notif-dev.js?v=54 (L1009), mare-plantao-dev.js?v=5 (L1010), mare-dicas-dev.js?v=21 (L1011), mare-metas-dev.js?v=19 (L1012), mare-sonar-dev.js?v=8 (L1013), mare-perfil-dev.js?v=1 (L1014)
+## `oceano-dev.html` (3609 linhas · 158 funções)
+- **CSS:** L21–L719 | **JS:** L14–L20 (classic), L971–L1007 (module), L1016–L3606 (classic) | **Módulos:** mare-login-dev.js?v=3 (L970), mare-notif-dev.js?v=54 (L1009), mare-plantao-dev.js?v=5 (L1010), mare-dicas-dev.js?v=21 (L1011), mare-metas-dev.js?v=19 (L1012), mare-sonar-dev.js?v=8 (L1013), mare-perfil-dev.js?v=1 (L1014)
 - **Consts (74):** firebaseConfig:L976 · fbApp:L986 · db:L987 · auth:L988 · provider:L989 · VERSION:L1019 · IS_DEV:L1020 · SO_HERING:L1021 · CONTATO:L1022 · $:L1023 · esc:L1024 · _hrefOk:L1026 · reduzMov:L1027 · standalone:L1028 · SVG_PAINEL:L1031 · SVG_BORDO:L1032 · SVG_CONCHA:L1033 · SVG_TRAV:L1034 · SVG_POLVO:L1035 · OCEANO_GENIE_URL:L1036 · P:L1037 · NEXT:L1042 · APPS:L1043 · RAIL_ON:L1052 · RAIL_ORDEM:L1053 · EXTRA:L1054 · APP:L1055 · logoPorthole:L1060 · logoQuad:L1061 · temaDoMare:L1064 · peixesDoMare:L1065 · PREFS_PADRAO:L1066 · PREFS_LS:L1070 · TEMAS:L1072 · PREFS_DE_FORA:L1084 · FISH_SVGS:L1097 · _fn:L1128 · nomeCurto:L1129 · iniciais:L1130 · AV_TIPOS:L1244 (+34)
 - _fcmGetToken:L997 · _fcmDeleteToken:L998 · _signIn:L1001 · _signInIdToken:L1003 · _signOut:L1004 · logoInner:L1056 · lsLer:L1068 · lsSalvar:L1069 · aplicarPrefs:L1073 · semChavesDeFora:L1085
 - salvarPrefs:L1086 · toast:L1094 · criarPeixes:L1102 · atualizarAnimacao:L1115 · _animAtividade:L1116 · loginErr:L1136 · emailHering:L1138 · viaGoogle:L1139 · lerRamo:L1158 · garantirCadastro:L1160
 - iniciarSessao:L1164 · iniciarMetasOceano:L1194 · metaPodeAtualizar:L1212 · metaOceanoRender:L1217 · mostrarContinuar:L1233 · avLimite:L1247 · avHttp:L1253 · avPodeVer:L1254 · avLimpa:L1266 · avCmp:L1284
 - avVistos:L1287 · avSalvaVistos:L1288 · avBotaoHtml:L1289 · avHtml:L1290 · muralRender:L1302 · avMarcaVistos:L1326 · avAbreBotao:L1334 · avAbre:L1339 · vtexEstado:L1354 · vtexRender:L1366
 - iniciarVtex:L1374 · iniciarMural:L1381 · rotearUrl:L1408 · avisoDeBugFerias:L1412 · filtrarSino:L1416 · abrirDoSino:L1424 · tempoRel:L1438 · iniciarDicas:L1444 · iniciarSino:L1449 · appDaNotif:L1461
-- contarPorApp:L1467 · visivel:L1473 · saudacao:L1476 · renderEu:L1477 · appsDoDia:L1482 · renderTudo:L1483 · renderAbas:L1529 · renderVersoes:L1537 · linkLogo:L1554 · linksCacheSet:L1563
-- carregarLinks:L1564 · renderLinks:L1574 · htmlPerfilLinks:L1581 · renderPerfilLinks:L1587 · gravaLinks:L1592 · salvarLink:L1597 · acaoLink:L1609 · abrirAqui:L1620 · abrirApp:L1621 · lembrarUltimo:L1626
-- mostrarHost:L1627 · renderRail:L1648 · renderHostTabs:L1670 · fecharApp:L1673 · voltarLobby:L1681 · renderAbertos:L1686 · aberturasChave:L1695 · contarAbertura:L1696 · ehVeterano:L1698 · irAba:L1699
-- rotearHash:L1706 · __oceanoHost:L1726 · abrirModal:L1730 · fecharModal:L1731 · carregarCartao:L1744 · valorCartao:L1756 · marcarCartao:L1768 · salvarCartao:L1769 · abrirPerfil:L1784 · renderFaq:L1873
-- abrirAjuda:L1878 · feriasHoje:L1907 · feriasAtivo:L1908 · feriasExpandido:L1916 · feriasSetExpandido:L1917 · feriasDispensados:L1921 · feriasDispensar:L1922 · feriasMdLite:L1924 · feriasBugEhMeu:L1930 · feriasMeusBugsAtivos:L1937
-- feriasStatusMeta:L1941 · feriasAlertasAutor:L1947 · feriasBannerAlertaAutorHtml:L1951 · feriasRenderBanner:L1966 · feriasNorm:L2183 · feriasResponder:L2197 · feriasHtmlChat:L2250 · feriasHtmlSocorro:L2270 · feriasHtmlStatus:L2289 · feriasHtmlProximos:L2316
-- feriasBlocoGuiaDevtoolsHtml:L2329 · feriasHtmlGuia:L2356 · feriasHtmlMeusChamados:L2379 · feriasHtmlBugs:L2403 · feriasRenderEvidPreview:L2460 · feriasComprimirImagem:L2471 · feriasPreencherDadosTecnicos:L2506 · feriasRenderBugsLista:L2523 · feriasProcessarSnapshotBugs:L2536 · feriasRefBugs:L2556
-- feriasIniciarBugsListener:L2561 · feriasCarregarBugs:L2574 · feriasEnviarBug:L2590 · feriasRenderModal:L2672 · abrirFerias:L2686 · feriasEnviarPergunta:L2702 · instalar:L2773 · mostrarDocumento:L2790 · railLarga:L2806 · iniciarSonar:L2822
-- polvoLimparBlobs:L2928 · polvoMsgErro:L2934 · polvoSetErro:L2937 · polvoAtualizarUiEnviar:L2945 · abrirZoomPolvo:L2952 · fecharZoomPolvo:L2962 · polvoEhNum:L2967 · polvoToken:L2970 · polvoFetchJson:L2976 · polvoPertoDoFim:L2988
-- polvoCarregarGrafico:L2992 · polvoEl:L3041 · polvoCriarItemEl:L3048 · renderPolvoFeed:L3230 · polvoAtualizarStatusItem:L3268 · polvoFinalizarItem:L3275 · polvoPararPoll:L3289 · polvoAgendarEstado:L3293 · polvoEnviarPergunta:L3349 · novaConversaPolvo:L3409
-- abrirPolvo:L3422 · fecharPolvo:L3438 · marcar:L3533 · render:L3547 · abrirCaminho:L3562 · fechar:L3563 · andar:L3564 · renderMapa:L3582
+- contarPorApp:L1467 · visivel:L1473 · saudacao:L1476 · renderEu:L1477 · appsDoDia:L1482 · renderTudo:L1483 · renderAbas:L1531 · renderVersoes:L1539 · linkLogo:L1556 · linksCacheSet:L1565
+- carregarLinks:L1566 · renderLinks:L1576 · htmlPerfilLinks:L1583 · renderPerfilLinks:L1589 · gravaLinks:L1594 · salvarLink:L1599 · acaoLink:L1611 · abrirAqui:L1622 · abrirApp:L1623 · lembrarUltimo:L1628
+- mostrarHost:L1629 · renderRail:L1650 · renderHostTabs:L1672 · fecharApp:L1675 · voltarLobby:L1683 · renderAbertos:L1688 · aberturasChave:L1697 · contarAbertura:L1698 · ehVeterano:L1700 · irAba:L1701
+- rotearHash:L1708 · __oceanoHost:L1728 · abrirModal:L1732 · fecharModal:L1733 · carregarCartao:L1746 · valorCartao:L1758 · marcarCartao:L1770 · salvarCartao:L1771 · abrirPerfil:L1786 · renderFaq:L1875
+- abrirAjuda:L1880 · feriasHoje:L1909 · feriasAtivo:L1910 · feriasExpandido:L1918 · feriasSetExpandido:L1919 · feriasDispensados:L1923 · feriasDispensar:L1924 · feriasMdLite:L1926 · feriasBugEhMeu:L1932 · feriasMeusBugsAtivos:L1939
+- feriasStatusMeta:L1943 · feriasAlertasAutor:L1949 · feriasBannerAlertaAutorHtml:L1953 · feriasRenderBanner:L1968 · feriasNorm:L2185 · feriasResponder:L2199 · feriasHtmlChat:L2252 · feriasHtmlSocorro:L2272 · feriasHtmlStatus:L2291 · feriasHtmlProximos:L2318
+- feriasBlocoGuiaDevtoolsHtml:L2331 · feriasHtmlGuia:L2358 · feriasHtmlMeusChamados:L2381 · feriasHtmlBugs:L2405 · feriasRenderEvidPreview:L2462 · feriasComprimirImagem:L2473 · feriasPreencherDadosTecnicos:L2508 · feriasRenderBugsLista:L2525 · feriasProcessarSnapshotBugs:L2538 · feriasRefBugs:L2558
+- feriasIniciarBugsListener:L2563 · feriasCarregarBugs:L2576 · feriasEnviarBug:L2592 · feriasRenderModal:L2674 · abrirFerias:L2688 · feriasEnviarPergunta:L2704 · instalar:L2775 · mostrarDocumento:L2792 · railLarga:L2808 · iniciarSonar:L2824
+- polvoLimparBlobs:L2930 · polvoMsgErro:L2936 · polvoSetErro:L2939 · polvoAtualizarUiEnviar:L2947 · abrirZoomPolvo:L2954 · fecharZoomPolvo:L2964 · polvoEhNum:L2969 · polvoToken:L2972 · polvoFetchJson:L2978 · polvoPertoDoFim:L2990
+- polvoCarregarGrafico:L2994 · polvoEl:L3043 · polvoCriarItemEl:L3050 · renderPolvoFeed:L3232 · polvoAtualizarStatusItem:L3270 · polvoFinalizarItem:L3277 · polvoPararPoll:L3291 · polvoAgendarEstado:L3295 · polvoEnviarPergunta:L3351 · novaConversaPolvo:L3411
+- abrirPolvo:L3424 · fecharPolvo:L3440 · marcar:L3535 · render:L3549 · abrirCaminho:L3564 · fechar:L3565 · andar:L3566 · renderMapa:L3584
 
 ## `escala-dev.html` (1348 linhas · 80 funções)
 - **CSS:** L8–L204 | **JS:** L261–L1345 (module) | **Módulos:** mare-login-dev.js?v=3 (L260)
