@@ -43,7 +43,9 @@ Proposta para retomar com o Claude. A reunião de Tecnologia é semanal. O objet
 - **A semana é um período**, no mesmo nó `periodos/{id}`: `{rotulo, inicio, fim, inicioMs, fimMs, status:'aberto', tipo:'semana', criadoPor, criadoEm}`. Relatórios, trava, `uso`, links e deck continuam no mesmo caminho.
 - **Quem abre:** qualquer pessoa com acesso abre a semana na 1ª atualização, numa criação única.
 - **Uma atualização por squad e semana:** mesma squad e mesma semana gravam no mesmo caminho, então duas abas nunca criam duas atualizações, e a trava existente garante uma única sessão de edição.
-- **Sem `anterior`:** a semana anterior é derivada do id (W-1). Na 1ª semana sem W-1, herda e compara com o último período antigo.
+- **Sem `anterior`:** a semana anterior é derivada do id (W-1).
+  - **Herança dos epics:** vem do **relatório mais recente da squad antes desta semana**. O navegador volta semana a semana e depois pelos períodos antigos; ids e planos vêm de `planos`. Squads vão pular semanas: se a herança viesse só da W-1, os epics sumiriam na semana seguinte a uma semana sem atualização.
+  - **Comparação de métricas:** estritamente com a W-1; sem dado nela, mostra "sem atualização na semana anterior".
 
 ### 2. Plano original por epic
 - `planos/{sq}/{ep}` = `{planoIni, planoFim}`. Nasce com o epic; só o gestor altera ou apaga.
@@ -89,10 +91,11 @@ Proposta para retomar com o Claude. A reunião de Tecnologia é semanal. O objet
 | 4 | Promoção para o prod | Script de preenchimento de novo no prod |
 
 **Passo a passo do deploy:**
-1. Deploy das regras.
-2. Script de preenchimento no `okr-dev` na hora.
-3. O script de novo antes do merge da PR 2.
-4. O script de novo no prod, na promoção.
+1. Revisão cruzada do Codex (R3).
+2. Merge e `firebase deploy --only database`.
+3. Script de preenchimento no `okr-dev`.
+4. Prova no servidor real: `docs/arezzo/testes/console_tec_prova_semana.js`, como gestor, **só no dev**. Ele abre a semana atual, confere as recusas e fecha a semana de teste no fim; até quinta 12h, a semana do dev fica fechada.
+5. O script de preenchimento de novo antes do merge da PR 2 e no prod, na promoção.
 
 **Contrato da PR 2** (para quem implementa e para a revisão):
 - `livre()` também pula ids de epic que já existem em `planos/{sq}` (epics concluídos ou apagados não liberam o id).
@@ -101,6 +104,7 @@ Proposta para retomar com o Claude. A reunião de Tecnologia é semanal. O objet
   - recusada e, ao reler, a semana existe: conta como "já existe" e segue;
   - recusada e a semana não existe: recusa de verdade, com a mensagem "não foi possível abrir".
 - Ordem do Salvar: criar a semana, pegar a trava, gravar. Epic novo leva o `planos` no mesmo update.
+- Herança a partir do relatório mais recente da squad (ver seção 1). Teste: squad que pula uma semana continua com os epics na semana seguinte.
 - Com o fluxo semanal no ar, não se criam mais períodos `p-…`. O "Fechar e criar" da #2097 fica só para os antigos.
 - PR 2 e PR 3 não devem precisar de regra nova. Se precisarem, primeiro enxugar o arquivo de regras.
 
