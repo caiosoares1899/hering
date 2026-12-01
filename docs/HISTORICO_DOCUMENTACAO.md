@@ -4,6 +4,8 @@
 
 ## Rodadas (mais recente primeiro)
 
+**Rodada de 2026-12-01 — foco TI:** atualizado o retrato técnico de `ecossistema.html`, o inventário em `docs/MIGRACAO_DOMINIO.md`, as referências do Radar e Spotify, a Ajuda da ficha de Tecnologia e o mapa de código. O retrato separa exports no código de funções publicadas e deixa explícitas as confirmações do GitLab/GCP.
+
 **Rodada de 2026-11-30:**
 - [BUGS_E_CORRECOES.md](../BUGS_E_CORRECOES.md): introdução atualizada de **9 armadilhas recorrentes** para **16 armadilhas recorrentes**.
 - [CODE_MAP.md](../CODE_MAP.md), [CODE_MAP_FAST.md](../CODE_MAP_FAST.md), [docs/CODE_SYMBOLS.md](CODE_SYMBOLS.md) e [docs/MAPA_DO_REPOSITORIO.md](MAPA_DO_REPOSITORIO.md): cabeçalho de versões atualizado (`kanban-dev` v8.30.1037-dev, `painel-dev` v5.138, `okr-dev` v2.169-dev, `oceano-dev` v2.14, `escala-dev` v1.17, `cardume-dev` v0.67-dev); novas seções adicionadas para **🧭 Guia do Maré & Tour**, **🐚 Concha** (`cardume-dev.html`, KLIPY GIFs, avisos, limpeza `cardumeLimpeza`), **👤 Cartão da pessoa** (`mare-perfil`) e **Diretoria**, **🏝️ Ilha Dinâmica compartilhada** (`mare-ilha`), **🛰️ Radar · Tecnologia** (`OkrTec`, `kanban/tec(_dev)`, `slidesTecnologia`) e **Passador/Bastidor** (`okr-bastidor.html`, linha d'água e relógio), **🐙 Polvo / Genie** (`functions/oceano/genie.js`), **🎧 Atendimento CX + Herica** (`escala`) e **📅 Período e hora / Supercard rolagem**; mapa automático regenerado (`mare-cli.js ship --map`).
