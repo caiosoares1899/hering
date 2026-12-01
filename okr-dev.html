@@ -4135,7 +4135,7 @@ function _okrNotifyMencao(uids, texto, data){
 // chamam ela.
 // 🛰️ Acompanhamento de Tecnologia. A autorização final é do RTDB.
 const OkrTec = (()=>{
-  const base='kanban/tec_dev', idOk=/^[a-z0-9_-]{1,40}$/;
+  const DEV=/-dev\.html/.test(location.pathname), base=DEV?'kanban/tec_dev':'kanban/tec', idOk=/^[a-z0-9_-]{1,40}$/;
   const areas=['Varejo Físico, B2B e Digital','RetailSync','Cross','Dados','Sistemas internos','Governança de TI'];
   const farois={ok:'No prazo',watch:'Em atenção',risk:'Crítico',block:'Impedido'};   // a ORDEM é o peso na tendência: Impedido é o pior (T7)
   const tipos={Run:'Run',Grow:'Grow',Transform:'Transform'};
@@ -4443,12 +4443,17 @@ const OkrTec = (()=>{
   const travaRef=(per,sq)=>ref(base+'/travas/'+per+'/'+sq);
   let trava=null;   // {per, sq, timer, desliga, perdida, quem, aoMudar}
   function travaPayload(){ const u=window._currentUser||{}; return {uid:u.uid, who:String(u.displayName||u.email||'Alguém').slice(0,80), sid:SID, ts:window._serverTs?window._serverTs():Date.now()}; }
-  function quemTem(t){ const me=window._currentUser?.uid; if(!t || typeof t.ts!=='number' || Date.now()-t.ts>=TRAVA_MS-15000) return null; if(t.uid===me && t.sid===SID) return null; return t.uid===me?'você, em outra aba':(t.who||'Alguém'); }
-  // pega (ou renova) a trava: {ok:true} ou {ok:false, quem}
+  // relógio do servidor na tela também (.info/serverTimeOffset): notebook atrasado não mostra trava vencida como viva
+  let offset=0, offsetLigado=false;
+  const agoraServ=()=>{ if(!offsetLigado && window._db){ offsetLigado=true; try{ window._onValue(window._ref(window._db,'.info/serverTimeOffset'),sn=>{ offset=Number(sn.val())||0; }); }catch(e){} } return Date.now()+offset; };
+  function quemTem(t){ const me=window._currentUser?.uid; if(!t || typeof t.ts!=='number' || agoraServ()-t.ts>=TRAVA_MS-15000) return null; if(t.uid===me && t.sid===SID) return null; return t.uid===me?'você, em outra aba':(t.who||'Alguém'); }
+  // pega (ou renova) a trava: {ok:true} · {ok:false, quem} (alguém segura) · {ok:false, erro:true} (falhou sem ninguém segurando: rede/permissão)
   async function pegarTrava(per,sq){
     let atual=null; try{ atual=(await window._get(travaRef(per,sq))).val(); }catch(e){}
     const outro=quemTem(atual); if(outro) return {ok:false,quem:outro};
-    try{ await window._set(travaRef(per,sq),travaPayload()); }catch(e){ return {ok:false,quem:atual?.who||'outra pessoa'}; }
+    try{ await window._set(travaRef(per,sq),travaPayload()); }catch(e){
+      let depois=null; try{ depois=(await window._get(travaRef(per,sq))).val(); }catch(e2){}
+      const q=quemTem(depois); return q?{ok:false,quem:q}:{ok:false,erro:true}; }
     try{ window._onDisconnect?.(travaRef(per,sq)).remove(); }catch(e){}
     return {ok:true};
   }
@@ -4462,8 +4467,9 @@ const OkrTec = (()=>{
   // solta só se ainda for desta aba (nunca apaga a de quem assumiu depois)
   function soltarTrava(apagar=true){
     const t=trava; trava=null; if(!t) return; clearInterval(t.timer); try{ t.desliga?.(); }catch(e){}
+    if(!apagar) return;   // trocando de vigia (Tentar de novo): o onDisconnect que acabou de ser registrado fica
     try{ window._onDisconnect?.(travaRef(t.per,t.sq)).cancel(); }catch(e){}
-    if(!apagar || t.perdida) return;
+    if(t.perdida) return;
     window._get(travaRef(t.per,t.sq)).then(snap=>{ const v=snap.val(); if(v && v.uid===window._currentUser?.uid && v.sid===SID) return window._remove(travaRef(t.per,t.sq)); }).catch(()=>{});
   }
   window.addEventListener('pagehide',()=>soltarTrava());
@@ -4496,7 +4502,7 @@ const OkrTec = (()=>{
       const per=s.periodos[s.per]; let editar=podeEditar(s,id,per), bloqueio=null;
       if(editar){
         const t=await pegarTrava(s.per,id); if(!valido(s)) return;
-        if(!t.ok){ editar=false; bloqueio=t.quem; }
+        if(!t.ok){ editar=false; bloqueio=t.erro?{erro:true}:t.quem; }
         else { try{ const fresco=await get('relatorios/'+s.per+'/'+id); if(valido(s)) s.rel[id]=fresco; }catch(e){} }
       }
       if(!valido(s)) return;
@@ -4627,14 +4633,14 @@ const OkrTec = (()=>{
       // rodapé
       const st=el('span',M.ft,null,'okr-tec-status'); st.setAttribute('role','status'); st.style.marginRight='auto';
       if(!editar){
-        st.textContent=bloqueio?'🔒 '+bloqueio+' está editando esta squad agora. Você vê em leitura; quando liberar, clique em Editar.':per?.status==='fechado'?'🔒 Período fechado: só leitura.':'👁️ Você lê esta squad; quem edita são os responsáveis e os gestores.';
+        st.textContent=bloqueio?.erro?'⚠ Não foi possível abrir para edição agora (conexão ou permissão). Você vê em leitura; tente de novo em Editar.':bloqueio?'🔒 '+bloqueio+' está editando esta squad agora. Você vê em leitura; quando liberar, clique em Editar.':per?.status==='fechado'?'🔒 Período fechado: só leitura.':'👁️ Você lê esta squad; quem edita são os responsáveis e os gestores.';
         if(bloqueio){ const ed=el('button',M.ft,'✏️ Editar','btn'); ed.type='button'; ed.onclick=async()=>{ await fecharModal(true); abrirModal(s,id); }; }
         const f=el('button',M.ft,'Fechar','btn'); f.type='button'; f.onclick=()=>fecharModal(true); return; }
       if(trava?.perdida){ st.classList.add('erro'); st.textContent='⚠ '+trava.quem+' passou a editar esta squad. Seu rascunho continua aqui, mas só salva quando a edição voltar para você.'; }
       else if(!r.farol) st.textContent='Escolha o farol para salvar.';
       if(!r.farol) st.textContent='Escolha o farol para salvar.';
       const cancelar=el('button',M.ft,'Cancelar','btn'); cancelar.type='button'; cancelar.onclick=()=>fecharModal();
-      if(trava?.perdida){ const de=el('button',M.ft,'Tentar de novo','btn'); de.type='button'; de.onclick=async()=>{ const t=await pegarTrava(s.per,id); if(t.ok){ vigiarTrava(s.per,id,()=>montar()); montar(); } else showToast('🔒 '+t.quem+' ainda está editando esta squad.'); }; }
+      if(trava?.perdida){ const de=el('button',M.ft,'Tentar de novo','btn'); de.type='button'; de.onclick=async()=>{ const t=await pegarTrava(s.per,id); if(t.ok){ vigiarTrava(s.per,id,()=>montar()); montar(); } else showToast(t.erro?'⚠ Não foi possível confirmar a edição agora. Tente de novo em instantes.':'🔒 '+t.quem+' ainda está editando esta squad.'); }; }
       const salvar=el('button',M.ft,'💾 Salvar','btn btn-p'); salvar.type='button'; salvar.disabled=!r.farol || !!trava?.perdida;
       salvar.onclick=async()=>{
         const erro=t=>{ st.textContent='⚠ '+t; st.classList.add('erro'); };
@@ -4651,6 +4657,7 @@ const OkrTec = (()=>{
         salvar.disabled=true; st.classList.remove('erro'); st.textContent='Salvando…';
         // a regra lê a trava ANTES da gravação: renova primeiro (quem ficou parado mais de 5 min ainda salva, se ninguém assumiu)
         const tv=await pegarTrava(s.per,id); if(!valido(s)) return;
+        if(!tv.ok && tv.erro){ salvar.disabled=false; return erro('Não foi possível confirmar a edição agora (conexão ou permissão). Seu rascunho continua aqui: tente salvar de novo.'); }
         if(!tv.ok){ if(trava){ trava.perdida=true; trava.quem=tv.quem; } montar(); return; }
         try{ await atualizar(mapa); }
         catch(err){ salvar.disabled=false; return erro(/permission/i.test(String(err?.code||err?.message||''))?'O banco recusou: confira se o período continua aberto e se o plano original não mudou.':'Não foi possível salvar. Tente de novo.'); }
@@ -4838,7 +4845,7 @@ const OkrTec = (()=>{
     el('span',barra,null,'okr-tec-esp');
     if(per && s.config && !soFecha){
       const url=new URL('okr-apresentacao.slide.html',location.href);
-      url.search=new URLSearchParams({deck:'tecnologia',amb:'dev',per:s.per});
+      url.search=new URLSearchParams({deck:'tecnologia',...(DEV?{amb:'dev'}:{}),per:s.per});   // okr.html → kanban/tec; okr-dev.html → kanban/tec_dev (a promoção não precisa mexer aqui)
       const a=el('a',barra,'🎥 Apresentar','btn btn-p btn-sm'); a.href=url.href;a.target='_blank';a.rel='noopener';
       botao(barra,'🔗 Copiar link',async()=>{ const u=link(s.per); try{ await navigator.clipboard.writeText(u); showToast('🔗 Link do quadro Tecnologia copiado (período '+(per.rotulo||'')+').'); }catch(e){ window.prompt('Copie o link do quadro Tecnologia:', u); } }).setAttribute('aria-label','Copiar link deste quadro no período escolhido');
     }

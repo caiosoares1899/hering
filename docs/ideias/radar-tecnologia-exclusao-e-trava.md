@@ -27,7 +27,7 @@ O Digital já tem uma trava de Objetivos. Inclua um teste de regressão com duas
 ## Feito no dev (01/12/2026, okr-dev v2.170)
 
 - **Trava:** `kanban/tec*/travas/{per}/{sq}` = `{uid, who, sid, ts}`.
-  - `ts` é o horário do servidor (`ServerValue.TIMESTAMP`, regra `ts === now`), então um notebook com relógio errado não toma nem perde a trava.
+  - `ts` é o horário do servidor (`ServerValue.TIMESTAMP`, regra `ts === now`), então um notebook com relógio errado não toma nem perde a trava no servidor. A tela usa a diferença de relógio que o próprio Firebase informa (`.info/serverTimeOffset`).
   - **Pegar:** quem edita a ficha pega a trava se ela estiver livre, se já for sua ou se tiver vencido (5 min sem renovar).
   - **Soltar:** só a dona solta (ou qualquer editor, se já venceu). Ao fechar, ao sair (`pagehide`) e ao cair a conexão (`onDisconnect`).
   - **Renovar:** a cada 60 s, só com a aba visível e alguma ação nos últimos 10 min. Uma ficha esquecida aberta não prende ninguém.
@@ -40,5 +40,7 @@ O Digital já tem uma trava de Objetivos. Inclua um teste de regressão com duas
 - **Para ligar no prod:**
   1. `TRAVA_EXIGIDA["tec"] = True` em `scripts/gera_regras_tec.py`;
   2. regerar as regras;
-  3. promover o `okr.html` no mesmo PR;
-  4. deploy das regras junto com o merge.
+  3. promover o `okr.html` no mesmo PR (o nó `tec`/`tec_dev` e o `amb=dev` já saem do endereço da página: a promoção não mexe nisso);
+  4. deploy das regras junto com o merge;
+  5. rodar **de novo** a migração do `uso` no prod, logo depois do deploy (squads que ganharem o 1º relatório até lá ficam sem o marcador).
+- **Se a gravação da trava falhar sem ninguém segurando** (sem rede, ou o dev antes do deploy das regras), a ficha diz "Não foi possível abrir para edição agora", sem inventar um nome.

@@ -384,6 +384,16 @@ const sai=async (p,loc)=>{ await loc.press('Tab'); await p.waitForTimeout(250); 
     await ptv.locator('.okr-tec-row[data-sq="varejo"]').click();
     await MT.getByRole('button',{name:'💾 Salvar'}).waitFor();
     await MT.getByRole('button',{name:'Cancelar'}).click();
+    // 6) a trava não grava e ninguém a segura (sem rede, ou regras antigas antes do deploy): diz isso — nunca inventa um nome
+    await tv.p.waitForTimeout(150);
+    await tv.p.evaluate(t=>{ window.__fakeExterno(t,null); window.__denySet=p=>p===t; },T);
+    await ptv.locator('.okr-tec-row[data-sq="varejo"]').click();
+    const msg=await MT.locator('.pc-footer').textContent();
+    assert.match(msg,/Não foi possível abrir para edição agora/); assert.doesNotMatch(msg,/está editando/,'sem editor fantasma');
+    await tv.p.evaluate(()=>{ window.__denySet=null; });
+    await MT.getByRole('button',{name:'✏️ Editar'}).click();
+    await MT.getByRole('button',{name:'💾 Salvar'}).waitFor();
+    await MT.getByRole('button',{name:'Cancelar'}).click();
     assert.deepEqual(tv.errs,[]);
     await tv.ctx.close();
 
