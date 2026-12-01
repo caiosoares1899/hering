@@ -135,3 +135,30 @@ grep -rIn "[\"'(]/hering/" --include=*.html --include=*.js --exclude-dir=node_mo
 5. Comunicar: Mural + WhatsApp ("novo endereço, entre de novo, reative o 🔔, reinstale o app").
 6. Origem antiga: redirecionamento para a nova por um período; depois retirar as origens antigas das allowlists.
 7. Atualizar `CLAUDE.md`, `README.md`, `ecossistema.html`, mini painel (Windows/Mac) e este documento.
+
+## 10. Reunião com TI em 01/12/2026 — GitLab e projeto oficial
+
+Varredura da `origin/main` do GitHub em `b75b8292`. O endereço informado é `https://oceano.ciahering.com.br`. O ID do projeto oficial, o estado do GitLab e os recursos implantados no GCP precisam ser confirmados com a TI. O inventário de outubro acima fica como referência histórica.
+
+**Decisão inicial.** Se só o domínio mudar, o projeto atual pode continuar rodando as Functions, desde que aceite a nova origem e o login funcione nela. Se a TI confirmou outro projeto Firebase/GCP, prepare também identidade, dados, regras, triggers, segredos e endpoints. O domínio não identifica o projeto.
+
+### O que atualizar e como comprovar
+
+| Camada | Evidência no GitHub | Trabalho e teste de aceite |
+|---|---|---|
+| CI/CD | `firebase.json` aponta para `functions/` e declara regras de RTDB e Storage. `functions/package.json` usa Node 22. `functions/index.js` tem 45 exports ativos por inspeção. Esta referência não contém `.gitlab-ci.yml` na raiz. | Comparar com a branch do GitLab e confirmar runner, pipeline real e ambiente protegido. Separar CI e deploy. Usar CLI com versão fixada, projeto explícito, identidade federada GitLab → GCP e autorização mínima de deploy/runtime. TI confirma faturamento Blaze, APIs e política de invocação. Publicar por lote explícito de exports após testes. |
+| Config web e Auth | Páginas dos apps, `mare-login*.js` e `firebase-messaging-sw.js` têm referências ao projeto anterior. O login direto usa redirects por página. | Levantar as diferenças no GitLab. Atualizar a configuração web em conjunto (projeto, authDomain, databaseURL, bucket, appId e sender), habilitar Google e domínio autorizado e cadastrar origens/redirects OAuth do domínio oficial. Testar popup e login direto/Safari. Se migrar Auth, confirmar preservação de UIDs e vínculos Google com piloto antes de copiar dados particionados por UID. |
+| HTTP/callable e CORS | Há endpoints antigos explícitos para Intake, Agente Ágil, Polvo, GIFs, backup e Spotify. `functions/common/pushUrl.js` monta URLs antigas. Há allowlists do GitHub Pages em funções, por exemplo Intake, backup, Spotify e Agente Ágil. | Inventariar URLs finais a partir do deploy, inclusive clientes de desktop e callbacks registrados fora do repo. Ajustar região, configuração de ambiente e allowlists exatas para o domínio oficial, incluindo endpoints configurados via SDK. Validar requisição autorizada, recusa para papel incorreto e retorno OAuth. Revisar no IAM quais rotas precisam chegar por navegador e preservar a validação de identidade no código. |
+| RTDB, Storage e eventos | Existem gatilhos de banco para notificações, menções, contagem e espelho de cards, entre outros. Backups usam o bucket padrão via Admin SDK e a ferramenta de restauração recebe banco e bucket por ambiente. | Confirmar IDs/regras e localização da instância e do bucket, escopo da cópia e retenção. Testar regras com papéis sintéticos, disparar evento controlado no RTDB oficial e verificar logs. Validar geração e restauração em ambiente de teste. Evitar carga inicial com gatilhos de notificação/escrita ligados até definir o comportamento. |
+| Push e PWA | Há configuração FCM no service worker, links do push no backend e URLs dos clientes no módulo de notificações. | Alinhar sender e VAPID com o projeto oficial e conferir registro novo, entrega e clique no domínio oficial. Sessões, instalação PWA e permissões de push são por origem. Planejar novo login, reinstalação e reativação quando aplicável. |
+| Segredos e integrações | Declarações de Secret Manager incluem Agente Ágil/Anthropic, Databricks Genie, KLIPY e Spotify. Há também declarações do plantão legado. O status do Firebase e do GitHub merece revisão de alvo. | TI confirma integrações ativas e quem provisiona cada segredo e credencial no projeto oficial. Separar o que é necessário no piloto de legados e pilotos opcionais. Validar monitores, conta de serviço de runtime e permissões em recursos externos. Nenhum valor de segredo entra no GitLab ou no PR. |
+| Agendados e corte | O código exporta backups, vigias, scans, lembretes, monitores e limpeza da Concha, além de endpoints HTTP e eventos de banco. | Inventariar Scheduler no projeto de origem e no oficial. Definir a janela de corte, responsável, ordem de ativação/desativação e rollback. Verificar que há um único destino ativo por fluxo na virada. Em rollback após escrituras, reconciliar o delta de dados antes de reabrir o destino antigo. |
+
+### O que sair decidido da reunião
+
+1. ID e número do projeto oficial, instância/URL e região do RTDB, bucket, ambiente piloto e acesso de leitura aos logs. Confirmar quais já existem.
+2. Branch e pipeline autoritativos no GitLab, responsável pelo vínculo federado e pela publicação, política de ingress/invocação e lista de integrações do primeiro lote.
+3. Escopo da migração de Auth, dados e anexos, responsáveis pela cópia e validação dos UIDs, janela de corte e procedimento de rollback.
+4. Piloto de ponta a ponta: login no domínio oficial, gravar com papel correto e disparar um gatilho de teste, chamar uma função HTTP com autenticação e verificar o projeto nos logs, testar push e restauração em ambiente controlado.
+
+Referências oficiais: [Firebase CLI](https://firebase.google.com/docs/cli), [GitLab e Workload Identity Federation](https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines), [migração de Auth](https://firebase.google.com/docs/cli/auth) e [regiões e gatilhos de RTDB](https://firebase.google.com/docs/database/extend-with-functions).
