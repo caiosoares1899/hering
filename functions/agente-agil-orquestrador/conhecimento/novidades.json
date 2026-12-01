@@ -1,5 +1,30 @@
 [
  {
+  "data": "2026-12-01",
+  "titulo": "PROD (okr v2.170) — Radar: Tecnologia com uma pessoa editando a ficha por vez (trava conferida no banco) e exclusão de squad sem relatório — 2026-12-01",
+  "texto": "- PROD (okr v2.170). Pedido da #2085 (docs/ideias/radar-tecnologia-exclusao-e-trava.md).\n- 🔒 Uma pessoa editando a ficha da squad por vez (período + squad):\n  - quem abre primeiro edita; a segunda pessoa vê \"🔒 Fulana está editando esta squad agora\" e lê, com ✏️ Editar para quando liberar;\n  - o banco confere: no tec_dev, só grava relatório quem segura a trava viva (horário do servidor); a trava vence em 5 min sem renovar, e o navegador renova a cada 60 s só enquanto a pessoa mexe;\n  - perdeu a trava no meio, porque ficou parada e outra pessoa assumiu: o rascunho fica na tela, o Salvar espera e \"Tentar de novo\" retoma;\n  - outra aba da mesma conta também abre em leitura (\"você, em outra aba\").\n- 🗑️ Excluir squad na ⚙️ Gestão: só sem relatório nenhum (o banco confere pelo marcador uso/{squad}, gravado em todo Salvar e que nunca se apaga). Com histórico, oferece Arquivar. Os responsáveis saem no mesmo update; o acesso de leitura fica.\n- Regras: nós travas e uso em kanban/tec e tec_dev. A exigência da trava ligou primeiro no tec_dev e no prod (kanban/tec) nesta promoção, junto com o okr.html que sabe pegar a trava. Gerador versionado em scripts/gera_regras_tec.py.\n- Testes:\n  - tecRules.test.js: 21 casos nos dois modos, incluindo as duas ordens da corrida exclusão × 1º Salvar; 3 sabotagens pegas;\n  - test_radar_tecnologia_editor.js: trava de outra pessoa, outra aba, trava perdid"
+ },
+ {
+  "data": "2026-11-30",
+  "titulo": "PROD (okr v2.170) — Cadência semanal no Radar Tecnologia — 2026-11-30",
+  "texto": "- O cadastro sugere sete dias e preenche o rótulo do período. Começa na segunda-feira da semana atual quando ainda não há períodos ou no dia seguinte ao último período cadastrado. O gestor pode ajustar a sugestão antes de criar."
+ },
+ {
+  "data": "2026-11-30",
+  "titulo": "PROD (okr v2.170) — Ajuda do Radar Tecnologia — 2026-11-30",
+  "texto": "- A Ajuda do Radar abre em Tecnologia quando esse quadro está ativo. Os tópicos pesquisáveis cobrem a troca de quadro, os períodos, o preenchimento da ficha, epics, gestão e apresentação."
+ },
+ {
+  "data": "2026-11-30",
+  "titulo": "🛰️ Radar: seta de troca de quadro no padrão do Maré (PROD, okr v2.170) — 2026-11-30",
+  "texto": "O seletor fica ao lado do título, com uma seta e área de toque ampliada."
+ },
+ {
+  "data": "2026-11-30",
+  "titulo": "🛰️ Radar: cadastro de Tecnologia organizado por período, squads e acesso (PROD, okr v2.170) — 2026-11-30",
+  "texto": "A Gestão do acompanhamento passa a ter seções com ações e estados vazios claros, campos rotulados e formulários que funcionam por teclado e toque."
+ },
+ {
   "data": "2026-11-30",
   "titulo": "PROD — Radar: Tecnologia vira um quadro separado do Digital, com lista no padrão da Digital, modal da squad e menu ⋯ — 2026-11-30",
   "texto": "- PROD (okr v2.162, PR desta promoção). Substitui a \"ficha viva\" da #2072 (v2.161).\n- 🗂️ Quadros Digital × Tecnologia. O seletor \"Trocar quadro ▾\" fica no título do Radar, como o seletor de squad do Maré. Só aparece para quem tem acesso à Tecnologia; para os outros, o Radar segue igual.\n  - No quadro da Tecnologia somem as abas, os filtros, o \"+ Novo Objetivo\" e a Apresentação do Digital. A Tecnologia tem título, lista, Gestão e 🎥 Apresentar próprios.\n  - O Radar lembra o último quadro de cada pessoa. O link ?okr=tecnologia&per= continua valendo.\n- Lista de squads no padrão da aba Digital, do protótipo aprovado:\n  - busca, área e farol, incluindo \"⚠️ atenção, crítica ou impedida\";\n  - ⭐ Pra você: sua squad, as em alerta e as sem relatório;\n  - contadores por farol;\n  - squads agrupadas por área, uma linha por squad, com borda na cor do farol, tipo, pessoas, barra dos epics e a decisão pendente.\n- Modal da squad no padrão do Objetivo, com as cores das seções do Radar:\n  - faróis em botões grandes com explicação, e o tipo (Run · Grow · Transform);\n  - 🎯 Objetivo e valor;\n  - 📊 Métricas comparadas ao período anterior;\n  - 🧩 Epics: % e datas editáveis; o plano fica travado para o responsável;\n  - ✅ Entregas, ➡️ Próximas e ⚠️ Riscos + decisão;\n  - 💾 Salvar grava só o que mudou, campo a campo.\n- Menu ⋯ e botão direito em cada epic e item: renomear/editar, duplicar, subir/descer"
@@ -123,30 +148,5 @@
   "data": "2026-11-23",
   "titulo": "Escala — 🕒 filtro por horário (#1909) — PROD 23/11 (escala v1.14 · kanban v8.30.1017) — 2026-11-23",
   "texto": "escala-dev v1.14 (pedido do time). Em 🔎 Filtros entra o grupo Horário: escolha uma hora (ou Agora) e a grade, o resumo do dia, a faixa \"Hoje\", os avisos de dia sem ninguém e o JPG mostram só quem está trabalhando naquele horário. Folga sai; quem não tem horário cadastrado conta como o dia todo; pausa naquele horário conta como fora. Uma faixa avisa o filtro ativo, com Ver o dia todo; o horário vai para o link (f_hora). O botão 🔎 Filtros passa a aparecer sempre (antes sumia com uma squad só e sem subtime). Teste test_escala_filtro_hora.js. Dica: não — a Escala não carrega o módulo de dicas; o filtro entrou na Ajuda do Maré (Escala)."
- },
- {
-  "data": "2026-11-23",
-  "titulo": "Escala — Cadastrar escala direto do dia e quinta da Black Friday em laranja (#1908) — PROD 23/11 (escala v1.14) — 2026-11-23",
-  "texto": "escala-dev v1.13 (pedido do time).\n- O resumo do dia (clique no cabeçalho do dia) ganhou ➕ Cadastrar escala, que abre o cadastro já com aquele dia em De/Até e o dia da semana marcado. Só aparece para quem pode cadastrar em alguma squad.\n- A quinta antes da Black Friday também fica em laranja, com o selo \"🔥 VÉSPERA DA BF\" (só a sexta diz BLACK FRIDAY), na grade, na visão de todas as squads e no JPG: o time trabalha a virada de quinta pra sexta, e na sexta quase não há escala. Dica: não, porque o botão aparece no próprio resumo do dia e a cor não pede explicação.\n- Rodada de UI/UX (resumo do dia e cadastro): o resumo diz de qual squad é; o dia vazio explica como cadastrar e não oferece mais um JPG vazio; cada pessoa da lista ganha ✏️ (só quem pode editar aquela escala), que abre o cadastro dela naquele dia; o cadastro aberto sobre um dia já preenchido vira ✏️ Editar escala / Salvar; a prévia diz o tipo (\"🔥 Plantão · 3 dias · …\"); 🗑 Limpar período saiu do lado do botão principal; o foco entra no modal e volta para onde estava ao fechar; no toque (celular/iPad), botões e dias da semana com 44 px e campos com 16 px (sem o zoom do iOS). Teste test_escala_dia_ui.js."
- },
- {
-  "data": "2026-11-19",
-  "titulo": "Apresentação do Radar — relógio opcional ao iniciar a apresentação ao vivo — PROD 21/11 (no ar desde o merge) — 2026-11-19",
-  "texto": "okr-apresentacao.slide.html (sem par -dev; entra no ar no merge). Etapa 1 do desenho do PR #1904. Apresentar ao vivo agora abre um diálogo com três saídas: Iniciar com cronômetro, Iniciar sem cronômetro e Cancelar (Esc também cancela).\n- Com cronômetro: o término vem sugerido pela ocorrência do Calendário do dia ou pela agenda configurada para hoje, e pode ser editado. Também dá para informar só a duração. Começar atrasado não prorroga o término. A barra mostra \"⏱ X decorridos · ⏳ Y restantes\".\n- Sem cronômetro: a sessão grava modo: 'livre' e a barra não mostra contagem, mesmo com agenda no dia. Mudança de comportamento: antes a contagem da agenda aparecia sempre.\n- O relógio fica na própria sessão (apresentacao_live/relogio: modo, inicioEm, fimEm, origem), em horário do servidor. Por isso vale igual para todas as telas, para o Bastidor, depois de passar ou retomar o controle e depois de recarregar. \"Configurar horário\" no meio da sessão ajusta o término.\n- O início usa transação: se outra pessoa iniciou enquanto o diálogo estava aberto, a sessão dela não é sobrescrita. O clique duplo inicia uma vez só.\n- Valores fora do formato no banco são ignorados na leitura. Não há regra nem função nova.\nTeste: docs/arezzo/testes/test_relogio_reuniao.js. As outras suítes da apresentação passaram a escolher a opção no diálogo."
- },
- {
-  "data": "2026-11-19",
-  "titulo": "Radar — pauta e filtros sincronizados na sala ao vivo — PROD 21/11 (no ar desde o merge) — 2026-11-19",
-  "texto": "Quem abre a apresentação pelo favorito recebe a pauta e o horário da ocorrência da sala. Ao encerrar, cada tela recupera seu recorte local."
- },
- {
-  "data": "2026-11-19",
-  "titulo": "Radar — anotações do dia no Bastidor — PROD 21/11 (no ar desde o merge) — 2026-11-19",
-  "texto": "O Bastidor exibe autor, horário e texto das notas do dia em uma lista recolhível que acompanha as atualizações da reunião."
- },
- {
-  "data": "2026-11-19",
-  "titulo": "Radar — salto entre gerências no Bastidor — PROD 21/11 (no ar desde o merge) — 2026-11-19",
-  "texto": "O Bastidor separa Gerência, que navega entre slides, de Objetivo do slide, que abre um detalhe na gerência atual."
  }
 ]
