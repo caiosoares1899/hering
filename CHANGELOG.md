@@ -24,6 +24,14 @@ completo, incluindo commits antigos sem PR/descrição detalhada).
 
 ## kanban.html (produção)
 
+### Functions: Spotify fora do ar e inventário publicado × código para atualizar e limpar as antigas (vale depois do deploy do Caio) — 2026-12-01
+
+- **Spotify fora do ar.** O painel "ouvindo agora" e a Rádio do Maré estão escondidos no Maré desde 04/08/2026, sem outro caminho para abrir. Os 7 exports (`spotifyOauthCallback`, `spotifyDisconnect`, `spotifySyncNow`, `spotifyPlayback`, `spotifyRadioOwnerCallback`, `spotifyRadioSearch`, `spotifyRadioSuggest`) foram comentados no `functions/index.js`, no mesmo padrão do `spotifySync` e do Plantão. O código, os testes e os segredos ficam; o passo para religar está no próprio `index.js`.
+- **`scripts/functions-inventario.js`** compara o que está **publicado** no projeto com o que o **código** exporta e imprime, sem executar nada:
+  - o `firebase functions:delete` das funções publicadas que saíram do código (Plantão, Spotify e o `spotifySync`, se ainda estiverem no ar);
+  - o redeploy, em lotes de 10, de todas as funções que estão no ar, para ficarem com o código da `main`.
+- O código passa a exportar 38 funções. O Polvo (`oceanoGenie`) fica fora do redeploy até os segredos dele existirem.
+
 ### PROD (okr v2.170) — Radar: Tecnologia com uma pessoa editando a ficha por vez (trava conferida no banco) e exclusão de squad sem relatório — 2026-12-01
 
 - **PROD (okr v2.170).** Pedido da #2085 (`docs/ideias/radar-tecnologia-exclusao-e-trava.md`).

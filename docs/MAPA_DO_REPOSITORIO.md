@@ -131,12 +131,11 @@ Quem faz o quê (Claude como maestro, Antigravity e Codex), o quadro de "em anda
 
 Sem módulos compartilhados: `okr-apresentacao.slide.html`, `onboarding.html` (e as páginas avulsas — ver a Biblioteca).
 
-### Cloud Functions por pasta (45 exports em `functions/index.js`)
+### Cloud Functions por pasta (38 exports em `functions/index.js`)
 
 | Pasta (`functions/…`) | Exports |
 |---|---|
 | `agente-agil-orquestrador/` | `agenteAgilMencao` · `agenteAgilMencaoDados` · `agenteAgilDueOverdueScan` · `agenteAgilResumoMeuDia` · `agenteAgilIntake` · `agenteAgilAnaliseDados` · `agenteAgilAnalisePO` · `agenteAgilPainelChat` · `agenteAgilPainelChatDev` |
-| `spotify/` | `spotifyOauthCallback` · `spotifyDisconnect` · `spotifySyncNow` · `spotifyPlayback` · `spotifyRadioOwnerCallback` · `spotifyRadioSearch` · `spotifyRadioSuggest` |
 | `backup/` | `weeklyBackup` · `backupCompletoSemanal` · `backupGlobalDiario` · `backupVigia` · `backupCompletoApi` |
 | `oceano/` | `oceanoResumo` · `conchaGifBusca` · `conchaAvisoMsg` · `cardumeLimpeza` · `oceanoGenie` |
 | `cards/` | `cardsEspelhar` · `cardsGuardiao` · `cardsEspelhoVarredura` · `guardiaoStatus` |
