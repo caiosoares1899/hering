@@ -211,23 +211,23 @@
  },
  {
   "aba": "tecnologia",
-  "titulo": "Abrir o quadro e escolher um período",
-  "texto": "(Troca de quadro, filtros e acesso)\nClique na seta ao lado do título do Radar e escolha Tecnologia · Acompanhamento de entregas. Se Tecnologia não aparecer, peça acesso a um gestor do acompanhamento.\n\nEscolha o Período no topo. Busque uma squad pelo nome ou use os filtros de área e farol. ⭐ Pra você dá acesso às suas squads e aos atalhos de alerta e Sem relatório."
+  "titulo": "Abrir o quadro e a semana",
+  "texto": "(Troca de quadro, filtros e acesso)\nClique na seta ao lado do título do Radar e escolha Tecnologia · Acompanhamento de entregas. Se Tecnologia não aparecer, peça acesso a um gestor do acompanhamento.\n\nO quadro abre na semana da reunião (de quinta 12h a quinta 12h, horário de Brasília). Squads que ainda não atualizaram aparecem como ⏳ aguardando atualização. Semanas e períodos antigos continuam no seletor Período. Busque uma squad pelo nome ou use os filtros de área e farol. ⭐ Pra você dá acesso às suas squads e aos atalhos de alerta e de quem falta atualizar."
  },
  {
   "aba": "tecnologia",
   "titulo": "Preencher a ficha da squad",
-  "texto": "(Objetivo, responsáveis, métricas e entregas)\nClique na linha da squad, escolha o farol e o tipo de trabalho (Run, Grow ou Transform). Preencha o objetivo, a iniciativa e o valor esperado e realizado.\n\nEm Métricas, informe os dois valores de cada bloco ou deixe ambos vazios. Em Entregas do período, Próximas entregas e Riscos e decisão, use + Add para incluir o item na lista. Finalize em 💾 Salvar."
+  "texto": "(Objetivo, responsáveis, métricas e entregas)\nClique na linha da squad, escolha o farol e o tipo de trabalho (Run, Grow ou Transform). O objetivo da squad (com iniciativa, valor esperado e prazo) já vem preenchido de uma semana para a outra: mude só quando ele mudar, ou use 🔁 Novo objetivo para encerrar o atual e começar outro (o anterior fica no histórico). Uma pessoa edita a ficha da mesma squad no mesmo período por vez. Se estiver em uso, você pode consultar em modo leitura.\n\nEm Métricas, informe os dois valores de cada bloco ou deixe ambos vazios. Em Entregas do período, Próximas entregas e Riscos e decisão, use + Add para incluir o item na lista. Finalize em 💾 Salvar."
  },
  {
   "aba": "tecnologia",
   "titulo": "Atualizar epics e datas do roadmap",
-  "texto": "(Plano original e previsão atual)\nUse + Adicionar epic e informe nome, avanço, farol e os dois pares de datas. O Plano original é a referência; a Previsão atual acompanha a execução. Só gestores podem ajustar o plano de um epic já salvo ou excluir um epic já salvo.\n\nAo abrir a edição, epics do período anterior podem aparecer com o plano preservado. A ficha avisa quando a previsão de fim ultrapassa o fim planejado."
+  "texto": "(Plano original e previsão atual)\nUse + Adicionar epic e informe nome, avanço, farol e os dois pares de datas. O Plano original é a referência; a Previsão atual acompanha a execução. Só gestores podem ajustar o plano de um epic já salvo ou excluir um epic já salvo.\n\nAo atualizar a semana, os epics vêm do último relatório da squad, com o plano preservado, mesmo que ela tenha pulado semanas. Os concluídos (100%) não passam adiante. A ficha avisa quando a previsão de fim ultrapassa o fim planejado."
  },
  {
   "aba": "tecnologia",
-  "titulo": "Gerenciar períodos, squads e acessos",
-  "texto": "(O que gestores, responsáveis e leitores podem fazer)\n• Gestores usam ⚙️ Gestão do acompanhamento para cadastrar e arquivar squads e conceder leitura ou edição. Em ＋ Período, o Radar sugere uma semana de sete dias, com datas e rótulo preenchidos. Ajuste se precisar e clique em Criar período.\n• Responsáveis editam as squads atribuídas em períodos abertos. Pessoas com acesso de leitura podem consultar as fichas. Retirar a leitura também retira a edição.\n• Gestores e ADMs podem fechar um período. Depois de fechado, o período fica em leitura e o fechamento é definitivo."
+  "titulo": "Gerenciar semanas, squads e acessos",
+  "texto": "(O que gestores, responsáveis e leitores podem fazer)\n• Gestores usam ⚙️ Gestão do acompanhamento para cadastrar e arquivar squads e conceder leitura ou edição. Ninguém cria período à mão: a semana abre sozinha na primeira atualização.\n• Responsáveis editam as squads atribuídas em períodos abertos. Pessoas com acesso de leitura podem consultar as fichas. Retirar a leitura também retira a edição. Na Gestão, Excluir remove o cadastro de uma squad sem relatórios. Se houver histórico, use Arquivar.\n• Gestores e ADMs podem fechar a semana (ou um período antigo) depois da reunião. Depois de fechada, ela fica em leitura e o fechamento é definitivo."
  },
  {
   "aba": "tecnologia",

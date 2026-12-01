@@ -93,7 +93,7 @@ Antes de alterar código compartilhado, queries do Firebase, fluxos de autentica
 
 ### 2026-12-01 · Radar Tecnologia (/monitorarbugs 2): epic concluído herdado para sempre e semana nova que pulava a semana aberta
 
-- **(SÓ DEV)** 2ª rodada `/monitorarbugs` no quadro da Tecnologia (`okr-dev.html` v2.172). Os 2 achados foram reproduzidos antes da correção, e o teste falha no código anterior.
+- **(PROD — okr v2.174, 01/12/2026)** 2ª rodada `/monitorarbugs` no quadro da Tecnologia (`okr-dev.html` v2.172). Os 2 achados foram reproduzidos antes da correção, e o teste falha no código anterior.
   1. **Epic concluído herdado para sempre** (técnica 3). O menu ⋯ prometia "para encerrar, marque 100%", mas a ficha herdava todo epic do período anterior, inclusive os concluídos. Epic terminado voltava toda semana e nem o gestor conseguia excluir. Agora o epic com 100% não passa para o período seguinte, e o texto do menu diz isso.
   2. **Semana nova pulava a semana aberta** (técnica 1). Criar o próximo período com o atual ainda aberto (o comum no ritmo semanal) gravava `anterior` como a última semana **fechada**. A semana 3 herdava epics e comparava métricas com a semana 1, e os epics criados na semana 2 não passavam adiante. A regra do banco só aceita anterior fechado. Decisão do Caio: com uma semana aberta, o botão vira **"Fechar 'X' e criar"**, que confirma (fechado é final), fecha a semana atual e cria a nova já apontando para ela. O clique duplo abre um diálogo só, e um 2º envio com a gravação pendente não grava de novo.
 - Teste: `docs/arezzo/testes/test_radar_tecnologia_editor.js`. As gravações de fechar e criar passam no simulador de regras como gestor, e o epic 100% não é herdado.
@@ -101,7 +101,7 @@ Antes de alterar código compartilhado, queries do Firebase, fluxos de autentica
 
 ### 2026-12-01 · Radar Tecnologia (/monitorarbugs): deck perdia squad arquivada, link do sino atropelado pelo último quadro, filtro escondido e config lida uma vez só
 
-- **(SÓ DEV)** Rodada `/monitorarbugs` no quadro da Tecnologia (`okr-dev.html` v2.171, módulo `OkrTec`) e no deck de Tecnologia (`okr-apresentacao.slide.html`, sem par dev). Os 4 achados foram reproduzidos antes da correção: os testes novos falham no código anterior e passam depois.
+- **(PROD — okr v2.174, 01/12/2026)** Rodada `/monitorarbugs` no quadro da Tecnologia (`okr-dev.html` v2.171, módulo `OkrTec`) e no deck de Tecnologia (`okr-apresentacao.slide.html`, sem par dev). Os 4 achados foram reproduzidos antes da correção: os testes novos falham no código anterior e passam depois.
   1. **Deck perdia a squad arquivada nos períodos em que ela tem relatório** (técnica 1: a lista do Radar mostra e o deck não). Arquivar a squad apagava o histórico da apresentação das semanas passadas. Agora a squad arquivada sai só dos períodos seguintes. O aviso de "Arquivar" na Gestão passou a dizer isso.
   2. **Link do sino/push atropelado pelo "último quadro"** (técnica 3). Quem usou a Tecnologia por último e clicava numa notificação de reunião (`?evento=`), ou num `?gantt=`/`?mural=`, caía no quadro da Tecnologia, com o calendário escondido. A lembrança agora só vale quando o link não diz para onde ir.
   3. **Filtro escondido na lista** (técnica 4, mesma classe de 07/10). Uma área escolhida no filtro some quando as squads dela são arquivadas ou excluídas: o seletor mostrava "Todas as áreas", mas a lista dizia "Nenhuma squad com esses filtros". O mesmo valia para o "só as minhas" quando a pessoa passa a ter uma squad só. Agora os dois se desfazem quando a opção some.
