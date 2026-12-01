@@ -3066,6 +3066,8 @@ Formato: data — área — achados reais (gist) — versão/PR. Áreas
 
 - **2026-12-01, 🛰️ quadro da Tecnologia + deck de Tecnologia (okr-dev v2.171)**: 4 achados, todos com teste que falha antes. (1) técnica 1 — o deck descartava a squad arquivada mesmo nos períodos com relatório (a lista mostrava): arquivar apagava o histórico da apresentação; (2) técnica 3 — "lembrar último quadro" só respeitava `?okr=`: link do sino de reunião (`?evento=`) caía na Tecnologia; (3) técnica 4 — filtro de área e "só as minhas" ficavam ligados e invisíveis quando a opção sumia (mesma classe de 07/10); (4) `config` lida 1x por sessão: responsável incluído só editava depois de recarregar. Sem achado: trava, exclusão, Esc, Salvar campo a campo. **Lição:** toda "lembrança de onde parei" precisa perder para um link que já diz para onde ir; e listagem de histórico (deck) usa o mesmo critério de "quem aparece" da tela, por período, não o estado atual do cadastro.
 
+- **2026-12-01 (2ª), 🛰️ Tecnologia — ciclo semanal (okr-dev v2.172)**: 2 achados, com teste que falha antes. (1) técnica 3 — "marque 100% para encerrar" não encerrava: epic concluído era herdado toda semana; (2) técnica 1 — criar a semana nova com a atual aberta gravava `anterior` = última FECHADA (a regra só aceita fechado): herança e comparação pulavam a semana aberta. Decisão do Caio: "Fechar 'X' e criar". **Lição:** em teste, clique duplo num botão que abre diálogo cai no fundo do diálogo e o cancela — o teste de "não grava 2×" precisa reenviar com a gravação pendente, não dar dblclick.
+
 Atualize esta seção a cada rodada nova (1-3 linhas: área, achados,
 versão/PR) — o objetivo é não reanalisar do zero uma área já varrida,
 não preservar a narrativa completa de cada investigação.

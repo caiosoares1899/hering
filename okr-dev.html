@@ -2369,7 +2369,7 @@ body:has(.pc-modal-ov.open) .toast.okr-tec-toast-acao{bottom:84px}
   </div>
 </div>
 
-<div class="version">v2.171 · okr-dev</div>
+<div class="version">v2.172 · okr-dev</div>
 
 <!-- FIREBASE SDK -->
 <script type="module">
@@ -4522,7 +4522,7 @@ const OkrTec = (()=>{
     if(!r.tipo) r.tipo=ant.info?.tipo||'Run';
     for(const [k] of listas) r[k]=Object.values(r[k]||{});
     const eps=JSON.parse(JSON.stringify(origEp));
-    const herdados=new Set(); if(editar) for(const [eid,e] of Object.entries(ant.epics||{})) if(!eps[eid]){ eps[eid]={...e}; herdados.add(eid); }   // os epics do período anterior vêm com o mesmo id e o mesmo plano
+    const herdados=new Set(); if(editar) for(const [eid,e] of Object.entries(ant.epics||{})) if(!eps[eid] && !(Number(e.avanco)>=100)){ eps[eid]={...e}; herdados.add(eid); }   // os epics do período anterior vêm com o mesmo id e o mesmo plano; o concluído (100%) não passa adiante
     const apagados=new Set();
     const mudou=()=>JSON.stringify(normInfo(r,true))!==JSON.stringify(normInfo(orig,true)) || Object.keys(eps).some(k=>!origEp[k]&&!herdados.has(k) || (origEp[k] && JSON.stringify(eps[k])!==JSON.stringify(origEp[k]))) || apagados.size>0;
     const mudouRef=mudou; aberto={volta:document.activeElement,mudou};
@@ -4581,7 +4581,7 @@ const OkrTec = (()=>{
         const lf=el('label',l1,'Farol','okr-tec-campo farol'); const sel=el('select',lf,null,'okr-input'); sel.setAttribute('aria-label','Farol do epic'); for(const [k,t] of Object.entries(farois)) el('option',sel,t).value=k; sel.value=e.farol||'ok'; sel.disabled=!editar;
         sel.onchange=()=>{ e.farol=sel.value; row.dataset.f=sel.value; l1.querySelector('.okr-tec-dot').dataset.f=sel.value; };
         if(editar) maisBtn(l1,'epic '+(e.nome||eid),()=>{
-          const motivo=herd?'Veio do período anterior: para encerrar, marque 100% ou mude o farol':(!s.gestor && !novo)?'Epic já salvo: só um gestor exclui':false;
+          const motivo=herd?'Veio do período anterior: marque 100% e ele não passa para o próximo período':(!s.gestor && !novo)?'Epic já salvo: só um gestor exclui':false;
           return [
             {rot:'✏️ Renomear',ao:()=>{ nm.focus(); nm.select(); }},
             {rot:'📄 Duplicar',ao:()=>{ const id2=livre(); if(!id2){ showToast('Limite de 100 epics por squad.'); return; } eps[id2]={...e,nome:(e.nome||'Epic')+' (cópia)'}; montar(); M.body.querySelector('[data-ep="'+id2+'"] input')?.focus({preventScroll:false}); }},
@@ -4745,13 +4745,32 @@ const OkrTec = (()=>{
       validarDatas();
     };
     ini.oninput=fim.oninput=atualizarSugestoes;
-    const criarP=el('button',formP,'Criar período','btn btn-p btn-sm'); criarP.type='submit'; const mP=marca(formP);
+    // Com uma semana aberta, a nova só herda epics e compara métricas com ELA se ela estiver fechada (a regra só aceita anterior fechado):
+    // o botão fecha a atual e cria a próxima já apontando para ela (decisão do Caio, 01/12/2026).
+    const abertoAtual=ordenar(s.periodos).find(([,p])=>p.status==='aberto');
+    if(abertoAtual) el('p',formP,'🔒 A semana aberta ("'+abertoAtual[1].rotulo+'") será fechada ao criar a nova: a nova herda os epics e compara as métricas com ela. Fechado é final.','okr-tec-ctx cheio');
+    const criarP=el('button',formP,abertoAtual?'Fechar "'+abertoAtual[1].rotulo+'" e criar':'Criar período','btn btn-p btn-sm'); criarP.type='submit'; const mP=marca(formP);
     const mostrar=abre=>{formP.hidden=!abre;novoP.setAttribute('aria-expanded',String(abre));(abre?rot:novoP).focus();};
     novoP.onclick=()=>mostrar(formP.hidden);
     botao(formP,'Cancelar',()=>mostrar(false));
-    formP.onsubmit=evento=>{ evento.preventDefault(); if(s.salvando) return; for(const n of [rot,ini,fim]) if(!n.checkValidity()){ n.reportValidity?.(); return; }
+    let enviando=false;   // o diálogo de "Fechar e criar" abre antes de s.salvando: sem isto o clique duplo abria dois
+    formP.onsubmit=async evento=>{ evento.preventDefault(); if(s.salvando || enviando) return; enviando=true; try{ for(const n of [rot,ini,fim]) if(!n.checkValidity()){ n.reportValidity?.(); return; }
       if(!rot.value.trim()){ rot.setCustomValidity('Informe o rótulo.'); rot.reportValidity?.(); rot.setCustomValidity(''); return; }
-      const anterior=Object.entries(s.periodos).filter(([,p])=>p.status==='fechado').sort((a,b)=>b[1].fechadoEm-a[1].fechadoEm)[0]?.[0];
+      let anterior=Object.entries(s.periodos).filter(([,p])=>p.status==='fechado').sort((a,b)=>b[1].fechadoEm-a[1].fechadoEm)[0]?.[0];
+      if(abertoAtual && s.periodos[abertoAtual[0]]?.status==='fechado') anterior=abertoAtual[0];   // já fechada por esta tela (a criação falhou antes): só vira a anterior
+      else if(abertoAtual){
+        const aid=abertoAtual[0], ap=s.periodos[aid];
+        if(!await uiConfirm('Fechar "'+ap.rotulo+'" e criar "'+rot.value.trim()+'"? Fechado é final: ninguém edita a semana fechada. A nova semana herda os epics e compara as métricas com ela.',{danger:true,okText:'Fechar e criar'})) return;
+        if(!valido(s) || s.salvando || s.periodos[aid]!==ap || ap.status!=='aberto') return;
+        s.salvando=true; criarP.disabled=true; mP.dataset.e='ok'; mP.textContent='fechando "'+ap.rotulo+'"…';
+        const fechado={...ap,status:'fechado',fechadoPor:s.uid,fechadoEm:Date.now()};
+        try{ await gravar('periodos/'+aid,fechado); }
+        catch(e){ s.salvando=false; criarP.disabled=false; if(valido(s)){ mP.dataset.e='erro'; mP.textContent='⚠ não foi possível fechar "'+ap.rotulo+'": nada foi criado'; } return; }
+        s.salvando=false; criarP.disabled=false; if(!valido(s)) return;
+        s.periodos[aid]=fechado; anterior=aid;
+      }
+      prepararCriacao(anterior); } finally { enviando=false; } };
+    const prepararCriacao=anterior=>{
       const id='p-'+crypto.randomUUID(), dados=Object.assign({rotulo:rot.value.trim(),inicio:ini.value,fim:fim.value,status:'aberto',criadoPor:s.uid,criadoEm:Date.now()},anterior?{anterior}:{});
       const mapa={['periodos/'+id]:dados};
       const gravarPeriodo=async()=>{
