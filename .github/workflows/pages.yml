@@ -1,9 +1,17 @@
 name: Deploy GitHub Pages
 
+# Desde 01/12/2026 o Oceano mora em https://oceano.ciahering.com.br (projeto hering-oceano-prod, GitLab da Hering).
+# Este Pages não publica mais o código: publica só redirecionamentos.
+#   • cada página .html da raiz  → mesmo arquivo no domínio novo (com ?query e #hash)
+#   • raiz, 404 e docs/*.html     → https://oceano.ciahering.com.br/
+#   • version.json                → valores "migrado", para as abas abertas mostrarem "atualizar agora" e caírem no redirecionamento
+#   • firebase-messaging-sw.js    → service worker que limpa o cache offline e se desregistra
+
 on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -25,10 +33,47 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
+      - name: Gerar redirecionamentos para oceano.ciahering.com.br
+        run: |
+          python3 - <<'PY'
+          import glob, json, os, html
+          NOVO = 'https://oceano.ciahering.com.br/'
+          os.makedirs('_site/docs', exist_ok=True)
+          def stub(destino):
+              d = json.dumps(destino); e = html.escape(destino)
+              return ('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">'
+                      '<meta name="viewport" content="width=device-width,initial-scale=1">'
+                      '<meta name="robots" content="noindex">'
+                      f'<meta http-equiv="refresh" content="0;url={e}">'
+                      f'<link rel="canonical" href="{e}"><title>O Oceano mudou de endereço</title>'
+                      f'<script>location.replace({d}+location.search+location.hash)</script></head>'
+                      '<body style="font-family:system-ui,sans-serif;background:#0b1622;color:#e8f1f8;'
+                      'display:grid;place-items:center;min-height:100vh;margin:0;padding:16px;text-align:center">'
+                      f'<p>🌊 O Oceano mudou de endereço.<br><a style="color:#7cc4ff" href="{e}">{e}</a></p></body></html>')
+          paginas = sorted(glob.glob('*.html'))
+          for p in paginas:
+              open('_site/' + p, 'w').write(stub(NOVO + p))
+          for p in glob.glob('docs/*.html'):
+              open('_site/' + p, 'w').write(stub(NOVO))
+          open('_site/index.html', 'w').write(stub(NOVO))
+          open('_site/404.html', 'w').write(stub(NOVO))
+          v = json.load(open('version.json'))
+          json.dump({k: 'migrado · oceano.ciahering.com.br' for k in v}, open('_site/version.json', 'w'), ensure_ascii=False)
+          open('_site/firebase-messaging-sw.js', 'w').write(
+              "// O Oceano mudou para https://oceano.ciahering.com.br: limpa o cache offline e se desregistra.\n"
+              "self.addEventListener('install', () => self.skipWaiting());\n"
+              "self.addEventListener('activate', (e) => e.waitUntil((async () => {\n"
+              "  for (const k of await caches.keys()) await caches.delete(k);\n"
+              "  await self.registration.unregister();\n"
+              "  for (const c of await self.clients.matchAll({ type: 'window' })) c.navigate(c.url);\n"
+              "})()));\n")
+          print(len(paginas), 'páginas redirecionadas')
+          PY
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
 
   deploy:
     needs: build
